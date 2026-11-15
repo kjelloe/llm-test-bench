@@ -2678,7 +2678,7 @@ RS_ECS_FRAME = _rust_task(
     "src/game.rs", ["src/ecs.rs", "tests/frame.rs"],
 )
 RS_PICK_SEA = _rust_task(
-    "rs_pick_sea", 4,
+    "rs_pick_sea", 5,
     "Fix src/pick.rs, the native CarrierDominion client's sea picking: a click must land where three.js's Raycaster "
     "puts it in the browser (the comment at the top says how the browser does it). The tests replay picks captured from "
     "the browser.",
@@ -2686,7 +2686,7 @@ RS_PICK_SEA = _rust_task(
 )
 RS_WGSL_LAMBERT = Task(
     id="rs_wgsl_lambert",
-    difficulty=5,
+    difficulty=4,
     description=(
         "shaders/lambert.wgsl is bj-engine's MeshLambertMaterial pass in WGSL, ported from an old three.js lighting "
         "setup. Fix it so every lighting case renders what three r162 draws (physical light units, colours in linear "

@@ -109,6 +109,7 @@ def record_score(record: dict) -> float:
 
 
 # C# compiler errors (dotnet prints each twice: during the build and in its summary).
+_WGSL_ERROR = re.compile(r"Shader '([^']+)' parsing error: ([^\n]+)\n\s*┌─ ([^\n]+)")  # naga, through wgpu
 _RS_ERROR = re.compile(r"^error\[(E\d{4})\]: (.+?)\n\s*--> ([^\n]+)", re.M)
 _CS_ERROR = re.compile(r"^(.*?)\berror (CS\d{4}): (.+?)(?: \[[^\]\n]*\])?\s*$", re.M)
 _LANGUAGE_VERSION = re.compile(r"is not available in C# 9\.0")
@@ -138,6 +139,8 @@ def build_errors(output: str, unity_rules: bool = True) -> dict | None:
         seen.setdefault(f"{where.strip()} {code} {message}", (code, message))
     for code, message, where in _RS_ERROR.findall(output):  # rustc: error[E0308]: ... then --> file:line
         seen.setdefault(f"{where.strip()} {code} {message}", (code, message))
+    for shader, message, where in _WGSL_ERROR.findall(output):  # each failing test repeats it: counted once
+        seen.setdefault(f"{shader} {where.strip()} {message}", ("WGSL", message))
     if not seen:
         return None
     codes: dict[str, int] = {}

@@ -82,6 +82,14 @@ def test_rustc_errors_count_as_build_errors():
     assert b["errors"] == 2 and b["codes"] == {"E0308": 1, "E0425": 1} and b["unity"] == []
 
 
+def test_wgsl_errors_count_once_as_build_errors():
+    one = ("panicked at src/lib.rs:117:9:\nthe shader does not compile or does not match the harness: Validation Error\n\n"
+           "Caused by:\n  In Device::create_shader_module, label = 'lambert.wgsl'\n    \n    Shader 'lambert.wgsl' parsing "
+           "error: inconsistent type passed as argument #2 to `clamp`\n    ┌─ wgsl:66:15\n")
+    b = build_errors(one * 20)
+    assert b["errors"] == 1 and b["codes"] == {"WGSL": 1}
+
+
 # (task, generator, what it needs) — each generator writes fixtures/ and must reproduce it byte for byte.
 RUST_FIXTURES = [
     ("rs_fixed_movement", "tools/make_fixtures.reference.mjs", "node"),

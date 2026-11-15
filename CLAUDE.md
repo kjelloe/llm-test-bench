@@ -2448,8 +2448,8 @@ the t59 pass rates (9 models, ≥80% L2, 50-79% L3, 20-49% L4, <20% L5).
 | `rs_audio_ramps` | 5 | Web Audio ramp semantics (bj and fastengine) | events sorted by time, exponential from 0 or across signs holds, `t >= end`, setTarget chains; 17 cases rendered by Chromium |
 | `rs_net_session` | 5 | kicked kept its token, superseded resumed | 1 s ×1.7 to 5 s, final close codes 4000/4001/4003, 403 final / 401 once, token per server origin, stale generations ignored |
 | `rs_ecs_frame` | 3 | the ally's top three Bevy traps | compare before `get_mut` (no re-upload), change the base `light_system` derives from, order the offset after `sync_transforms` |
-| `rs_pick_sea` (wave 2) | 4 | CarrierDominion `pickSea` (three's Raycaster) | vertical fov with aspect on x, lookAt basis, rays that point away miss, engine y = -z, JS `Math.round`; 375 captured picks (135 misses), bj-engine `60a8097` |
-| `rs_wgsl_lambert` (wave 2) | 5 | bj-engine's Lambert pass, the ally's pick for a render task | WGSL fragment shader on wgpu 30 (Vulkan, lavapipe), 20 lighting cases against three r162's formulas ±1: sRGB decode, /π, hemisphere mix, clamped N·L towards the light, sRGB encode; wgpu 30.0.1 builds offline from the cargo cache in the work dir each run (~15-60 s; a shared target dir reused another work dir's binary, so it is not used) |
+| `rs_pick_sea` (wave 2) | 5 | CarrierDominion `pickSea` (three's Raycaster) | vertical fov with aspect on x, lookAt basis, rays that point away miss, engine y = -z, JS `Math.round`; 375 captured picks (135 misses), bj-engine `60a8097` |
+| `rs_wgsl_lambert` (wave 2) | 4 | bj-engine's Lambert pass, the ally's pick for a render task | WGSL fragment shader on wgpu 30 (Vulkan, lavapipe), 20 lighting cases against three r162's formulas ±1: sRGB decode, /π, hemisphere mix, clamped N·L towards the light, sRGB encode; wgpu 30.0.1 builds offline from the cargo cache in the work dir each run (~15-60 s; a shared target dir reused another work dir's binary, so it is not used) |
 
 **First results (t59, 2026-11-14, `output/t59-rust-*.json`, order-independent; single-GPU models on one 4090, gpt-oss:120b and
 the ISTA coder on 3×24 GB, Edge0 on edge0-strata).** Cell = **P** pass, else partial credit; `cc` = does not compile, `nb` = no
@@ -2474,6 +2474,15 @@ usable file. Ranked by mean partial credit.
 - **Compile errors** are 13 of 72 results; Edge0's three `nb` are complete files without END_FILE (the flash-next habit).
 - gemma4:31b-qat leads again (as on gamedev); gpt-oss:120b, byteshape and the ISTA coder pass the most (4/8). tiel-coder,
   the fastest single-GPU coder, is last. Edge0 does not carry its 9/10 spot result over to Rust.
+
+**Wave 2 (t60, 2026-11-15 ~01:40-01:55, same models without Edge0):** `rs_pick_sea` 0/8 — gpt-oss:120b, equinox:31b and
+byteshape match all 375 captured picks but use Rust's `round` (halves away from zero) where the spec says JS `Math.round`
+(0.86); the other five get the camera basis or the aspect wrong (0.14-0.29). `rs_wgsl_lambert` 2/8 — **gpt-oss:120b and the
+ISTA coder pass**; four do not compile under naga (scalar arguments to `clamp`/`step` where WGSL wants vectors, a `?` in WGSL),
+equinox and gemma4:31b compile but shade wrongly (0.05). Over all 10 Rust tasks (partial / passes): **gpt-oss:120b 0.82 / 5**,
+byteshape 0.70 / 4, gemma4:31b-qat 0.69 / 3, qwen3.8:27b 0.63 / 2, equinox 0.57 / 2, ISTA coder 0.51 / 5, gemma4:12b 0.39 / 2,
+tiel-coder 0.31 / 0 (Edge0 0.35 on wave 1 only); gemma4:31b-qat loses its wave-1 lead. Levels: `rs_pick_sea` L5, `rs_wgsl_lambert` L4.
+naga's shader errors now count in `build_errors` (code `WGSL`, once per shader error); t60's records backfilled.
 
 #### Other engines under evaluation (not benchmarked)
 
