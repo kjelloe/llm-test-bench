@@ -2052,5 +2052,7 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   local/global attention, multimodal. Needs llama.cpp master >= 5c008e000 ("add Inkling 2 support", #32217); built in the
 #   separate worktree ~/GIT/llama.cpp-inkling (e574a17b0) so the lane's ~/GIT/llama.cpp-master binary stays as it is.
 #   unsloth UD-IQ1_M 178.5 GB (rev 5ddb818): larger than 72 GB VRAM + 80 GB RAM, so --fit pages experts from the SSD (as
-#   DeepSeek-V4.1). Run with LLAMA_SERVER_BIN=~/GIT/llama.cpp-inkling/build/bin/llama-server. Spot t61.
+#   DeepSeek-V4.1). unsloth's files (rev 5ddb818) were made for llama.cpp PR #32187, not the merged #32217: master
+#   e574a17b0 refuses them ("key not found: inkling2.attention.relative_length"). Built PR #32187 (a45f662666) in
+#   ~/GIT/llama.cpp-inkling-pr; run with LLAMA_SERVER_BIN=~/GIT/llama.cpp-inkling-pr/build/bin/llama-server. Spot t61.
 # inkling-2-small  Inkling-2-Small/Inkling-2-Small-UD-IQ1_M-00001-of-00005.gguf  fit=on,fit_target=512,no_repack,flash_attn,reasoning=off,max_ctx=32768  hf:unsloth/Inkling-2-Small-GGUF
