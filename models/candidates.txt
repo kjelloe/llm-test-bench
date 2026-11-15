@@ -2054,5 +2054,7 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   unsloth UD-IQ1_M 178.5 GB (rev 5ddb818): larger than 72 GB VRAM + 80 GB RAM, so --fit pages experts from the SSD (as
 #   DeepSeek-V4.1). unsloth's files (rev 5ddb818) were made for llama.cpp PR #32187, not the merged #32217: master
 #   e574a17b0 refuses them ("key not found: inkling2.attention.relative_length"). Built PR #32187 (a45f662666) in
-#   ~/GIT/llama.cpp-inkling-pr; run with LLAMA_SERVER_BIN=~/GIT/llama.cpp-inkling-pr/build/bin/llama-server. Spot t61.
+#   ~/GIT/llama.cpp-inkling-pr; run with LLAMA_SERVER_BIN=~/GIT/llama.cpp-inkling-pr/build/bin/llama-server.
+#   RESULT t61 (2026-11-15, 5 h): 8/8 completed tasks PASS (hashmap, csv_parser, expr_eval, para_core incl.); csv_nordic and
+#   paratrooper timed out at 3,600 s. Decode 1.2-1.9 tok/s, prefill 4-8 tok/s (SSD paging). Capability reference only.
 # inkling-2-small  Inkling-2-Small/Inkling-2-Small-UD-IQ1_M-00001-of-00005.gguf  fit=on,fit_target=512,no_repack,flash_attn,reasoning=off,max_ctx=32768  hf:unsloth/Inkling-2-Small-GGUF
