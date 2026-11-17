@@ -2059,3 +2059,11 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   paratrooper timed out at 3,600 s; t62 (2 h limit): csv_nordic PASS, paratrooper out of its 24k budget -> spot 9/10.
 #   Decode 1.2-1.9 tok/s, prefill 4-10 tok/s (SSD paging). Capability reference only; GGUF deleted 2026-11-16.
 # inkling-2-small  Inkling-2-Small/Inkling-2-Small-UD-IQ1_M-00001-of-00005.gguf  fit=on,fit_target=512,no_repack,flash_attn,reasoning=off,max_ctx=32768  hf:unsloth/Inkling-2-Small-GGUF
+
+# - ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF IQ3_S (83.7 GB, two shards, rev 8bfdd06; scout 2026-11-13/17): UkisAI's
+#   Swift 1.5 fine-tune of flash-next in GSQ-RCO IQ3_S (stock llama.cpp layout; also Strata's native IQ3_S pack format). The
+#   Q4_K_M build scored spot 9/10 (2026-10-09). Run on the pin with --fit and on Strata (split 16,32): t63.
+# swift-1.5-flash-next-iq3s  Swift-1.5-Flash-Next-IQ3_S/Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=1024,ubatch_size=512,thinking  hf:ukisai/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-GGUF
+# - unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF (trending, 661K dl): NVIDIA post-train of Gemma-4-E4B for voice/device assistants
+#   (8B, 4B effective). UD-Q4_K_XL 5.1 GB, one GPU. Curiosity spot t63.
+# nemotron-3.5-bolt:e4b  NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,max_ctx=32768  hf:unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF
