@@ -2079,5 +2079,6 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   merged) in its own worktree. "Strata version coming soon". Tencent Hy licence. Downloaded 2026-11-19 (rev ecd803c).
 #   RESULT t65b (reasoning off = reasoning_effort no_think; enable_thinking is ignored by its template): default set 33/36
 #   eligible (coding 17/19, web 4/4, L6 4/4, ctx 3/3 within 32k, multihop 5/5, paratrooper 38/40) at ~22 tok/s; Rust 6/10 (0.73).
-#   t65 at the template's default (high) effort: 5/10, five out of budget.
+#   t65 at the template's default (high) effort: 5/10, five out of budget. t66: context_64k/128k/256k PASS (max_ctx=262144;
+#   256k 10.2 tok/s), Rust reversed token-identical, effort low + --think spot 4/10 (six out of the 16k budget).
 # hy4-flash  Hy4-flash/Hy4-flash-IQ2_AH-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=32768  hf:AngelSlim/Hy4-flash-GGUF
