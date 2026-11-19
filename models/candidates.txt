@@ -2082,3 +2082,8 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   t65 at the template's default (high) effort: 5/10, five out of budget. t66: context_64k/128k/256k PASS (max_ctx=262144;
 #   256k 10.2 tok/s), Rust reversed token-identical, effort low + --think spot 4/10 (six out of the 16k budget).
 # hy4-flash  Hy4-flash/Hy4-flash-IQ2_AH-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=32768  hf:AngelSlim/Hy4-flash-GGUF
+
+# - sensenova/SenseNova-Loop-9B-GGUF (SenseTime, scout 2026-11-19, trending): ~9B looped transformer (32 layers, 24 of them run
+#   twice = 56 layer passes, two-stream mHC), claims agentic/coding gains; Q4_K_M 5.8 GB. Arch `sensenova_loop`: NOT in llama.cpp
+#   master; needs PR #32588 (open). Not downloaded.
+# sensenova-loop:9b  SenseNova-Loop-9B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,max_ctx=32768  hf:sensenova/SenseNova-Loop-9B-GGUF
