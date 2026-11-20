@@ -228,6 +228,21 @@ not have the flag. A separate master build for testing lives in the worktree `~/
 the pinned build in `~/GIT/llama.cpp/build` stays the production binary. Evaluation in progress
 2026-10-09 (`next-runs.md`).
 
+**A model that needs an unmerged PR** (Inkling 2, Hy4-flash, SenseNova-Loop; 2026-11): build the PR in its own worktree, never in
+`~/GIT/llama.cpp-master` (llm-service-provider's lane runs that binary):
+
+```bash
+cd ~/GIT/llama.cpp && git fetch origin pull/<N>/head:pr-<N> && git worktree add --detach ../llama.cpp-<name> pr-<N>
+cd ../llama.cpp-<name> && cmake -B build -DGGML_CUDA=ON -DGGML_CUDA_GRAPHS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES="86;89"
+cmake --build build -j 12 --target llama-server
+```
+
+The first build fails at the web-UI step ("UI: missing required asset(s): workbox[hash].js"): a tagless PR worktree derives
+a UI release number that does not exist (b2062). Copy the master build's UI and build again:
+`rm -rf build/ui/apps/chat/dist && cp -r ~/GIT/llama.cpp-master/build/tools/ui/dist build/ui/apps/chat/dist` (copying before the
+first build does not help: the asset step replaces it). Run with `LLAMA_SERVER_BIN=~/GIT/llama.cpp-<name>/build/bin/llama-server`.
+Remove the worktree and branch when the model is deleted (`git worktree remove --force`, `git branch -D pr-<N>`).
+
 ## Troubleshooting
 
 | Error | Fix |

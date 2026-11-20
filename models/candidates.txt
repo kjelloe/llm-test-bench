@@ -2087,5 +2087,6 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   twice = 56 layer passes, two-stream mHC), claims agentic/coding gains; Q4_K_M 5.8 GB. Arch `sensenova_loop`: NOT in llama.cpp
 #   master; needs PR #32588 (open; built e8ba1dcdb9 in ~/GIT/llama.cpp-sensenova). RESULT t67 (2026-11-20): spot 7/10 at 75 tok/s,
 #   10.5 GB VRAM; PASSES csv_nordic, csv_parser, expr_eval, tokenizer; fails python_hashmap (`_TOMBSTONE = (_TOMBSTONE,)`, a
-#   NameError at import), node_para_core 6/7, paratrooper 0/40. Below gemma4:12b-qat (9/10 at 86). Not promoted.
+#   NameError at import), node_para_core 6/7, paratrooper 0/40. Below gemma4:12b-qat (9/10 at 86). Not promoted; GGUF + PR worktree deleted
+#   2026-11-20.
 # sensenova-loop:9b  SenseNova-Loop-9B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,max_ctx=32768  hf:sensenova/SenseNova-Loop-9B-GGUF

@@ -202,16 +202,7 @@ class LlamaServerManager:
         if num_threads and num_threads > 0:
             cmd.extend(["--threads", str(num_threads)])
         cmd.extend(order_args(cfg.params))
-        for key, val in cfg.params.items():
-            if self.single_gpu_index >= 0 and key == "tensor_split":
-                # tensor_split is meaningless (and would error) when only one GPU is visible
-                continue
-            cli_key = _PARAM_NAME_MAP.get(key, key.replace("_", "-"))
-            if val is True:
-                cmd.extend(_bool_flag(cli_key, self.bin_path))
-            else:
-                # | is used as sub-separator for comma-containing values (e.g. tensor_split=1|1)
-                cmd.extend(["--" + cli_key, str(val).replace("|", ",")])
+        cmd.extend(param_args(cfg.params, self.bin_path, single_gpu=self.single_gpu_index >= 0))
 
         # single_gpu_index: pin the subprocess to one CUDA device.
         # CUDA_VISIBLE_DEVICES is already exported by run.sh so this is redundant for the
@@ -258,6 +249,22 @@ class LlamaServerManager:
             time.sleep(1)
         self.stop()
         raise TimeoutError(f"llama-server did not become ready within {timeout}s")
+
+
+def param_args(params: dict, bin_path: str, single_gpu: bool = False) -> list[str]:
+    """Model-file params as llama-server flags. A value is passed as one argument, so a JSON value such as
+    chat_template_kwargs={"reasoning_effort":"no_think"} arrives intact; `|` stands for a comma (tensor_split=1|1)."""
+    args: list[str] = []
+    for key, val in params.items():
+        if single_gpu and key == "tensor_split":
+            # tensor_split is meaningless (and would error) when only one GPU is visible
+            continue
+        cli_key = _PARAM_NAME_MAP.get(key, key.replace("_", "-"))
+        if val is True:
+            args.extend(_bool_flag(cli_key, bin_path))
+        else:
+            args.extend(["--" + cli_key, str(val).replace("|", ",")])
+    return args
 
 
 def order_independent() -> bool:

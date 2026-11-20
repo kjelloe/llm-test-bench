@@ -247,6 +247,7 @@ Two responsibilities kept in one module to avoid a thin `prompting.py` abstracti
 
 Provides the same `chat()` / `unload_model()` signatures as `ollama_client.py` so `bench.py` can select either backend at startup.
 
+- **`param_args(params, bin_path, single_gpu)`** — model-file params → llama-server flags (`_`→`-`, `|`→`,`, booleans via `_bool_flag`, `tensor_split` dropped on one GPU); each value is one argument, so JSON values (`chat_template_kwargs={...}`) arrive intact.
 - **`LlamaServerManager`** — manages a single `llama-server` subprocess. Constructor accepts `single_gpu_index: int = -1`; when ≥ 0, strips `tensor_split` from model params and sets `CUDA_VISIBLE_DEVICES=<index>` in the subprocess environment so llama-server sees only that device. Typically set via `bench.py --single-gpu` which is injected by `run.sh` from `.gpu-mode`.
   - `ensure(cfg, ctx_size, num_threads, startup_timeout=600)` — starts or restarts the server if the model changed or `ctx_size` grew beyond the running instance. Blocks until `/health` returns `{"status":"ok"}` (up to `startup_timeout` seconds, default 600; large RAM-bound models with `mlock` may take 300–600s). If the server exits before becoming ready, its full stderr output is captured and included in the raised `RuntimeError` for diagnosis.
   - `stop()` — terminates the process; SIGTERM then SIGKILL on timeout; closes the stderr pipe.
