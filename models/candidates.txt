@@ -2090,3 +2090,16 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   NameError at import), node_para_core 6/7, paratrooper 0/40. Below gemma4:12b-qat (9/10 at 86). Not promoted; GGUF + PR worktree deleted
 #   2026-11-20.
 # sensenova-loop:9b  SenseNova-Loop-9B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,max_ctx=32768  hf:sensenova/SenseNova-Loop-9B-GGUF
+
+# - unsloth/Inkling-2-Mini-GGUF (Thinking Machines, scout 2026-11-22, trending 238K dl): 26.2B MoE, 3.4B active, 24 layers with
+#   the middle 12 run three times (5.4B effective active). UD-Q4_K_M 16.6 GB, one 4090. Merged in llama.cpp master (#32694,
+#   after the lane's bcb015287): needs a NEW master worktree (never rebuild ~/GIT/llama.cpp-master). Its Small sibling: 9/10.
+# inkling-2-mini  Inkling-2-Mini-UD-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,reasoning=off,max_ctx=32768  hf:unsloth/Inkling-2-Mini-GGUF
+# - bartowski/RadixArk_DaisyRose-27B-GGUF (scout 2026-11-22, trending): RadixArk's RL-only post-train of Qwen3.8-27B (no SFT,
+#   no distillation), multimodal, MTP; Q4_K_M 17.3 GB; qwen3.8 arch, loads on the pin. Its card sets reasoning effort xhigh in
+#   the system prompt: run with the harness's own prompt, reasoning off, f16 KV (the qwen3.8 hashmap rule). Base: 10/10.
+# daisyrose:27b  RadixArk_DaisyRose-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,max_ctx=32768  hf:bartowski/RadixArk_DaisyRose-27B-GGUF
+# - Strata Hy4-Flash (strata-engine/Hy4-Flash-Strata, uploaded 2026-11-21, Niko Strata >= 0.2.18): .strata packs sized by RAM,
+#   SQ-96 89.6 GB (fits 86 GB RAM + 72 GB VRAM; reasoning KL 0.136 vs BF16) + Hy4-Flash-Engram-Q8 67.6 GB (shared). Not the
+#   same file as our AngelSlim IQ2_AH GGUF, so a model-on-engine comparison, not same-file. Needs the Strata update + the
+#   strata-hy4 engine component. Not downloaded.
