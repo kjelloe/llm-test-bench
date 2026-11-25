@@ -2096,6 +2096,8 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   the middle 12 run three times (5.4B effective active). UD-Q4_K_M 16.6 GB, one 4090. Merged in llama.cpp master (#32694,
 #   after the lane's bcb015287): needs a NEW master worktree (never rebuild ~/GIT/llama.cpp-master). Its Small sibling: 9/10.
 #   Template reads only reasoning_effort (default 0.9 = high); off = chat_template_kwargs reasoning_effort "none".
+#   RESULT t68 (2026-11-25, master worktree ~/GIT/llama.cpp-master2): default set 35/36 eligible (coding 19/19, web 4/4, L6 4/4,
+#   ctx 3/3 within 32k, multihop 5/5; paratrooper out of budget) at 59.6 tok/s, 22.9 GB; Rust 6/10 (0.69).
 # inkling-2-mini  Inkling-2-Mini-UD-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,reasoning=off,chat_template_kwargs={"reasoning_effort":"none"},max_ctx=32768  hf:unsloth/Inkling-2-Mini-GGUF
 # - bartowski/RadixArk_DaisyRose-27B-GGUF (scout 2026-11-22, trending): RadixArk's RL-only post-train of Qwen3.8-27B (no SFT,
 #   no distillation), multimodal, MTP; Q4_K_M 17.3 GB; qwen3.8 arch, loads on the pin. Its card sets reasoning effort xhigh in
