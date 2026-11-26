@@ -2111,7 +2111,10 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 # - nace-ai/DeepSeek-V4.1-Flash-Coding-GGUF (scout 2026-11-24, trending): DSV4.1-Flash-1017 cut for code: 200 of 384 experts per
 #   layer kept (90% of code routing), IQ1_S, "weight space quantization" edited by an agent; ONE 71.8 GB file. Claims 37/38
 #   LiveCodeBench v6. Stock llama.cpp (DSV4.1 is in master since b11870; the pin cannot load it). Precedent: the ISTA expert-pruned
-#   Coder (183 GB with Engram) scored 17/19 coding, spot 8/10 at 11.8 tok/s. Not downloaded.
+#   Coder (183 GB with Engram) scored 17/19 coding, spot 8/10 at 11.8 tok/s. t68: main file downloaded but it does NOT load alone
+#   (`per_layer_token_embd.weight` not found): it needs the 110.6 GB Engram table from the repo's engram/ folder, passed with
+#   `--ple engram/DeepSeek-V4.1-Flash-1017-engram-IQ4_NL.gguf`. Not run.
 # dsv41-flash-coding  DeepSeek-V4.1-Flash-1017-Coding-IQ1_S-200E.gguf  fit=on,fit_target=512,no_repack,flash_attn,max_ctx=32768  hf:nace-ai/DeepSeek-V4.1-Flash-Coding-GGUF
 # - Aleph-Alpha/Kolibri-1.1-GGUF (scout 2026-11-24, trending, Apache-2.0): 75B MoE, 3.44B active, German/English reasoning model;
-#   card: SWE-bench Verified 70.4, LiveCodeBench v6 93.0. Needs llama.cpp PR #32891 (open). Not downloaded.
+#   card: SWE-bench Verified 70.4, LiveCodeBench v6 93.0. Needs llama.cpp PR #32891 (open). RESULT t68 (Q4_K_M, 3x24 --fit):
+#   default set 32/36 eligible (coding 19/19; fails fastapi, para_entities, paratrooper, chain_5) at 53 tok/s; Rust 0/10 (0.37).
