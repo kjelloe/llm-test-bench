@@ -2118,3 +2118,4 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 # - Aleph-Alpha/Kolibri-1.1-GGUF (scout 2026-11-24, trending, Apache-2.0): 75B MoE, 3.44B active, German/English reasoning model;
 #   card: SWE-bench Verified 70.4, LiveCodeBench v6 93.0. Needs llama.cpp PR #32891 (open). RESULT t68 (Q4_K_M, 3x24 --fit):
 #   default set 32/36 eligible (coding 19/19; fails fastapi, para_entities, paratrooper, chain_5) at 53 tok/s; Rust 0/10 (0.37).
+#   GGUF + PR worktree deleted 2026-11-26.
