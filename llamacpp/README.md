@@ -243,6 +243,13 @@ a UI release number that does not exist (b2062). Copy the master build's UI and 
 first build does not help: the asset step replaces it). Run with `LLAMA_SERVER_BIN=~/GIT/llama.cpp-<name>/build/bin/llama-server`.
 Remove the worktree and branch when the model is deleted (`git worktree remove --force`, `git branch -D pr-<N>`).
 
+**A second master worktree for new models** (2026-11-25): `~/GIT/llama.cpp-master2` (built at origin/master `79c69f4b06`), for
+models master supports but the pin and the lane's `~/GIT/llama.cpp-master` (bcb015287) do not: Inkling-2-Mini (#32694),
+DeepSeek-V4.1 (nace-ai's Coding file), and **recent Qwen3.8 GGUFs**: bartowski's DaisyRose-27B (quantised with b12412) fails on
+the pin with `check_tensor_dims: tensor 'blk.0.ssm_beta.weight' not found` — a file made by a much newer llama.cpp may need
+master. **Split extra tensors** (an Engram/n-gram table shipped as its own file) load with `--ple`/`--shard FNAME` on master;
+in a model line that is `ple=/abs/path/to/table.gguf_file`.
+
 ## Troubleshooting
 
 | Error | Fix |
