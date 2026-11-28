@@ -87,3 +87,12 @@ qwen3.8-27b:nvfp4-next  -  tp=2,dtype=auto,max_model_len=32768,language_model_on
 # request; context_256k is skipped by its min_vram_gb guard and this cap).
 # RESULT 2026-09-24: context 8k-128k 5/5 (context_128k 71 s), multihop 5/5, context_256k skipped.
 qwen3.8-27b:nvfp4-next-128k  -  tp=2,dtype=auto,max_model_len=131072,language_model_only,max_num_seqs=4,enable_prefix_caching  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+# fp8-kv-experiment.md (llm-service-provider): FlashInfer attention alone, then fp8 KV on top.
+# -fi isolates the kernel change; -fp8kv is the precision gate (python_hashmap x3, spot); -fp8kv-128k the context tasks.
+qwen3.8-27b:nvfp4-next-fi  -  tp=2,dtype=auto,max_model_len=32768,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+qwen3.8-27b:nvfp4-next-fp8kv  -  tp=2,dtype=auto,max_model_len=32768,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+qwen3.8-27b:nvfp4-next-fp8kv-128k  -  tp=2,dtype=auto,max_model_len=131072,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+# -noauto: the same with FlashInfer's warmup autotune off, which is what the lane serves since 2026-10-19 (the autotune hung or
+# crashed in 2 of 6 starts): canary 3/3, spot 10/10, context 5/5 on these entries. Use them, not -fp8kv, for the serving config.
+qwen3.8-27b:nvfp4-next-fp8kv-noauto  -  tp=2,dtype=auto,max_model_len=32768,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8,kernel_config={"enable_flashinfer_autotune":false}  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+qwen3.8-27b:nvfp4-next-fp8kv-noauto-128k  -  tp=2,dtype=auto,max_model_len=131072,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8,kernel_config={"enable_flashinfer_autotune":false}  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
