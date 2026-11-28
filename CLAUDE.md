@@ -360,7 +360,7 @@ run.sh              Venv setup + bench.py wrapper; sources .gpu-mode; bootstraps
 lanes-window.sh     Run a GPU command in a quiet window of llm-service-provider's lane (it holds every GPU): waits for
                     `llmctl idle 30` (no helper request for 30 min), stops the backend, runs, starts it again on any exit
                     (2026-10-26, tests/test_lanes_window.py)
-strata-run.sh       Benchmark one model on a Strata engine through --backend openai-ext: start its server (Niko1221/Strata
+strata-run.sh       Benchmark one model on a Strata engine through --backend openai-ext: start its server (Niko1221/Strata (Strata >= 0.2.2x: terminal/serve/server.py, STRATA_PYTHON for a checkout without a venv)
                     or a fork from a JSON config, STRATA_DIR/STRATA_ENGINE; ro99/strata with --ro99 <strata-server args>, WSL libcuda
                     first on LD_LIBRARY_PATH), wait until it serves, run ./run.sh, stop it on any exit (2026-11-11, tests/test_strata_run.py)
 gpu-mode.sh         List GPUs; toggle/set single vs. multi-GPU mode; writes .gpu-mode (gitignored, sourced by run.sh)

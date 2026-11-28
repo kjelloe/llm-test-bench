@@ -41,7 +41,10 @@ if [ "$ENGINE" = ro99 ]; then
     [ -d /usr/lib/wsl/lib ] && export LD_LIBRARY_PATH=/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
     (cd "$ENGINE_DIR" && exec ./build/strata-server "${SERVER_ARGS[@]}" --host 127.0.0.1 --port "$PORT") >"$LOG" 2>&1 &
 else
-    (cd "$ENGINE_DIR" && exec .venv/bin/python serve/server.py --engine strata --config "$CONFIG" \
+    # Strata >= 0.2.2x moved the server to terminal/serve/; a fresh checkout has no venv (STRATA_PYTHON, default ~/GIT/Strata's)
+    SERVER_PY=serve/server.py; [ -f "$ENGINE_DIR/$SERVER_PY" ] || SERVER_PY=terminal/serve/server.py
+    PY=${STRATA_PYTHON:-$ENGINE_DIR/.venv/bin/python}; [ -x "$PY" ] || PY=$HOME/GIT/Strata/.venv/bin/python
+    (cd "$ENGINE_DIR" && exec "$PY" "$SERVER_PY" --engine strata --config "$CONFIG" \
         --host 127.0.0.1 --port "$PORT") >"$LOG" 2>&1 &
 fi
 SERVER=$!

@@ -139,3 +139,17 @@ def test_a_server_that_dies_while_loading_fails_the_run_with_its_log(rig):
     assert proc.returncode == 1
     assert "exited during load" in proc.stderr and "engine failed to load" in proc.stderr
     assert not (tmp / "run-args").exists()
+
+
+def test_new_strata_layout_uses_terminal_serve_and_strata_python(rig):
+    """Strata >= 0.2.2x: the server is terminal/serve/server.py and a fresh worktree has no venv (2026-11-28)."""
+    tmp, bench, config, env = rig
+    new = tmp / "strata-new"
+    (new / "terminal" / "serve").mkdir(parents=True)
+    (new / "terminal" / "serve" / "server.py").write_text("")
+    py = tmp / "py" / "python"
+    _executable(py, f'#!/usr/bin/env bash\necho "$1" > "{tmp}/script"\nexec "{sys.executable}" "{tmp}/server.py" "$@"\n')
+    proc = _run(bench, [str(config), "--", "--models", "m"], env | {"STRATA_DIR": str(new), "STRATA_PYTHON": str(py)})
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert (tmp / "script").read_text().strip() == "terminal/serve/server.py"
+    assert _server_gone(tmp)
