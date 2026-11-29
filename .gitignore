@@ -30,3 +30,10 @@ next-runs.md
 hw-upgrade-july-2026.md
 /task_data/**/bin/
 /task_data/**/obj/
+# img2three: reference material copied in by setup-img2three.sh (not ours to publish), the scorer's node_modules, renders
+/task_data/i2t_*/reference/
+/task_data/i2t_*/node_modules
+/task_data/i2t_*/renders/
+/task_data/i2t_*/score.json
+/task_data/_shared/ThreeScorer/node_modules/
+/task_data/_shared/ThreeScorer/fixtures/

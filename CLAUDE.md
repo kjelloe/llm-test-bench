@@ -374,6 +374,7 @@ run.sh              Venv setup + bench.py wrapper; sources .gpu-mode; bootstraps
 lanes-window.sh     Run a GPU command in a quiet window of llm-service-provider's lane (it holds every GPU): waits for
                     `llmctl idle 30` (no helper request for 30 min), stops the backend, runs, starts it again on any exit
                     (2026-10-26, tests/test_lanes_window.py)
+setup-img2three.sh  Installs the img2three scorer (task_data/_shared/ThreeScorer) and copies the references from ~/GIT/imagemodels
 strata-run.sh       Benchmark one model on a Strata engine through --backend openai-ext: start its server (Niko1221/Strata (Strata >= 0.2.2x: terminal/serve/server.py, STRATA_PYTHON for a checkout without a venv)
                     or a fork from a JSON config, STRATA_DIR/STRATA_ENGINE; ro99/strata with --ro99 <strata-server args>, WSL libcuda
                     first on LD_LIBRARY_PATH), wait until it serves, run ./run.sh, stop it on any exit (2026-11-11, tests/test_strata_run.py)
@@ -547,6 +548,8 @@ Task groups (--task-group):
   fastengine_diag  18 multiple-choice questions (fdiag_*), OPT-IN
   fastengine_gl    9 tasks needing an OpenGL context (xvfb-run + Mesa llvmpipe), OPT-IN; see "fastengine GL tasks"
   rust      10 Rust tasks from bj-engine (crates graded by cargo test --offline; one WGSL shader on wgpu/lavapipe), OPT-IN; see "Rust task group"
+  img2three 8 image-to-Three.js tasks (4 subjects x vision/_spec; headless render + silhouette/colour score), OPT-IN; needs
+            ./setup-img2three.sh (references not in git) and, for vision, models/vision.txt (mmproj=); docs/img2threejs-test-plan.md
 ```
 
 #### Pre-flight: check for an active external-facing serving instance

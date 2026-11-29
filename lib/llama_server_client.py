@@ -202,7 +202,10 @@ class LlamaServerManager:
         if num_threads and num_threads > 0:
             cmd.extend(["--threads", str(num_threads)])
         cmd.extend(order_args(cfg.params))
-        cmd.extend(param_args(cfg.params, self.bin_path, single_gpu=self.single_gpu_index >= 0))
+        params = dict(cfg.params)
+        if isinstance(params.get("mmproj"), str) and not Path(params["mmproj"]).is_absolute():
+            params["mmproj"] = str(self.models_dir / params["mmproj"])   # beside the GGUFs, like the model file's gguf
+        cmd.extend(param_args(params, self.bin_path, single_gpu=self.single_gpu_index >= 0))
 
         # single_gpu_index: pin the subprocess to one CUDA device.
         # CUDA_VISIBLE_DEVICES is already exported by run.sh so this is redundant for the

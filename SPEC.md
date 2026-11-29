@@ -106,7 +106,7 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
 - See `hwmonitor/SPEC.md` for full CLI reference and threshold table.
 
 3) Task Suite (`tasks.py` + `task_data/`)
-- Built-in tasks (146 total, difficulty L1–L6; 39 run by default; the 32 `gamedev`, 21 `gamedev_diag`, 17 `fastengine` and 18 `fastengine_diag`, 9 `fastengine_gl` and 10 `rust` tasks are opt-in):
+- Built-in tasks (154 total, difficulty L1–L6; 39 run by default; the 32 `gamedev`, 21 `gamedev_diag`, 17 `fastengine` and 18 `fastengine_diag`, 9 `fastengine_gl`, 10 `rust` and 8 `img2three` tasks are opt-in):
 
   **fastengine tasks (17, opt-in, 2026-10-12/16) — `--task-group fastengine`:** C# for the second build engine
   (fastengine: plain .NET 10 on Raylib-cs, a three.js-shaped scene graph, a canvas/CSS HUD), from its
@@ -140,6 +140,15 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
   Chromium), `rs_net_session` L5 (reconnect policy), `rs_ecs_frame` L3 (three Bevy traps on a small ECS shim); wave 2: `rs_pick_sea` L5 (three's Raycaster onto the sea,
   captured picks), `rs_wgsl_lambert` L4 (a WGSL Lambert shader rendered by wgpu 30 on Vulkan/lavapipe against three r162's
   formulas; wgpu builds offline in the work dir, ~15-60 s per run).
+
+  **img2three tasks (8, opt-in, 2026-11-29) — `--task-group img2three`:** a procedural Three.js model (`src/createModel.ts`,
+  `createModel(): THREE.Object3D`, +Y up, front +Z) of a game-asset drawing (well, market stall, lamp post) or of a Spitfire
+  photo. Vision variants (`i2t_well` L3, `i2t_stall` L3, `i2t_lamp_post` L3, `i2t_spitfire` L5) send the image as an image
+  part (`Task.images`; a model without vision is SKIPPED_ENV); `_spec` variants (`i2t_well_spec` L3, `i2t_stall_spec` L3,
+  `i2t_lamp_post_spec` L3, `i2t_spitfire_spec` L5) give the drawing's SVG source or a dimensioned spec instead. Graded by
+  `task_data/_shared/ThreeScorer/score.mjs` (headless Chromium): flat-colour orthographic views against the reference (the SVG;
+  Claude's Spitfire build), soft silhouette IoU and CIEDE2000 colour in tiers, a depth check and tsc. References are not in
+  git: `setup-img2three.sh` (`Task.needs_files` → SKIPPED_ENV until run). Design: `docs/img2threejs-test-plan.md`.
 
   **fastengine GL tasks (9, opt-in, 2026-10-17/21) — `--task-group fastengine_gl`:** tasks that need an OpenGL context. Their
   test command runs pytest under `xvfb-run` with `LIBGL_ALWAYS_SOFTWARE=1` (Mesa's llvmpipe, OpenGL 4.5 core); each task

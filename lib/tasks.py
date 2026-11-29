@@ -1,3 +1,6 @@
+import base64
+import mimetypes
+import os
 import shutil
 import subprocess
 import tempfile
@@ -30,11 +33,25 @@ class Task:
     thinking_budget: int | None = None  # max thinking tokens for thinking models; None = unlimited
     # Partial-credit weights: test-name substring -> weight (first match wins, default 1).
     test_weights: dict[str, float] | None = None
+    images: tuple[str, ...] = ()        # task-dir paths sent as image inputs; a model without vision gets SKIPPED_ENV
+    needs_files: tuple[str, ...] = ()   # task-dir paths a setup script provides (not in git); else SKIPPED_ENV
 
 
 def missing_requirements(task: Task) -> list[str]:
-    """Programs the task needs that are not on PATH (a box without a display stack skips GL tasks)."""
-    return [p for p in task.requires if shutil.which(p) is None]
+    """Programs the task needs that are not on PATH (a box without a display stack skips GL tasks), and files a setup
+    script must provide first (fixtures kept out of git)."""
+    missing = [p for p in task.requires if shutil.which(p) is None]
+    return missing + [f for f in task.needs_files if not (TASK_DATA_DIR / task.subdir / f).exists()]
+
+
+def image_parts(task: Task, workdir: Path) -> list[dict]:
+    """The task's images as OpenAI chat content parts (data URLs), for the user message after the prompt text."""
+    parts = []
+    for rel in task.images:
+        mime = mimetypes.guess_type(rel)[0] or "image/png"
+        data = base64.b64encode((workdir / rel).read_bytes()).decode()
+        parts.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{data}"}})
+    return parts
 
 
 def build_prompt(task: Task, workdir: Path) -> str:
@@ -134,12 +151,15 @@ than by reading files directly from this directory.
 
 def _run_full(cmd: list[str], cwd: Path, timeout: int) -> tuple[int, str]:
     try:
+        # BENCH_SHARED_DIR lets a test find task_data/_shared from its temporary work dir (the img2three scorer)
+        env = {**os.environ, "BENCH_SHARED_DIR": str(TASK_DATA_DIR / "_shared")}
         r = subprocess.run(
             cmd,
             cwd=cwd,
             capture_output=True,
             text=True,
             timeout=timeout,
+            env=env,
         )
         return r.returncode, r.stdout + r.stderr
     except subprocess.TimeoutExpired:
@@ -2703,6 +2723,62 @@ RS_WGSL_LAMBERT = Task(
     num_ctx=24576,
     min_predict=12000,
 )
+# img2three (docs/img2threejs-test-plan.md): a procedural Three.js model from an image (vision) or from a text description
+# (_spec: the drawing's SVG source, or a dimensioned spec). Graded by task_data/_shared/ThreeScorer/score.mjs: flat-colour
+# orthographic views against the reference's (the h291 drawings; Claude's Spitfire build via the img2threejs skill).
+# References are not in git: setup-img2three.sh copies them from ~/GIT/imagemodels.
+_I2T_CONTRACT = (
+    "Write src/createModel.ts: `export function createModel(): THREE.Object3D`, TypeScript, importing only 'three' (0.187; "
+    "'three/examples/jsm/...' addons are allowed). Build everything in code: geometry, materials and colours (a CanvasTexture "
+    "drawn in code is fine; no image files, URLs or downloads). +Y is up, the object's front faces +Z, real size in metres, "
+    "centred on the origin. Leave out the background and any ground shadow. The tests render the model in orthographic views "
+    "with flat colours (each material's colour or map, no lighting) and compare the silhouette and colours with the reference "
+    "({views}); they also check that it has real depth (no flat cut-out) and that it type-checks (tsc, not strict). "
+)
+_I2T_WEIGHTS = {"silhouette": 2.0, "colour": 1.0, "has_depth": 1.0, "builds_and_renders": 1.0, "typecheck": 0.5}
+
+
+def _i2t(subject: str, what: str, level: int, spec: str | None, views: str) -> Task:
+    tid = f"i2t_{subject}" + ("_spec" if spec else "")
+    if spec:
+        source = f"Build a procedural Three.js model of {what}, described by {spec} (read-only context; no image is given). "
+    else:
+        source = f"Build a procedural Three.js model of {what} in the attached image (reference/reference.png). "
+    return Task(
+        id=tid,
+        difficulty=level,
+        description="img2three: " + source + _I2T_CONTRACT.format(views=views),
+        subdir=tid,
+        editable_files=["src/createModel.ts"],
+        context_files=[spec.split()[0]] if spec else [],
+        test_cmd=["python3", "-m", "pytest", "tests", "-v", "--tb=short"],
+        test_timeout=600,
+        num_ctx=32768,
+        min_predict=16000,
+        model_timeout=1800,
+        requires=("node",),
+        needs_files=("reference/ref-views.json",) + (() if spec else ("reference/reference.png",)),
+        images=() if spec else ("reference/reference.png",),
+        test_weights=_I2T_WEIGHTS,
+    )
+
+
+_DRAWING = "reference/drawing.svg (a front elevation of a game asset: 768 x 768 px, the first rect is the background and the first ellipse the ground shadow)"
+_SPITFIRE = ("the Supermarine Spitfire Mk IX (MH434, codes ZD-B) in level flight with wings level and the landing gear "
+             "retracted (the photo shows it banked; build it level); its nose faces +Z and its port (left) wing +X")
+_FRONT = "the front view, against the drawing"
+_THREE_VIEWS = "front, side and top views, against a reference build"
+IMG2THREE_TASKS = [
+    _i2t("well", "the well (a game asset drawing)", 3, None, _FRONT),
+    _i2t("stall", "the market stall (a game asset drawing)", 3, None, _FRONT),
+    _i2t("lamp_post", "the street lamp post (a game asset drawing)", 3, None, _FRONT),
+    _i2t("spitfire", _SPITFIRE, 5, None, _THREE_VIEWS),
+    _i2t("well", "a well", 3, _DRAWING, _FRONT),
+    _i2t("stall", "a market stall", 3, _DRAWING, _FRONT),
+    _i2t("lamp_post", "a street lamp post", 3, _DRAWING, _FRONT),
+    _i2t("spitfire", _SPITFIRE, 5, "reference/spec.json (dimensions, shapes and markings, taken from a reference build)", _THREE_VIEWS),
+]
+
 RUST_TASKS = [RS_TICK_COALESCE, RS_FIXED_MOVEMENT, RS_BURST_DRAIN, RS_DEMULTIPLY, RS_BAYER, RS_AUDIO_RAMPS, RS_NET_SESSION, RS_ECS_FRAME,
               RS_PICK_SEA, RS_WGSL_LAMBERT]
 
@@ -2857,6 +2933,7 @@ BUILTIN_TASKS: list[Task] = [
     FE_BASH_STAMP,
     FE_BASH_JOB,
     *RUST_TASKS,
+    *IMG2THREE_TASKS,
 ]
 TASK_MAP: dict[str, Task] = {t.id: t for t in BUILTIN_TASKS}
 
@@ -2909,12 +2986,13 @@ TASK_GROUPS: dict[str, list[str]] = {
     "gamedev_diag": [t.id for t in GAMEDEV_DIAG_TASKS],
     "fastengine_diag": [t.id for t in FASTENGINE_DIAG_TASKS],
     "rust": [t.id for t in RUST_TASKS],
+    "img2three": [t.id for t in IMG2THREE_TASKS],
     "fastengine_gl": ["fe_gl_screenshot", "fe_gl_canvas_fill", "fe_gl_premultiplied", "fe_gl_mirror_target", "fe_gl_shader_port", "fe_gl_lambert", "fe_gl_shadow", "fe_gl_instanced", "fe_gl_nested"],
     "fastengine": ["fe_three_geometry", "fe_ttf_metrics", "fe_solo_server", "fe_css_color", "fe_view_math", "fe_socket_urls", "fe_flex_wrap", "fe_bash_package", "fe_render_order", "fe_object3d", "fe_ico_writer", "fe_i18n", "fe_session_rules", "fe_output_color", "fe_bash_stamp", "fe_bash_job", "fe_test_css_color"],
 }
 
 # Groups left out of a run with no --tasks/--task-group (and so out of compare.sh's default
 # totals and Skill levels) until their difficulty levels are validated across models.
-OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust")
+OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three")
 _OPT_IN_IDS = {tid for g in OPT_IN_GROUPS for tid in TASK_GROUPS[g]}
 DEFAULT_TASKS: list[Task] = [t for t in BUILTIN_TASKS if t.id not in _OPT_IN_IDS]

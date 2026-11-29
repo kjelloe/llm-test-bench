@@ -15,7 +15,7 @@ from lib.hw_snapshot import get_hw_snapshot
 from lib.ollama_client import OllamaError
 from lib.parsing import parse_file_blocks, validate_edits
 from lib.reporting import print_comparison_table, print_summary, write_results
-from lib.tasks import BUILTIN_TASKS, DEFAULT_TASKS, TASK_MAP, TASK_GROUPS, Task, build_prompt, export_task, missing_requirements, prepare_workdir, run_setup, run_tests, run_tests_scored
+from lib.tasks import BUILTIN_TASKS, DEFAULT_TASKS, TASK_MAP, TASK_GROUPS, Task, build_prompt, export_task, image_parts, missing_requirements, prepare_workdir, run_setup, run_tests, run_tests_scored
 
 
 def _safe_model_name(model: str) -> str:
@@ -67,6 +67,13 @@ def _finished_thread() -> threading.Thread:
     t = threading.Thread(target=lambda: None)
     t.start()
     return t
+
+def has_vision(args, cfg) -> bool:
+    """Image input: llama-server loads a vision projector (mmproj= in the model file); other backends say so with --vision."""
+    if args.backend == "llama-server":
+        return bool(cfg and cfg.params.get("mmproj"))
+    return bool(args.vision)
+
 
 def run_one(
     model: str,
@@ -155,9 +162,10 @@ def run_one(
                 if (is_thinking and think) else
                 "Output ONLY BEGIN_FILE/END_FILE blocks. No markdown, no prose, no explanation."
             )
+            _user = [{"type": "text", "text": prompt}] + image_parts(task, workdir) if task.images else prompt
             _messages = [
                 {"role": "system", "content": _system_msg},
-                {"role": "user", "content": prompt},
+                {"role": "user", "content": _user},
             ]
             resp = chat_fn(
                 base_url=client_url,
@@ -362,6 +370,9 @@ def main() -> None:
                         help="Seconds to wait for llama-server to become ready (default: 600; large mlock models may need 300+)")
     parser.add_argument("--num-thread", type=int, default=10,
                         help="CPU threads for inference; 0 = let backend decide (default: 10)")
+    parser.add_argument("--vision", action="store_true", default=False,
+                        help="the served model takes image input (tasks with images run; else SKIPPED_ENV). "
+                             "llama-server needs no flag: a model with mmproj= in its model file has vision")
     parser.add_argument("--think", action="store_true", default=False,
                         help="Enable thinking/reasoning mode (default: off). On llama-server and vLLM, without it every "
                              "request sends enable_thinking=false, so Qwen3-family models do not reason")
@@ -740,9 +751,11 @@ def main() -> None:
                 continue
 
             missing = missing_requirements(task)
+            if not missing and task.images and not has_vision(args, model_configs.get(model)):
+                missing = ["image input (mmproj= in the model file, or --vision)"]
             if missing:
                 print(f"[{i}/{total}] model={model!r}  task={task.id!r} ... SKIP(SKIPPED_ENV) missing {', '.join(missing)}")
-                _r = _skip_record("SKIPPED_ENV", f"task requires {', '.join(missing)} on PATH (see preflight.sh)")
+                _r = _skip_record("SKIPPED_ENV", f"task requires {', '.join(missing)} (see preflight.sh, setup-img2three.sh)")
                 results.append(_r)
                 if checkpoint_dir_path is not None:
                     _ckpt_buf.append(_r)

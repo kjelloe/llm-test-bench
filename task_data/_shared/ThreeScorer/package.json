@@ -1,0 +1,13 @@
+{
+  "name": "three-scorer",
+  "private": true,
+  "type": "module",
+  "description": "Renders a createModel() Three.js module headless and scores it against reference silhouettes and colours (img2three tasks).",
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.62.1",
+    "three": "0.187.0",
+    "typescript": "5.9.3"
+  }
+}

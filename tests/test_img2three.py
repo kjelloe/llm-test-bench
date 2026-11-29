@@ -1,0 +1,65 @@
+"""img2three: the scorer separates good builds from cheats, and every task fails on its stub. Needs setup-img2three.sh
+(node_modules and the reference material, not in git); skipped without it."""
+import shutil
+from pathlib import Path
+
+import pytest
+
+from lib.tasks import TASK_DATA_DIR, TASK_GROUPS, TASK_MAP, missing_requirements, prepare_workdir, run_tests_scored
+
+SC = TASK_DATA_DIR / "_shared" / "ThreeScorer"
+CLAUDE = SC / "fixtures" / "claude-spitfire"
+WELL = Path.home() / "GIT" / "imagemodels" / "well" / "src" / "createWellModel.ts"
+ready = (SC / "node_modules" / "three").exists() and all(not missing_requirements(TASK_MAP[t]) for t in TASK_GROUPS["img2three"])
+pytestmark = pytest.mark.skipif(not ready, reason="run setup-img2three.sh first")
+
+BOX = "import * as THREE from 'three';\nexport function createModel() { const g = new THREE.Group(); " \
+      "g.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#8a6a40' }))); return g; }\n"
+BILLBOARD = "import * as THREE from 'three';\nexport function createModel() { const g = new THREE.Group(); " \
+            "g.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ color: '#888888' }))); return g; }\n"
+
+
+def grade(task_id: str, files: dict[str, str] | None = None) -> tuple[bool, dict]:
+    task = TASK_MAP[task_id]
+    work = prepare_workdir(task)
+    try:
+        for rel, text in (files or {}).items():
+            (work / rel).write_text(text)
+        ok, _out, score, _ = run_tests_scored(task, work)
+        return ok, score
+    finally:
+        shutil.rmtree(work)
+
+
+@pytest.mark.parametrize("task_id", TASK_GROUPS.get("img2three", []))
+def test_stub_fails(task_id):
+    ok, score = grade(task_id)
+    assert not ok and score["score"] < 0.1
+
+
+def test_claude_spitfire_passes_both_spitfire_tasks():
+    files = {"src/createModel.ts": (CLAUDE / "createModel.ts").read_text(),
+             "src/createSpitfireModel.ts": (CLAUDE / "createSpitfireModel.ts").read_text()}
+    for tid in ("i2t_spitfire", "i2t_spitfire_spec"):
+        ok, score = grade(tid, files)
+        assert ok, score
+
+
+@pytest.mark.skipif(not WELL.exists(), reason="Claude's well build is not on this machine")
+def test_claude_well_passes_the_well():
+    files = {"src/createModel.ts": "import { createWellModel } from './createWellModel';\n"
+                                   "export function createModel() { return createWellModel().root; }\n",
+             "src/createWellModel.ts": WELL.read_text()}
+    ok, score = grade("i2t_well", files)
+    assert ok, score
+
+
+@pytest.mark.parametrize("task_id", ["i2t_well", "i2t_stall", "i2t_lamp_post", "i2t_spitfire"])
+def test_a_box_fails(task_id):
+    ok, score = grade(task_id, {"src/createModel.ts": BOX})
+    assert not ok and score["score"] < 0.6, score
+
+
+def test_a_flat_cutout_fails_the_depth_check():
+    ok, score = grade("i2t_well", {"src/createModel.ts": BILLBOARD})
+    assert not ok and any("has_depth" in f for f in score["failed"])

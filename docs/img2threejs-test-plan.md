@@ -1,8 +1,31 @@
 # img2threejs test plan: which local models can turn an image into a procedural Three.js model
 
-Status 2026-11-29: plan and design, nothing built. Decisions (user): both tiers, bench first; objects only; two variants
-(vision, and spec-given for text-only models); no frontier baseline run (Claude's existing Spitfire build is used as the
-reference instead).
+Status 2026-11-29: **Tier 1 built** (task group `img2three`, 8 tasks; `setup-img2three.sh`; `models/vision.txt`); no model
+results yet. Tier 2 not built. Decisions (user): both tiers, bench first; objects only; two variants (vision, and spec-given
+for text-only models); no frontier baseline run (Claude's existing Spitfire build is the reference instead); the h291 art and
+Claude's Spitfire outputs may be used as fixtures, kept out of git; a lane-down night per Tier 2 run is acceptable; the vision
+projectors of gemma4:31b-qat, gemma4:12b-qat, Qwen3.8-27B and Inkling-2-Mini were fetched.
+
+## As built (Tier 1)
+
+- **Tasks** `i2t_{well,stall,lamp_post,spitfire}` (vision: the image is sent as an OpenAI image part) and `..._spec` (text only:
+  the drawing's SVG source, or `spec.json` for the Spitfire, built from Claude's build's dimensions and markings). One editable
+  file, `src/createModel.ts` (`createModel(): THREE.Object3D`, +Y up, front +Z). Levels: drawings L3, Spitfire L5 (provisional).
+- **Scorer** `task_data/_shared/ThreeScorer/score.mjs` (three 0.187, esbuild, playwright-core 1.62.1, Chromium + SwiftShader,
+  ~1 s per model): orthographic views in flat colours (each material's colour/map, no lights), framed on the 1st-99th
+  percentile of silhouette pixels and fitted to 128 x 128 with the aspect kept; soft IoU and CIEDE2000 colour on 4 x 4 blocks
+  (colour over the reference's area, so a missing part scores 0). Drawings: the front view against the SVG (background and
+  ground shadow dropped). Spitfire: front, side and top against Claude's build, levelled, without gear/fittings and blades.
+- **Tests** (`tests/test_model.py`, weights silhouette 2, colour 1, depth 1, renders 1, typecheck 0.5): tsc, builds and renders,
+  depth ratio >= 0.08, silhouette tiers (drawings 0.60/0.70/0.78, Spitfire 0.45/0.55/0.65), colour tiers (0.40/0.55, 0.30/0.45).
+  Calibration (`tests/test_img2three.py`): stubs fail (0.05), Claude's well (silhouette 0.84, colour 0.64) and Spitfire pass, a
+  box fails every subject, a flat cut-out fails on depth; a crude but correctly proportioned plane reaches silhouette 0.48 (first
+  tier only).
+- **Harness**: `Task.images` (image parts), `Task.needs_files` (missing fixtures → SKIPPED_ENV), a model without vision →
+  SKIPPED_ENV (llama-server: `mmproj=` in the model file, resolved beside the GGUFs; other backends: `--vision`); test commands
+  get `BENCH_SHARED_DIR`.
+- **Not in git**: `task_data/i2t_*/reference/`, the scorer's `node_modules` and `fixtures/` (incl. `spitfire-spec.json`, which
+  exists only on this rig). Renders of each graded answer land in the work dir's `renders/`.
 
 ## What the skill is (`~/GIT/img2threejs`, v2.0.1)
 
