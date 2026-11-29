@@ -1,8 +1,10 @@
 # Vision-enabled entries for image tasks (task group img2three, docs/img2threejs-test-plan.md): the same files as in
 # 24gb.txt plus the model's vision projector (mmproj=, a path relative to the GGUF folder). A model without mmproj= gets
 # SKIPPED_ENV on tasks that send an image. Projectors downloaded 2026-11-29 from each model's own repo.
+# batch/ubatch 2048: the vision encoder runs one non-causal batch per image, which must fit one ubatch (ubatch_size=128 hit
+# GGML_ASSERT "non-causal attention requires n_ubatch >= n_tokens" on the first image, t79 2026-11-29).
 # One RTX 4090 each (--single-gpu 0). inkling-2-mini needs llama.cpp master: LLAMA_SERVER_BIN=~/GIT/llama.cpp-master2/build/bin/llama-server
-gemma4:31b-qat-vision  gemma-4-31B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768,mmproj=mmproj-gemma-4-31B-it-QAT-BF16.gguf  hf:lmstudio-community/gemma-4-31B-it-QAT-GGUF
-gemma4:12b-qat-vision  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536,mmproj=mmproj-gemma-4-12B-it-QAT-BF16.gguf  hf:lmstudio-community/gemma-4-12B-it-QAT-GGUF
-qwen3.8:27b-vision  Qwen3.8-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking,max_ctx=131072,mmproj=mmproj-Qwen3.8-27B-F16.gguf  hf:unsloth/Qwen3.8-27B-GGUF
-inkling-2-mini-vision  Inkling-2-Mini-UD-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,reasoning=off,chat_template_kwargs={"reasoning_effort":"none"},max_ctx=32768,mmproj=mmproj-Inkling-2-Mini-F16.gguf  hf:unsloth/Inkling-2-Mini-GGUF
+gemma4:31b-qat-vision  gemma-4-31B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=32768,mmproj=mmproj-gemma-4-31B-it-QAT-BF16.gguf  hf:lmstudio-community/gemma-4-31B-it-QAT-GGUF
+gemma4:12b-qat-vision  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=65536,mmproj=mmproj-gemma-4-12B-it-QAT-BF16.gguf  hf:lmstudio-community/gemma-4-12B-it-QAT-GGUF
+qwen3.8:27b-vision  Qwen3.8-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=131072,mmproj=mmproj-Qwen3.8-27B-F16.gguf  hf:unsloth/Qwen3.8-27B-GGUF
+inkling-2-mini-vision  Inkling-2-Mini-UD-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"none"},max_ctx=32768,mmproj=mmproj-Inkling-2-Mini-F16.gguf  hf:unsloth/Inkling-2-Mini-GGUF

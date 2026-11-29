@@ -36,7 +36,7 @@ for s in well stall lamp_post; do
     node "$SC/score.mjs" --svg "$SRC/h291/$f.svg" --drop 0,1 --dump "$TD/i2t_$s/reference/ref-views.json" >/dev/null
     cp "$TD/i2t_$s/reference/ref-views.json" "$TD/i2t_${s}_spec/reference/"
 done
-node "$SC/tools-resize.mjs" "$SRC/h291/spitfire.png" "$TD/i2t_spitfire/reference/reference.png" 1280
+node "$SC/tools-resize.mjs" "$SRC/h291/spitfire.png" "$TD/i2t_spitfire/reference/reference.png" 1024
 cp "$SC/fixtures/spitfire-spec.json" "$TD/i2t_spitfire_spec/reference/spec.json"
 node "$SC/score.mjs" --model "$SC/fixtures/claude-spitfire/createModel.ts" --dump "$TD/i2t_spitfire/reference/ref-views.json" >/dev/null
 cp "$TD/i2t_spitfire/reference/ref-views.json" "$TD/i2t_spitfire_spec/reference/"
