@@ -106,3 +106,11 @@ per model per variant. Tier 2: hours per subject per model, nights only.
 1. May the four `h291` references (your game art) and Claude's Spitfire outputs be used as test fixtures, kept out of git?
 2. Tier 2 needs the lane down for a whole night per run: acceptable?
 3. Which vision models' mmproj files to fetch (Qwen3.8-27B, gemma4:31b-qat, Inkling-2-Mini; ~1 GB each)?
+
+## Smoke run (t79/t79b, 2026-11-29, gemma4:12b-qat-vision, one 4090)
+
+First try: both image tasks crashed llama-server (GGML_ASSERT: the image's non-causal batch exceeded ubatch 128); fixed with
+batch/ubatch 2048 in `models/vision.txt`. Then: `i2t_well` 0.24 (renders, has depth; silhouette 0.20, colour 0.10 — below a
+plain box's 0.56), `i2t_spitfire` 0.24 (silhouette front/side/top 0.28/0.42/0.13), each a ~1-1.4k-token answer in 11-15 s;
+`i2t_well_spec` 0.0 (the roof code written twice: redeclared variables, nothing builds). The chain (image → answer → render →
+score) works; the 12B model is far from a usable build.
