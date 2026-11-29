@@ -114,3 +114,25 @@ batch/ubatch 2048 in `models/vision.txt`. Then: `i2t_well` 0.24 (renders, has de
 plain box's 0.56), `i2t_spitfire` 0.24 (silhouette front/side/top 0.28/0.42/0.13), each a ~1-1.4k-token answer in 11-15 s;
 `i2t_well_spec` 0.0 (the roof code written twice: redeclared variables, nothing builds). The chain (image → answer → render →
 score) works; the 12B model is far from a usable build.
+
+## First comparison (t80, 2026-11-29 22:04-23:23, `output/t80-i2t-*.json`; one 4090 each, gpt-oss on 3×24 GB)
+
+Partial credit (pass/fail in brackets; silhouette tiers drawings 0.60/0.70/0.78, Spitfire 0.45/0.55/0.65):
+
+| Model | well | stall | lamp | spitfire | well_spec | stall_spec | lamp_spec | spitfire_spec | vision mean | spec mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gemma4:31b-qat | 0.52 | 0.24 | 0.24 | 0.43 | 0.71 | 0.81 | 0.81 | 0.19 | 0.36 | **0.63** |
+| Inkling-2-Mini (master) | 0.43 | 0.24 | **0.62** | 0.24 | nb | **P** | **P** | nb | **0.38** | 0.50 |
+| gpt-oss:120b (text only) | — | — | — | — | 0.14 | 0.86 | 0.43 | 0.24 | — | 0.42 |
+| qwen3.8:27b | 0.24 | 0.24 | 0.24 | 0.24 | **P** | 0.24 | cc | 0.00 | 0.24 | 0.31 |
+| gemma4:12b-qat | 0.24 | 0.24 | 0.52 | 0.24 | cc | 0.24 | 0.10 | 0.24 | 0.31 | 0.14 |
+
+- **No vision answer passes**; the best silhouettes from an image are Inkling's lamp post (0.66) and well (0.69) and gemma4:31b's
+  well (0.63). Every vision answer is short (Inkling 8-14k tokens, the others 1-2k): one shot from a picture, no checking.
+- **From the SVG source the drawings are much easier** (models read the coordinates): Inkling passes stall and lamp post,
+  qwen3.8:27b the well, gemma4:31b gets 0.74-0.77 on all three (just under the 0.78 tier). gpt-oss's stall_spec matches shape
+  and colour but is a **flat cut-out** (depth check fails), the cheat the check exists for.
+- **The Spitfire defeats everyone** in both variants (best 0.43, gemma4:31b from the photo); with the dimensioned spec, silhouettes
+  0.15-0.37 — lofting a fuselage from stations and an elliptical wing is beyond one shot here.
+- Inkling (reasoning effort none) ran out of the 16k budget on two `_spec` tasks (NO_BLOCKS), as on gamedev.
+- 0 hwmonitor WARN/CRIT. Levels stay provisional (drawings L3, Spitfire L5); vision tasks at 0 passes would be L5 by the rule.
