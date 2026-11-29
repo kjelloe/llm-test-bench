@@ -98,7 +98,7 @@ tests/
   test_test_results.py        Partial-credit parsing (xunit, node:test, pytest per-test lines and summary counts; cargo's in test_rust_tasks.py), test_weights, and C# build-error classification (Unity rules)
   test_rust_tasks.py          rust group: every reference passes end to end through run_one while the stub fails; cargo per-test lines and
                               summaries, rustc error[Exxxx] build errors; fixture generators reproduce fixtures/ byte for byte
-  test_strata_run.py          strata-run.sh against stand-in Strata servers (Niko/fork and ro99 modes)
+  test_strata_run.py          strata-run.sh against stand-in Strata servers (Niko/fork, the 0.2.2x terminal/serve layout with STRATA_PYTHON, ro99)
   test_unity_shim_sync.py     Opt-in task guards: UnityShim copies match the canonical one, every gamedev/fastengine task has a *.reference.* solution, every test_weights key names a real test, diag keys match their generator, every fixture generator (Node, Python, Chromium via Playwright, incl. cs_css_alpha_linear's screenshot) regenerates its fixtures byte for byte and none is unguarded; GL tasks carry the canonical Raylib-cs API excerpt and ApiDump regenerates it; weight keys may name tests in a hidden grader the test command runs
   test_run_sh_pip_bootstrap.py  Static regression guard for run.sh's venv/pip setup (ensurepip fallback present; requirements.txt installed via "$VENV/bin/python3" -m pip, never a bare pip — see the Debian externally-managed-environment finding in CLAUDE.md)
 task_data/

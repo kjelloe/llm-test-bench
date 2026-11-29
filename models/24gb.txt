@@ -165,7 +165,8 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 # inkling-2-mini: Thinking Machines Inkling 2 Mini, 26.2B MoE / 3.4B active, looped (unsloth UD-Q4_K_M 16.6 GB). Promoted
 # 2026-11-28 (user): default set 35/36 eligible (coding 19/19), Rust 6/10, ~60 tok/s, 22.9 GB at 32k; gamedev weak (older 28: 0.41),
 # fastengine 0.67 (9/16). NEEDS llama.cpp master (the pin cannot load it): LLAMA_SERVER_BIN=~/GIT/llama.cpp-master2/build/bin/llama-server.
-# Its template ignores enable_thinking: reasoning off needs reasoning_effort "none" (below).
+# Its template ignores enable_thinking: reasoning off needs reasoning_effort "none" (below). Faster on Strata 0.2.23 with the same
+# file (99.5 vs 60.8 tok/s, about equal scores; CLAUDE.md "Running a Strata 0.2.2x engine").
 inkling-2-mini  Inkling-2-Mini-UD-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,reasoning=off,chat_template_kwargs={"reasoning_effort":"none"},max_ctx=32768  hf:unsloth/Inkling-2-Mini-GGUF
 # qwen3.8:27b: Alibaba Qwen3.8-27B Q4_K_M (~18.4 GB, no Ampere+ required, single RTX 4090).
 # Gated DeltaNet hybrid architecture: 64 layers = 16 Gated Attention (GQA 24Q/4KV) + 48 Gated DeltaNet.
