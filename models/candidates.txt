@@ -2126,7 +2126,8 @@ gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,c
 #   reasoning effort none..max per request. Arch raon1 in llama.cpp master (#32176; master2 needs a rebuild past 5a09582d80).
 #   Q4_K_M 19.7 GB, one 4090. Template honours enable_thinking (empty <think></think>). Downloaded 2026-11-28 (rev 5369b6d) but
 #   does NOT load on master 8e23278c7c: `wrong number of tensors; expected 736, got 731` — master has only the PREVIEW support
-#   (#32176); the release GGUF differs. Waiting for a llama.cpp update (no PR yet; #32200 is Raon-1-nano).
+#   (#32176); the release GGUF differs. Waiting for a llama.cpp update (no PR yet; #32200 is Raon-1-nano). GGUF deleted
+#   2026-11-29 (user).
 # raon-1-mini  raon-1-mini-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,reasoning=off,max_ctx=32768  hf:KRAFTON/Raon-1-mini-gguf
 # - ai-sage/GigaChat4-37B-A4B-GGUF (Sber, scout 2026-11-28, trending): 37B-A4B MoE with DeepSeek Sparse Attention + Gated DeltaNet,
 #   instant/reasoning per request, 1M context; Q4_K_M 23.3 GB. Arch gigachat4: needs llama.cpp PR #32767 (open). Licence:
