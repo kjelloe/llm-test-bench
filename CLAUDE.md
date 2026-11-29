@@ -241,7 +241,8 @@ parse g++-13's AMX headers; the GPU code uses no AMX). (3) Tokenizer: the server
 `terminal/tools/inkling_tokenizer.py`). (4) Config `~/GIT/Strata-data/bench/inkling2mini.json` (exe = the built engine, `--native <gguf>`,
 `--gpu 0 --gpus 1 --kv fp16 --draft off --parallel 1`, env `STRATA_INK_TAIL_SKIP=off`); run with
 `STRATA_DIR=~/GIT/Strata-0223 ./strata-run.sh <config> -- ...` (it finds `terminal/serve/server.py`; STRATA_PYTHON defaults to the old
-checkout's venv). Strata maps `enable_thinking: false` to the Inkling level "none".
+checkout's venv). Strata maps `enable_thinking: false` to the Inkling level "none". **Serving it as a helper lane** is planned and designed in `~/GIT/llm-service-provider/strata-lane-plan.md` (usability test
+t77 = Phase A, real Claude Code agents via that repo's `selftest.sh`; Phase B = the integration options B1-B3).
 
 **Entities (L5, step 3) capability gap is A3B-MoE-architecture-specific, not generational or vendor-specific**: FAILS — qwen3.5:35b, qwen3-30b:2507, qwen3-coder:30b-1m (all Qwen3.5 A3B MoE lineage, confirmed 2026-08-13 at ctx=32768, genuine capability gap not a ctx-window artifact — coder fine-tunes inherit the base's gap). PASSES — qwen3.5:27b (dense, same generation as the A3B that fails — proves the gap is architectural not generational), all Qwen3.6-A3B variants (noctrex, unsloth, qwopus3.6, quest:35b), Gemma4 QAT (26b/31b), GLM4.7-flash. core/turret/combat PASS regardless — only step 3 (entities) discriminates.
 
