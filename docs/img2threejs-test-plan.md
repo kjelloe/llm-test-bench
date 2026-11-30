@@ -136,3 +136,20 @@ Partial credit (pass/fail in brackets; silhouette tiers drawings 0.60/0.70/0.78,
   0.15-0.37 — lofting a fuselage from stations and an elliptical wing is beyond one shot here.
 - Inkling (reasoning effort none) ran out of the 16k budget on two `_spec` tasks (NO_BLOCKS), as on gamedev.
 - 0 hwmonitor WARN/CRIT. Levels stay provisional (drawings L3, Spitfire L5); vision tasks at 0 passes would be L5 by the rule.
+
+## Tier 2, first full runs (t83, 2026-11-30 15:57-17:31; t82 the night before died in a PC crash at ~03:52)
+
+`i2t-agent.sh`, lamp post, both models in parallel (Inkling-2-Mini on the 4090, gemma4:31b on both 3090s), 128k context,
+3.5 h cap; runs in `~/i2t-runs/20261130-155*`.
+
+| | gemma4:31b | Inkling-2-Mini |
+|---|---|---|
+| End | the agent declared the job done after 90 min (80 turns) | Claude Code stopped after 94 min (157 turns): "automatic compaction failed: summarization produced empty response" |
+| Skill pipeline | 18 of 23 steps, at `await-pass-transition`, **0 build passes reviewed** (built a model without the pass loop) | 6 of 23, still at `spec-authoring` |
+| Tokens | 83k out, 167k in (uncached) | 63k out, 345k in |
+| Score (front, vs the drawing) | **silhouette 0.47, colour 0.36**, depth ok (one-shot from the image, t80: 0.25 / 0.26) | no model |
+
+gemma4's build is recognisably the lamp post (three lanterns with roofs, post, collar, stepped base) but puts the lanterns in a
+row above the post without the curved arms, and the colours are pale. The skill helped (0.25 → 0.47 silhouette) though the
+agent skipped the render-review passes that are the skill's point. Inkling never got past writing the spec; Claude Code's
+compaction then failed on its empty summary. hwmonitor: no CRIT; the 3090s sat at their 240 W cap (~190 power WARNs).
