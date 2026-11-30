@@ -1,7 +1,7 @@
 # img2threejs test plan: which local models can turn an image into a procedural Three.js model
 
-Status 2026-11-29: **Tier 1 built** (task group `img2three`, 8 tasks; `setup-img2three.sh`; `models/vision.txt`); no model
-results yet. Tier 2 not built. Decisions (user): both tiers, bench first; objects only; two variants (vision, and spec-given
+Status 2026-11-30: **Tier 1 built and run** (task group `img2three`, 8 tasks; `setup-img2three.sh`; `models/vision.txt`;
+t79/t80); **Tier 2 built** (`i2t-agent.sh`) and run once on the lamp post (t83). Decisions (user): both tiers, bench first; objects only; two variants (vision, and spec-given
 for text-only models); no frontier baseline run (Claude's existing Spitfire build is the reference instead); the h291 art and
 Claude's Spitfire outputs may be used as fixtures, kept out of git; a lane-down night per Tier 2 run is acceptable; the vision
 projectors of gemma4:31b-qat, gemma4:12b-qat, Qwen3.8-27B and Inkling-2-Mini were fetched.
@@ -101,11 +101,20 @@ long quiet window with the lane down (a night), not lanes-window chunks.
 Tier 1 build: ~1 day (image input in three clients, scorer and its calibration, 8 tasks with slim specs, tests). Runs: minutes
 per model per variant. Tier 2: hours per subject per model, nights only.
 
-## Open questions for the user
+## Tier 2 as built (`i2t-agent.sh`)
 
-1. May the four `h291` references (your game art) and Claude's Spitfire outputs be used as test fixtures, kept out of git?
-2. Tier 2 needs the lane down for a whole night per run: acceptable?
-3. Which vision models' mmproj files to fetch (Qwen3.8-27B, gemma4:31b-qat, Inkling-2-Mini; ~1 GB each)?
+`./i2t-agent.sh <gemma31|inkling> <subject> [--minutes N] [--turns N]`: llama.cpp master2 with the model's mmproj, 128k context
+(64k thrashed Claude Code's autocompaction, t81), hwmonitor on the server; Claude Code (`claude -p`, output 8,192, context
+budget 120k, tools limited to edits, `node`/`npx`/`python3`/`ls`/`cat`/`mkdir`/`cp`) runs the globally installed skill in a
+fresh project under `~/i2t-runs/` (outside this repo: its CLAUDE.md alone overflowed the first request); Python Playwright for
+the skill's screenshot script lives in `.venv-i2t` (playwright 1.62.0, the Chromium already installed). At the end the newest
+`src/*.ts` exporting `create…Model` is scored with the bench scorer; `summary.json` records steps, passes, turns, tokens, score.
+`I2T_LLAMA_SERVER` (not `LLAMA_SERVER_BIN`, which shells here set to the pin), `I2T_GPU`, `I2T_PORT`, `I2T_RUNS`. No lane
+handling: wrap it in `lanes-window.sh` when the lane is up. The 2026-11-29 night run (t82) died in a PC crash after 90 min (gemma
+10/23 steps, Inkling 6/23).
+
+Exports (`--export-task`) of the img2three tasks contain the reference folder (your art / Claude's spec): share accordingly.
+`fixtures/spitfire-spec.json` exists only on this rig (gitignored): back it up with the rest.
 
 ## Smoke run (t79/t79b, 2026-11-29, gemma4:12b-qat-vision, one 4090)
 

@@ -148,7 +148,9 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
   `i2t_lamp_post_spec` L3, `i2t_spitfire_spec` L5) give the drawing's SVG source or a dimensioned spec instead. Graded by
   `task_data/_shared/ThreeScorer/score.mjs` (headless Chromium): flat-colour orthographic views against the reference (the SVG;
   Claude's Spitfire build), soft silhouette IoU and CIEDE2000 colour in tiers, a depth check and tsc. References are not in
-  git: `setup-img2three.sh` (`Task.needs_files` → SKIPPED_ENV until run). Design: `docs/img2threejs-test-plan.md`.
+  git: `setup-img2three.sh` (`Task.needs_files` → SKIPPED_ENV until run). Tier 2, outside the bench loop: `i2t-agent.sh` runs
+  the img2threejs skill through Claude Code on a local vision model and scores its final build the same way. Design:
+  `docs/img2threejs-test-plan.md`.
 
   **fastengine GL tasks (9, opt-in, 2026-10-17/21) — `--task-group fastengine_gl`:** tasks that need an OpenGL context. Their
   test command runs pytest under `xvfb-run` with `LIBGL_ALWAYS_SOFTWARE=1` (Mesa's llvmpipe, OpenGL 4.5 core); each task

@@ -242,7 +242,7 @@ parse g++-13's AMX headers; the GPU code uses no AMX). (3) Tokenizer: the server
 `--gpu 0 --gpus 1 --kv fp16 --draft off --parallel 1`, env `STRATA_INK_TAIL_SKIP=off`); run with
 `STRATA_DIR=~/GIT/Strata-0223 ./strata-run.sh <config> -- ...` (it finds `terminal/serve/server.py`; STRATA_PYTHON defaults to the old
 checkout's venv). Strata maps `enable_thinking: false` to the Inkling level "none". **Serving it as a helper lane** is planned and designed in `~/GIT/llm-service-provider/strata-lane-plan.md` (usability test
-t77 = Phase A, real Claude Code agents via that repo's `selftest.sh`; Phase B = the integration options B1-B3). **Phase A result (2026-11-29): 22/22 real Claude Code agent tasks pass (gpt-oss: same), short tasks as fast or faster, but long sessions slow: decode falls to 12-34 tok/s at 15-30k-token prompts and a turn can think past Strata's 6,144 budget, so two game-dev tasks took ~29 min (gpt-oss 95-330 s).**
+t77 = Phase A, real Claude Code agents via that repo's `selftest.sh`; Phase B = the integration options B1-B3). **Phase A result (2026-11-29): 22/22 real Claude Code agent tasks pass (gpt-oss: same), short tasks as fast or faster, but long sessions slow: decode falls to 12-34 tok/s at 15-30k-token prompts and a turn can think past Strata's 6,144 budget, so two game-dev tasks took ~29 min (gpt-oss 95-330 s).** **t78: the slowdown is Strata's 4-slot setup** (decode at 48k depth 10 tok/s with 4 slots, 82 with 1; the two slow tasks 518/400 s at 1 slot, effort low). **B2 built 2026-11-29** in llm-service-provider (`llmctl backend strata`, 1 slot; needs its `./install.sh` once).
 
 **Entities (L5, step 3) capability gap is A3B-MoE-architecture-specific, not generational or vendor-specific**: FAILS — qwen3.5:35b, qwen3-30b:2507, qwen3-coder:30b-1m (all Qwen3.5 A3B MoE lineage, confirmed 2026-08-13 at ctx=32768, genuine capability gap not a ctx-window artifact — coder fine-tunes inherit the base's gap). PASSES — qwen3.5:27b (dense, same generation as the A3B that fails — proves the gap is architectural not generational), all Qwen3.6-A3B variants (noctrex, unsloth, qwopus3.6, quest:35b), Gemma4 QAT (26b/31b), GLM4.7-flash. core/turret/combat PASS regardless — only step 3 (entities) discriminates.
 
@@ -375,6 +375,8 @@ lanes-window.sh     Run a GPU command in a quiet window of llm-service-provider'
                     `llmctl idle 30` (no helper request for 30 min), stops the backend, runs, starts it again on any exit
                     (2026-10-26, tests/test_lanes_window.py)
 setup-img2three.sh  Installs the img2three scorer (task_data/_shared/ThreeScorer) and copies the references from ~/GIT/imagemodels
+i2t-agent.sh        img2three Tier 2: the img2threejs skill run by Claude Code against a local vision model (llama.cpp master2 + mmproj,
+                    128k), in ~/i2t-runs/, scored with the same scorer; needs .venv-i2t (Python Playwright 1.62.0) (2026-11-30)
 strata-run.sh       Benchmark one model on a Strata engine through --backend openai-ext: start its server (Niko1221/Strata (Strata >= 0.2.2x: terminal/serve/server.py, STRATA_PYTHON for a checkout without a venv)
                     or a fork from a JSON config, STRATA_DIR/STRATA_ENGINE; ro99/strata with --ro99 <strata-server args>, WSL libcuda
                     first on LD_LIBRARY_PATH), wait until it serves, run ./run.sh, stop it on any exit (2026-11-11, tests/test_strata_run.py)
@@ -550,6 +552,8 @@ Task groups (--task-group):
   rust      10 Rust tasks from bj-engine (crates graded by cargo test --offline; one WGSL shader on wgpu/lavapipe), OPT-IN; see "Rust task group"
   img2three 8 image-to-Three.js tasks (4 subjects x vision/_spec; headless render + silhouette/colour score), OPT-IN; needs
             ./setup-img2three.sh (references not in git) and, for vision, models/vision.txt (mmproj=); docs/img2threejs-test-plan.md
+            (results t80: no vision pass, best partial Inkling 0.38 / gemma4:31b 0.36; _spec gemma4:31b 0.63; Tier 2 t83:
+            gemma4:31b via the skill 18/23 steps, lamp post silhouette 0.47)
 ```
 
 #### Pre-flight: check for an active external-facing serving instance
