@@ -3,7 +3,10 @@
 # vision model on llama-server, on one subject. Records the transcript, how far the skill's pipeline got, and the final
 # build's score from the same scorer as the bench tasks.
 #
-#   ./i2t-agent.sh <gemma31|inkling> <well|stall|lamp_post|spitfire> [--minutes 120] [--turns 400]
+#   ./i2t-agent.sh <gemma31|inkling> <well|stall|lamp_post|spitfire> [--minutes 120] [--turns 400] [--enforce-passes]
+#
+# --enforce-passes: a Claude Code Stop hook refuses to end the session until the skill's state is complete (or stopped by its
+# own correction-loop limit), and the prompt names the render-review loop (t83 ended itself at 18/23 steps, no passes).
 #
 # Needs: ./setup-img2three.sh done, the lane down (wrap it in ./lanes-window.sh), the skill installed for Claude Code
 # (~/.claude/skills/img2threejs), .venv-i2t (Python Playwright for the skill's screenshot script). Output:
@@ -13,9 +16,9 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 2 ] || { sed -n 2,13p "$0"; exit 2; }
 MODEL=$1 SUBJ=$2; shift 2
-MIN=120 TURNS=400
+MIN=120 TURNS=400 ENFORCE=0
 while [ $# -gt 0 ]; do
-    case $1 in --minutes) MIN=$2; shift 2 ;; --turns) TURNS=$2; shift 2 ;; *) echo "unknown option $1" >&2; exit 2 ;; esac
+    case $1 in --minutes) MIN=$2; shift 2 ;; --turns) TURNS=$2; shift 2 ;; --enforce-passes) ENFORCE=1; shift ;; *) echo "unknown option $1" >&2; exit 2 ;; esac
 done
 # its own variable: shells here export LLAMA_SERVER_BIN as the pinned build, which cannot load Inkling
 BIN=${I2T_LLAMA_SERVER:-$HOME/GIT/llama.cpp-master2/build/bin/llama-server}
@@ -69,8 +72,42 @@ complete or cannot continue: there is no user to answer questions, so make reaso
 skill's code is in $SKILL (run its scripts from there; keep every artifact in this folder). three 0.187, esbuild,
 typescript and playwright-core are in ./node_modules; python3 has Playwright (Chromium) for
 scripts/capture_threejs_playwright.py. Put the model in src/ as TypeScript exporting a create...Model() function."
+if [ $ENFORCE = 1 ]; then
+    PROMPT="$PROMPT
+This run is about the build passes, so do not stop early. Keep the state file at .img2threejs/state.json and the spec at
+object-sculpt-spec.json in this folder. Repeat until the state reports complete: run
+python3 $SKILL/forge/next.py --state .img2threejs/state.json object-sculpt-spec.json, do exactly the step it names, record
+its evidence. For every build pass (blockout to optimization): render the model with the skill's capture script, look at the
+renders next to reference.png, write down what differs, correct the model, and only then let the pass advance. You cannot
+end the session before the state is complete; a hook will send you back."
+    mkdir -p "$PROJ/.claude/hooks"
+    cat > "$PROJ/.claude/hooks/require_complete.py" <<'PY'
+"""Stop hook (i2t-agent.sh --enforce-passes): no ending until the img2threejs state is complete or stopped by its own limits."""
+import json, os, subprocess, sys
+from pathlib import Path
+proj = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
+st = proj / ".img2threejs" / "state.json"
+status = json.loads(st.read_text()).get("status") if st.exists() else None
+if status in ("complete", "stopped"):
+    sys.exit(0)
+with open(proj.parent / "stop-hook.log", "a") as f:
+    f.write(f"blocked status={status}\n")
+nxt = ""
+try:
+    r = subprocess.run(["python3", os.environ["I2T_SKILL"] + "/forge/next.py", "--state", str(st), str(proj / "object-sculpt-spec.json")],
+                       capture_output=True, text=True, timeout=120, cwd=proj)
+    nxt = (r.stdout + r.stderr)[-1500:]
+except Exception as e:  # report, do not crash the hook
+    nxt = f"(next.py did not run: {e})"
+print(f"The img2threejs pipeline is not complete (status: {status}). Continue with the next step:\n{nxt}", file=sys.stderr)
+sys.exit(2)
+PY
+    cat > "$PROJ/.claude/settings.json" <<'JSON'
+{"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require_complete.py"}]}]}}
+JSON
+fi
 rc=0
-( cd "$PROJ" && timeout "${MIN}m" env -u CLAUDECODE PATH="$HERE/.venv-i2t/bin:$PATH" \
+( cd "$PROJ" && timeout "${MIN}m" env -u CLAUDECODE PATH="$HERE/.venv-i2t/bin:$PATH" I2T_SKILL="$SKILL" \
     ANTHROPIC_BASE_URL="http://127.0.0.1:$PORT" ANTHROPIC_API_KEY=local ANTHROPIC_AUTH_TOKEN=local \
     ANTHROPIC_MODEL="$NAME" ANTHROPIC_SMALL_FAST_MODEL="$NAME" CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
     CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192 CLAUDE_CODE_MAX_CONTEXT_TOKENS=$((CTX - 8192)) \
@@ -103,6 +140,8 @@ from pathlib import Path
 out, model, subj, rc, t0, t1, entry = sys.argv[1:]
 o = Path(out); s = {"model": model, "subject": subj, "rc": int(rc), "minutes": round((int(t1) - int(t0)) / 60, 1),
                     "entry": entry or None}
+if (o / "stop-hook.log").exists():
+    s["stop_hook_blocks"] = len((o / "stop-hook.log").read_text().splitlines())
 res = [json.loads(l) for l in (o / "transcript.jsonl").read_text().splitlines() if l.startswith('{"type":"result"')] \
     if (o / "transcript.jsonl").exists() else []
 if res:
