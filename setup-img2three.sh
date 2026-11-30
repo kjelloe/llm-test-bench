@@ -37,6 +37,8 @@ for s in well stall lamp_post; do
     cp "$TD/i2t_$s/reference/ref-views.json" "$TD/i2t_${s}_spec/reference/"
 done
 node "$SC/tools-resize.mjs" "$SRC/h291/spitfire.png" "$TD/i2t_spitfire/reference/reference.png" 1024
+# The Spitfire spec (dimensions and markings from Claude's build) is kept beside that build in IMAGEMODELS_DIR.
+[ -f "$SC/fixtures/spitfire-spec.json" ] || cp "$SRC/spitfire/llm-test-bench-spec.json" "$SC/fixtures/spitfire-spec.json"
 cp "$SC/fixtures/spitfire-spec.json" "$TD/i2t_spitfire_spec/reference/spec.json"
 node "$SC/score.mjs" --model "$SC/fixtures/claude-spitfire/createModel.ts" --dump "$TD/i2t_spitfire/reference/ref-views.json" >/dev/null
 cp "$TD/i2t_spitfire/reference/ref-views.json" "$TD/i2t_spitfire_spec/reference/"

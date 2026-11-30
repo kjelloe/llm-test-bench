@@ -114,7 +114,7 @@ handling: wrap it in `lanes-window.sh` when the lane is up. The 2026-11-29 night
 10/23 steps, Inkling 6/23).
 
 Exports (`--export-task`) of the img2three tasks contain the reference folder (your art / Claude's spec): share accordingly.
-`fixtures/spitfire-spec.json` exists only on this rig (gitignored): back it up with the rest.
+`fixtures/spitfire-spec.json` is gitignored; a copy lives beside Claude's build as `~/GIT/imagemodels/spitfire/llm-test-bench-spec.json`, from which `setup-img2three.sh` restores it.
 
 ## Smoke run (t79/t79b, 2026-11-29, gemma4:12b-qat-vision, one 4090)
 
