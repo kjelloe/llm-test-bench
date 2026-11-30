@@ -162,3 +162,11 @@ gemma4's build is recognisably the lamp post (three lanterns with roofs, post, c
 row above the post without the curved arms, and the colours are pale. The skill helped (0.25 → 0.47 silhouette) though the
 agent skipped the render-review passes that are the skill's point. Inkling never got past writing the spec; Claude Code's
 compaction then failed on its empty summary. hwmonitor: no CRIT; the 3090s sat at their 240 W cap (~190 power WARNs).
+
+## Tier 2 with the passes enforced (t84, 2026-11-30 20:22 - 12-01 00:22)
+
+gemma4:31b, lamp post, `--enforce-passes` (stricter prompt + Stop hook), 4 h cap: **no model at all**. It reached 10 of 23
+steps and then spent hours at `strict-validation` (the skill's strict check of the ~110 KB sculpt spec), rewriting the spec in
+pieces through `printf`; the Stop hook never fired because the agent never tried to stop. So the bottleneck for this model is
+authoring a spec that passes the skill's strict validation, not the review loop; t83 got a model only by building one after
+step 18 without the spec gate behind it. Enforcing the passes does not help until the spec stage is solved.
