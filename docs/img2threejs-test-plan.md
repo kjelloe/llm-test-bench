@@ -215,7 +215,7 @@ the agent rewriting the model while it reviews, which gemma4:31b does not do. Pi
 ## Planned after t89-t92: Blender and a dedicated image-to-3D model (user's go-ahead 2026-12-01)
 
 1. **Blender, headless**: portable tarball in the home folder (no sudo, ~400 MB; `blender -b --python script.py`), path in an
-   env var like the other tools; preflight check. Not installed on the rig today (neither WSL nor Windows).
+   env var like the other tools; preflight check. **Installed 2026-12-01: Blender 5.3.0 at `~/opt/blender` (symlink to `~/opt/blender-5.3.0-linux-x64`, 1.3 GB, sha256 verified); headless bpy and glTF export checked.**
 2. **`_bpy` variant of the bench tasks** (4 subjects, from the image and from the SVG): the model writes a Blender Python script
    that builds the object with Blender's operators (curves and lofts, bevel, boolean, subdivision, skin modifier) and exports
    glTF; the scorer loads the GLB (GLTFLoader) instead of calling `createModel()`, everything else unchanged. Same models as
