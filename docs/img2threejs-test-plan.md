@@ -247,3 +247,24 @@ edit as code.
   picture), but the same model scores the stall 0.81 from one trace and 0.24 from another nearly identical one: building 3D from
   an SVG is the unreliable part, not seeing the picture.
 - gpt-oss:120b scored 0 on the two greedy-trace tasks it finished (t90).
+
+## Blender variant (t94, 2026-12-01 20:30-21:53; `img2three_bpy`, Blender 5.3.0 headless)
+
+Partial credit, Three.js result from the same input in brackets (`_spec`: t80; `_viasvg`: t93 at the README temperatures):
+
+| Model | well spec | stall spec | lamp spec | Spitfire spec | well traced | stall traced | lamp traced | Spitfire traced |
+|---|---|---|---|---|---|---|---|---|
+| gemma4:31b | 0 (0.71) | **P** (0.81) | 0 (0.81) | 0 (0.19) | 0 (P) | 0.71 (0.24) | 0 (0.52) | 0 (0.43) |
+| qwen3.8:27b | nb (P) | 0.24 (0.24) | 0.24 (cc) | 0 (0) | 0 | 0 | nb | 0 |
+| gpt-oss:120b | 0.62 (0.14) | 0.14 (0.86) | 0.14 (0.43) | 0 (0.24) | **P** | 0.14 | 0.24 | 0.14 |
+| flash-next coder | 0.24 (0.71) | 0.71 (0.24) | 0 (0.52) | **0.90** (0.33) | 0.33 (nb) | 0.81 (0.33) | nb | nb |
+
+- **12 of 32 answers crash inside Blender, every one on a wrong or invented bpy call** (`primitive_cone_add(radius=)`,
+  `create_cone(diameter1=)`, `bpy.ops.mesh.primitive_cylinder`, `bpy.curves`, `BMVertSeq.discard`, `faces.new` on an existing face,
+  ...), the same failure as the invented Raylib API on the fastengine GL tasks; every model has at least one. A crash scores 0.
+- **Not better overall:** mean over the four `_spec` tasks Three.js → Blender: gemma4:31b 0.63 → 0.25, gpt-oss 0.42 → 0.23,
+  qwen3.8:27b 0.31 → 0.12, flash-next 0.45 → 0.46. Blender's operators do not help when the API calls are wrong.
+- **But the one subject where Three.js failed everyone is where Blender shines:** flash-next builds the Spitfire from the spec at
+  **0.90** (all silhouette tiers over front/side/top, only the top colour tier missed; the best Three.js answer was 0.43). Lofted
+  curves and elliptical wings are exactly what bpy is for. gpt-oss passes the traced well in Blender.
+- A reference Blender well from the SVG's coordinates (40 lines, `well-bpy.reference.py`) passes at 0.85/0.65.
