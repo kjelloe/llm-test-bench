@@ -106,7 +106,7 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
 - See `hwmonitor/SPEC.md` for full CLI reference and threshold table.
 
 3) Task Suite (`tasks.py` + `task_data/`)
-- Built-in tasks (154 total, difficulty L1–L6; 39 run by default; the 32 `gamedev`, 21 `gamedev_diag`, 17 `fastengine` and 18 `fastengine_diag`, 9 `fastengine_gl`, 10 `rust` and 8 `img2three` tasks are opt-in):
+- Built-in tasks (166 total, difficulty L1–L6; 39 run by default; the 32 `gamedev`, 21 `gamedev_diag`, 17 `fastengine` and 18 `fastengine_diag`, 9 `fastengine_gl`, 10 `rust`, 8 `img2three`, 4 `img2three_viasvg` and 8 `img2three_bpy` tasks are opt-in):
 
   **fastengine tasks (17, opt-in, 2026-10-12/16) — `--task-group fastengine`:** C# for the second build engine
   (fastengine: plain .NET 10 on Raylib-cs, a three.js-shaped scene graph, a canvas/CSS HUD), from its
@@ -150,7 +150,11 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
   Claude's Spitfire build), soft silhouette IoU and CIEDE2000 colour in tiers, a depth check and tsc. References are not in
   git: `setup-img2three.sh` (`Task.needs_files` → SKIPPED_ENV until run). Tier 2, outside the bench loop: `i2t-agent.sh` runs
   the img2threejs skill through Claude Code on a local vision model and scores its final build the same way. Design:
-  `docs/img2threejs-test-plan.md`.
+  `docs/img2threejs-test-plan.md`. **`img2three_viasvg` (4, 2026-12-01):** the same subjects built from an SVG that Unlimited-SVG
+  traced from the picture (`i2t-svg-stage.sh`), `i2t_<s>_viasvg` (levels as the `_spec` tasks). **`img2three_bpy` (8,
+  2026-12-01):** the model writes `model.py` (a `build()` with Blender's Python API; `docs/bpy-api.txt`, generated from Blender
+  5.3 by `_shared/BpyApi/make_api.py`), `tools/run_blender.py` exports glTF, the scorer loads it (`--glb`); `i2t_<s>_spec_bpy`
+  and `i2t_<s>_viasvg_bpy`; `requires` blender (BLENDER, default `~/opt/blender/blender`).
 
   **fastengine GL tasks (9, opt-in, 2026-10-17/21) — `--task-group fastengine_gl`:** tasks that need an OpenGL context. Their
   test command runs pytest under `xvfb-run` with `LIBGL_ALWAYS_SOFTWARE=1` (Mesa's llvmpipe, OpenGL 4.5 core); each task

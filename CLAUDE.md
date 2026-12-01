@@ -375,6 +375,8 @@ lanes-window.sh     Run a GPU command in a quiet window of llm-service-provider'
                     `llmctl idle 30` (no helper request for 30 min), stops the backend, runs, starts it again on any exit
                     (2026-10-26, tests/test_lanes_window.py)
 setup-img2three.sh  Installs the img2three scorer (task_data/_shared/ThreeScorer) and copies the references from ~/GIT/imagemodels
+i2t-svg-stage.sh    img2three two-stage path, stage 1: Unlimited-SVG (baidu, 0.5B active) traces each reference picture as an SVG for
+                    the _viasvg / _viasvg_bpy tasks (temperature 0.3 drawings / 0.6 photo: greedy loops) (2026-12-01)
 i2t-agent.sh        img2three Tier 2: the img2threejs skill run by Claude Code against a local vision model (llama.cpp master2 + mmproj,
                     128k), in ~/i2t-runs/, scored with the same scorer; needs .venv-i2t (Python Playwright 1.62.0) (2026-11-30)
 strata-run.sh       Benchmark one model on a Strata engine through --backend openai-ext: start its server (Niko1221/Strata (Strata >= 0.2.2x: terminal/serve/server.py, STRATA_PYTHON for a checkout without a venv)
@@ -554,6 +556,10 @@ Task groups (--task-group):
             ./setup-img2three.sh (references not in git) and, for vision, models/vision.txt (mmproj=); docs/img2threejs-test-plan.md
             (results t80: no vision pass, best partial Inkling 0.38 / gemma4:31b 0.36; _spec gemma4:31b 0.63; Tier 2 t83:
             gemma4:31b via the skill 18/23 steps, lamp post silhouette 0.47)
+  img2three_viasvg  4 tasks: the coder builds from Unlimited-SVG's trace of the picture (./i2t-svg-stage.sh first), OPT-IN
+  img2three_bpy     8 tasks: the model writes a Blender script (model.py build(), docs/bpy-api.txt generated from Blender 5.3),
+            exported to glTF and scored the same way; Blender at ~/opt/blender (BLENDER), OPT-IN. Results t94/t96: no better than
+            Three.js on average (0.25), crashes 12 -> 8 with the API excerpt; flash-next's Spitfire 0.90 (the best of the study)
 ```
 
 #### Pre-flight: check for an active external-facing serving instance

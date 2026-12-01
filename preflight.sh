@@ -200,6 +200,21 @@ else
   warn "no cargo — the rust task group is skipped (SKIPPED_ENV); install Rust (rustup)"
 fi
 
+# ── img2three groups: the scorer's node_modules and references, Blender for the _bpy tasks ─
+section "img2three (img2three, img2three_viasvg, img2three_bpy task groups)"
+if [[ -d task_data/_shared/ThreeScorer/node_modules/three && -f task_data/i2t_well/reference/ref-views.json ]]; then
+  ok "scorer and references installed"
+else
+  warn "img2three not set up — run ./setup-img2three.sh (needs ~/GIT/imagemodels); the groups are skipped (SKIPPED_ENV)"
+fi
+BLENDER_BIN=${BLENDER:-$HOME/opt/blender/blender}
+if [[ -x $BLENDER_BIN ]]; then
+  ok "Blender: $("$BLENDER_BIN" -b --factory-startup --version 2>/dev/null | head -1)"
+else
+  warn "no Blender at $BLENDER_BIN — the img2three_bpy group is skipped (portable tarball: docs/img2threejs-test-plan.md)"
+fi
+[[ -f task_data/i2t_well_viasvg/reference/drawing.svg ]] || warn "no traced SVGs — run ./i2t-svg-stage.sh for the img2three_viasvg/_bpy traced tasks"
+
 # ── 7. Java ───────────────────────────────────────────────────────────────────
 section "Java"
 if command -v java &>/dev/null; then
