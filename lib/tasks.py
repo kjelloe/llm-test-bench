@@ -40,8 +40,13 @@ class Task:
 def missing_requirements(task: Task) -> list[str]:
     """Programs the task needs that are not on PATH (a box without a display stack skips GL tasks), and files a setup
     script must provide first (fixtures kept out of git)."""
-    missing = [p for p in task.requires if shutil.which(p) is None]
+    missing = [p for p in task.requires if not (blender_path().exists() if p == "blender" else shutil.which(p))]
     return missing + [f for f in task.needs_files if not (TASK_DATA_DIR / task.subdir / f).exists()]
+
+
+def blender_path() -> Path:
+    """Blender for the img2three _bpy tasks: BLENDER, else the portable install at ~/opt/blender (not on PATH)."""
+    return Path(os.environ.get("BLENDER", Path.home() / "opt" / "blender" / "blender"))
 
 
 def image_parts(task: Task, workdir: Path) -> list[dict]:
@@ -2778,6 +2783,43 @@ IMG2THREE_TASKS = [
     _i2t("lamp_post", "a street lamp post", 3, _DRAWING, _FRONT),
     _i2t("spitfire", _SPITFIRE, 5, "reference/spec.json (dimensions, shapes and markings, taken from a reference build)", _THREE_VIEWS),
 ]
+# Blender variant (2026-12-01): the same inputs, but the model writes model.py, a build() with Blender's Python API (bpy), and
+# tools/run_blender.py exports it as glTF for the same scorer. Hypothesis: bpy's operators (curves, lofts, bevel, boolean,
+# subdivision, skin) make the geometry the local models get wrong in raw Three.js (the well's roof, the Spitfire's fuselage) easy.
+_BPY_CONTRACT = (
+    "Write model.py: a `build()` that builds the object with Blender 5.3's Python API (bpy; bmesh, math and mathutils allowed) "
+    "in the empty scene it is given. Blender's axes: Z up, the object's front faces -Y (Blender's front view), real size in "
+    "metres, centred on the origin. Colours: one material per colour with the Principled BSDF's Base Color (use the "
+    "hex_color()/material() helpers in model.py: Base Color is linear, SVG/CSS hex is sRGB); no image textures, no file I/O, "
+    "no export (tools/run_blender.py exports glTF with Y up and modifiers applied). Leave out the background and any ground "
+    "shadow. The tests run Blender headless, render the glTF in orthographic views with flat colours (each material's base "
+    "colour, no lighting) and compare the silhouette and colours with the reference ({views}), and check that the model has "
+    "real depth (no flat cut-out). "
+)
+_BPY_WEIGHTS = {"silhouette": 2.0, "colour": 1.0, "has_depth": 1.0, "builds_and_renders": 1.0, "blender_build": 0.5}
+
+
+def _i2t_bpy(subject: str, what: str, level: int, spec: str, views: str, suffix: str) -> Task:
+    tid = f"i2t_{subject}{suffix}"
+    return Task(
+        id=tid,
+        difficulty=level,
+        description=f"img2three (Blender): Build a model of {what}, described by {spec} (read-only context; no image is given). "
+                    + _BPY_CONTRACT.format(views=views),
+        subdir=tid,
+        editable_files=["model.py"],
+        context_files=[spec.split()[0], "tools/run_blender.py"],
+        test_cmd=["python3", "-m", "pytest", "tests", "-v", "--tb=short"],
+        test_timeout=900,
+        num_ctx=32768,
+        min_predict=16000,
+        model_timeout=1800,
+        requires=("node", "blender"),
+        needs_files=("reference/ref-views.json", spec.split()[0]),
+        test_weights=_BPY_WEIGHTS,
+    )
+
+
 # Two-stage path (2026-12-01): stage 1 `i2t-svg-stage.sh` (Unlimited-SVG traces the reference picture as an SVG), stage 2 these
 # tasks, a coder model building the 3D model from that generated SVG; scored like the others.
 _TRACED = ("reference/drawing.svg (an SVG traced from the reference picture by an image-to-SVG model; a front view, possibly "
@@ -2787,6 +2829,18 @@ IMG2THREE_VIASVG_TASKS = [
     _i2t("stall", "a market stall", 3, _TRACED, _FRONT, "_viasvg"),
     _i2t("lamp_post", "a street lamp post", 3, _TRACED, _FRONT, "_viasvg"),
     _i2t("spitfire", _SPITFIRE + "; the SVG is traced from a photo of it banked in flight", 5, _TRACED, _THREE_VIEWS, "_viasvg"),
+]
+_SPITFIRE_BPY = _SPITFIRE.replace("its nose faces +Z and its port (left) wing +X", "its nose faces -Y and its port (left) wing +X")
+IMG2THREE_BPY_TASKS = [
+    _i2t_bpy("well", "a well", 3, _DRAWING, _FRONT, "_spec_bpy"),
+    _i2t_bpy("stall", "a market stall", 3, _DRAWING, _FRONT, "_spec_bpy"),
+    _i2t_bpy("lamp_post", "a street lamp post", 3, _DRAWING, _FRONT, "_spec_bpy"),
+    _i2t_bpy("spitfire", _SPITFIRE_BPY, 5, "reference/spec.json (dimensions, shapes and markings, taken from a reference build; "
+             "its frame is z = 4.56 - s with +Z forward, port +X: in Blender the nose goes to -Y (y = s - 4.56), port stays +X, up is Z)", _THREE_VIEWS, "_spec_bpy"),
+    _i2t_bpy("well", "a well", 3, _TRACED, _FRONT, "_viasvg_bpy"),
+    _i2t_bpy("stall", "a market stall", 3, _TRACED, _FRONT, "_viasvg_bpy"),
+    _i2t_bpy("lamp_post", "a street lamp post", 3, _TRACED, _FRONT, "_viasvg_bpy"),
+    _i2t_bpy("spitfire", _SPITFIRE_BPY + "; the SVG is traced from a photo of it banked in flight", 5, _TRACED, _THREE_VIEWS, "_viasvg_bpy"),
 ]
 
 RUST_TASKS = [RS_TICK_COALESCE, RS_FIXED_MOVEMENT, RS_BURST_DRAIN, RS_DEMULTIPLY, RS_BAYER, RS_AUDIO_RAMPS, RS_NET_SESSION, RS_ECS_FRAME,
@@ -2945,6 +2999,7 @@ BUILTIN_TASKS: list[Task] = [
     *RUST_TASKS,
     *IMG2THREE_TASKS,
     *IMG2THREE_VIASVG_TASKS,
+    *IMG2THREE_BPY_TASKS,
 ]
 TASK_MAP: dict[str, Task] = {t.id: t for t in BUILTIN_TASKS}
 
@@ -2999,12 +3054,13 @@ TASK_GROUPS: dict[str, list[str]] = {
     "rust": [t.id for t in RUST_TASKS],
     "img2three": [t.id for t in IMG2THREE_TASKS],
     "img2three_viasvg": [t.id for t in IMG2THREE_VIASVG_TASKS],
+    "img2three_bpy": [t.id for t in IMG2THREE_BPY_TASKS],
     "fastengine_gl": ["fe_gl_screenshot", "fe_gl_canvas_fill", "fe_gl_premultiplied", "fe_gl_mirror_target", "fe_gl_shader_port", "fe_gl_lambert", "fe_gl_shadow", "fe_gl_instanced", "fe_gl_nested"],
     "fastengine": ["fe_three_geometry", "fe_ttf_metrics", "fe_solo_server", "fe_css_color", "fe_view_math", "fe_socket_urls", "fe_flex_wrap", "fe_bash_package", "fe_render_order", "fe_object3d", "fe_ico_writer", "fe_i18n", "fe_session_rules", "fe_output_color", "fe_bash_stamp", "fe_bash_job", "fe_test_css_color"],
 }
 
 # Groups left out of a run with no --tasks/--task-group (and so out of compare.sh's default
 # totals and Skill levels) until their difficulty levels are validated across models.
-OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three", "img2three_viasvg")
+OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three", "img2three_viasvg", "img2three_bpy")
 _OPT_IN_IDS = {tid for g in OPT_IN_GROUPS for tid in TASK_GROUPS[g]}
 DEFAULT_TASKS: list[Task] = [t for t in BUILTIN_TASKS if t.id not in _OPT_IN_IDS]

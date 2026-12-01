@@ -3,6 +3,7 @@
 //   node score.mjs --model src/createModel.ts --dump ref-views.json            reference views from a known-good build
 //   node score.mjs --svg ref.svg --drop 0,1 --dump ref-views.json              reference front view from an SVG drawing
 //   node score.mjs --model src/createModel.ts --ref ref-views.json --out score.json [--png-dir renders]
+//   node score.mjs --glb model.glb --ref ref-views.json --out score.json   a glTF binary (the Blender tasks) instead of a module
 //
 // The model module exports createModel(): THREE.Object3D, +Y up, front facing +Z. Each view is an orthographic render in
 // flat colours (MeshBasicMaterial, no lights or tone mapping), cropped to the silhouette and scaled to fit G x G with its
@@ -31,8 +32,14 @@ function args() {
 async function bundle(modelPath) {
   const esbuild = require('esbuild');
   const entry = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'i2t-')), 'entry.js');
-  fs.writeFileSync(entry, `import * as THREE from 'three';\nimport { createModel } from ${JSON.stringify(path.resolve(modelPath))};\n` +
-    `window.__THREE = THREE; window.__createModel = createModel;\n`);
+  // modelPath null: a glTF binary passed in window.__GLB (base64) and parsed by three's GLTFLoader
+  fs.writeFileSync(entry, modelPath
+    ? `import * as THREE from 'three';\nimport { createModel } from ${JSON.stringify(path.resolve(modelPath))};\n` +
+      `window.__THREE = THREE; window.__createModel = createModel;\n`
+    : `import * as THREE from 'three';\nimport { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';\n` +
+      `window.__THREE = THREE; window.__createModel = async () => {\n` +
+      `  const bin = Uint8Array.from(atob(window.__GLB), (c) => c.charCodeAt(0));\n` +
+      `  return (await new GLTFLoader().parseAsync(bin.buffer, '')).scene; };\n`);
   try {
     const r = await esbuild.build({ entryPoints: [entry], bundle: true, format: 'iife', write: false, platform: 'browser',
       nodePaths: [NM], logLevel: 'silent', target: 'es2022' });
@@ -43,11 +50,11 @@ async function bundle(modelPath) {
 }
 
 // Runs in the page. Returns per-view normalised masks and colours, plus model statistics.
-function pageScore({ G, N, views, png }) {
+async function pageScore({ G, N, views, png }) {
   const THREE = window.__THREE;
   const out = { views: {}, stats: {}, png: {} };
   let root;
-  try { root = window.__createModel(); } catch (e) { return { error: 'createModel() threw: ' + (e && e.stack || e) }; }
+  try { root = await window.__createModel(); } catch (e) { return { error: 'createModel() threw: ' + (e && e.stack || e) }; }
   if (!root || !root.isObject3D) return { error: 'createModel() did not return a THREE.Object3D' };
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
@@ -220,11 +227,12 @@ async function main() {
       return page.evaluate(pageSvg, { G, N, svg });
     });
   } else {
-    const b = await bundle(a.model);
+    const b = a.glb && !fs.existsSync(a.glb) ? { error: `no glTF file ${a.glb} (the Blender script did not export one)` } : await bundle(a.glb ? null : a.model);
     if (b.error) data = { error: 'build failed: ' + b.error, build: false };
     else {
       data = await withPage(async (page) => {
         await page.addScriptTag({ content: b.code }).catch((e) => ({ error: String(e) }));
+        if (a.glb) await page.evaluate((g) => { window.__GLB = g; }, fs.readFileSync(a.glb).toString('base64'));
         const views = (a.views || 'front,side,top').split(',');
         return page.evaluate(pageScore, { G, N, views, png: !!a['png-dir'] });
       });

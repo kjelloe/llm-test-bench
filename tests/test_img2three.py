@@ -63,3 +63,29 @@ def test_a_box_fails(task_id):
 def test_a_flat_cutout_fails_the_depth_check():
     ok, score = grade("i2t_well", {"src/createModel.ts": BILLBOARD})
     assert not ok and any("has_depth" in f for f in score["failed"])
+
+
+# --- Blender variant (img2three_bpy) ---
+from lib.tasks import blender_path  # noqa: E402
+
+bpy_ready = ready and blender_path().exists() and all(not missing_requirements(TASK_MAP[t]) for t in TASK_GROUPS["img2three_bpy"])
+BPY_BOX = '''import bpy
+def build():
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.5))
+'''
+
+
+@pytest.mark.skipif(not bpy_ready, reason="needs Blender (~/opt/blender) and setup-img2three.sh")
+@pytest.mark.parametrize("task_id", TASK_GROUPS.get("img2three_bpy", []))
+def test_bpy_stub_fails(task_id):
+    ok, score = grade(task_id)
+    assert not ok and score["score"] < 0.1, score
+
+
+@pytest.mark.skipif(not bpy_ready, reason="needs Blender (~/opt/blender) and setup-img2three.sh")
+def test_bpy_reference_well_passes_and_a_box_fails():
+    ref = (TASK_DATA_DIR / "i2t_well_spec_bpy" / "model.reference.py").read_text()
+    ok, score = grade("i2t_well_spec_bpy", {"model.py": ref})
+    assert ok, score
+    ok, score = grade("i2t_well_spec_bpy", {"model.py": BPY_BOX})
+    assert not ok and score["score"] < 0.6, score

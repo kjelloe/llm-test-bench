@@ -47,5 +47,9 @@ for seed in (1, 2, 3):
     if finish != "length":
         break
 open(f"{dst}/drawing.svg", "w").write(svg)
+bpy = dst.replace("_viasvg/reference", "_viasvg_bpy/reference")   # the Blender variant reads the same trace
+import os
+if os.path.isdir(bpy):
+    open(f"{bpy}/drawing.svg", "w").write(svg)
 PY
 done

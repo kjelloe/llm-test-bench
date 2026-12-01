@@ -45,4 +45,9 @@ cp "$TD/i2t_spitfire/reference/ref-views.json" "$TD/i2t_spitfire_spec/reference/
 for s in well stall lamp_post spitfire; do   # the _viasvg tasks: same reference views; their drawing.svg comes from ./i2t-svg-stage.sh
     mkdir -p "$TD/i2t_${s}_viasvg/reference"; cp "$TD/i2t_$s/reference/ref-views.json" "$TD/i2t_${s}_viasvg/reference/"
 done
+for s in well stall lamp_post spitfire; do   # the Blender tasks: _spec_bpy gets the _spec task's input, _viasvg_bpy the traced SVG
+    for v in _spec_bpy _viasvg_bpy; do mkdir -p "$TD/i2t_$s$v/reference"; cp "$TD/i2t_$s/reference/ref-views.json" "$TD/i2t_$s$v/reference/"; done
+    cp "$TD/i2t_${s}_spec/reference/"{drawing.svg,spec.json} "$TD/i2t_${s}_spec_bpy/reference/" 2>/dev/null || true
+    [ -f "$TD/i2t_${s}_viasvg/reference/drawing.svg" ] && cp "$TD/i2t_${s}_viasvg/reference/drawing.svg" "$TD/i2t_${s}_viasvg_bpy/reference/"
+done
 echo "img2three: references ready in task_data/i2t_*/reference"
