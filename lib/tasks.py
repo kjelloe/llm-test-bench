@@ -2794,7 +2794,8 @@ _BPY_CONTRACT = (
     "no export (tools/run_blender.py exports glTF with Y up and modifiers applied). Leave out the background and any ground "
     "shadow. The tests run Blender headless, render the glTF in orthographic views with flat colours (each material's base "
     "colour, no lighting) and compare the silhouette and colours with the reference ({views}), and check that the model has "
-    "real depth (no flat cut-out). "
+    "real depth (no flat cut-out). docs/bpy-api.txt lists Blender 5.3's real operator and modifier signatures: use only "
+    "calls and keyword names that exist there or in standard bpy. "
 )
 _BPY_WEIGHTS = {"silhouette": 2.0, "colour": 1.0, "has_depth": 1.0, "builds_and_renders": 1.0, "blender_build": 0.5}
 
@@ -2808,7 +2809,7 @@ def _i2t_bpy(subject: str, what: str, level: int, spec: str, views: str, suffix:
                     + _BPY_CONTRACT.format(views=views),
         subdir=tid,
         editable_files=["model.py"],
-        context_files=[spec.split()[0], "tools/run_blender.py"],
+        context_files=[spec.split()[0], "docs/bpy-api.txt", "tools/run_blender.py"],
         test_cmd=["python3", "-m", "pytest", "tests", "-v", "--tb=short"],
         test_timeout=900,
         num_ctx=32768,

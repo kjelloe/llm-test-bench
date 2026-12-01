@@ -89,3 +89,21 @@ def test_bpy_reference_well_passes_and_a_box_fails():
     assert ok, score
     ok, score = grade("i2t_well_spec_bpy", {"model.py": BPY_BOX})
     assert not ok and score["score"] < 0.6, score
+
+
+def test_bpy_tasks_carry_the_canonical_api_excerpt():
+    canonical = (TASK_DATA_DIR / "_shared" / "BpyApi" / "bpy-5.3-api.txt").read_text()
+    for tid in TASK_GROUPS["img2three_bpy"]:
+        task = TASK_MAP[tid]
+        assert "docs/bpy-api.txt" in task.context_files
+        assert (TASK_DATA_DIR / task.subdir / "docs" / "bpy-api.txt").read_text() == canonical, tid
+
+
+@pytest.mark.skipif(not blender_path().exists(), reason="needs Blender (~/opt/blender)")
+def test_bpy_api_excerpt_generator_reproduces_it(tmp_path):
+    import subprocess
+    out = tmp_path / "api.txt"
+    subprocess.run([str(blender_path()), "-b", "--factory-startup", "--python",
+                    str(TASK_DATA_DIR / "_shared" / "BpyApi" / "make_api.py"), "--", str(out)],
+                   capture_output=True, text=True, timeout=300, check=True)
+    assert out.read_text() == (TASK_DATA_DIR / "_shared" / "BpyApi" / "bpy-5.3-api.txt").read_text()
