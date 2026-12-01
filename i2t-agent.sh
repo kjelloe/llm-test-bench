@@ -3,10 +3,12 @@
 # vision model on llama-server, on one subject. Records the transcript, how far the skill's pipeline got, and the final
 # build's score from the same scorer as the bench tasks.
 #
-#   ./i2t-agent.sh <gemma31|inkling> <well|stall|lamp_post|spitfire> [--minutes 120] [--turns 400] [--enforce-passes]
+#   ./i2t-agent.sh <gemma31|inkling> <well|stall|lamp_post|spitfire> [--minutes 120] [--turns 400] [--enforce-passes] [--from SEED [--spec PATH]]
 #
 # --enforce-passes: a Claude Code Stop hook refuses to end the session until the skill's state is complete (or stopped by its
 # own correction-loop limit), and the prompt names the render-review loop (t83 ended itself at 18/23 steps, no passes).
+# --from SEED: start in a copy of a prepared project (a validated spec and the skill's state at the build passes, e.g.
+# ~/i2t-runs/seed-well from Claude's well run) and continue the pipeline from there; --spec is the spec's path in it.
 #
 # Needs: ./setup-img2three.sh done, the lane down (wrap it in ./lanes-window.sh), the skill installed for Claude Code
 # (~/.claude/skills/img2threejs), .venv-i2t (Python Playwright for the skill's screenshot script). Output:
@@ -16,9 +18,9 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 2 ] || { sed -n 2,13p "$0"; exit 2; }
 MODEL=$1 SUBJ=$2; shift 2
-MIN=120 TURNS=400 ENFORCE=0
+MIN=120 TURNS=400 ENFORCE=0 SEED= SPEC=object-sculpt-spec.json
 while [ $# -gt 0 ]; do
-    case $1 in --minutes) MIN=$2; shift 2 ;; --turns) TURNS=$2; shift 2 ;; --enforce-passes) ENFORCE=1; shift ;; *) echo "unknown option $1" >&2; exit 2 ;; esac
+    case $1 in --minutes) MIN=$2; shift 2 ;; --turns) TURNS=$2; shift 2 ;; --enforce-passes) ENFORCE=1; shift ;; --from) SEED=$2; shift 2 ;; --spec) SPEC=$2; shift 2 ;; *) echo "unknown option $1" >&2; exit 2 ;; esac
 done
 # its own variable: shells here export LLAMA_SERVER_BIN as the pinned build, which cannot load Inkling
 BIN=${I2T_LLAMA_SERVER:-$HOME/GIT/llama.cpp-master2/build/bin/llama-server}
@@ -48,6 +50,10 @@ if curl -s -o /dev/null "http://127.0.0.1:$PORT/health"; then echo "ERROR port $
 OUT=${I2T_RUNS:-$HOME/i2t-runs}/$(date +%Y%m%d-%H%M)-$MODEL-$SUBJ
 PROJ=$OUT/project
 mkdir -p "$PROJ"
+if [ -n "$SEED" ]; then
+    [ -f "$SEED/.img2threejs/state.json" ] && [ -f "$SEED/$SPEC" ] || { echo "ERROR $SEED has no .img2threejs/state.json or $SPEC" >&2; exit 1; }
+    cp -a "$SEED/." "$PROJ/"
+fi
 cp "$REFDIR/reference.png" "$PROJ/reference.png"
 ln -s "$SC/node_modules" "$PROJ/node_modules"
 START=$(date +%s)
@@ -72,11 +78,18 @@ complete or cannot continue: there is no user to answer questions, so make reaso
 skill's code is in $SKILL (run its scripts from there; keep every artifact in this folder). three 0.187, esbuild,
 typescript and playwright-core are in ./node_modules; python3 has Playwright (Chromium) for
 scripts/capture_threejs_playwright.py. Put the model in src/ as TypeScript exporting a create...Model() function."
+if [ -n "$SEED" ]; then
+    PROMPT="Continue the img2threejs skill's pipeline in this folder for the object in reference.png. The setup stages are done:
+the sculpt spec $SPEC has passed strict validation, and .img2threejs/state.json stands at the first build pass. Do not
+rewrite the spec. Profile: generic. There is no user to answer questions: make reasonable choices and record them. The
+skill's code is in $SKILL (run its scripts from there; keep every artifact in this folder). three 0.187, esbuild, typescript
+and playwright-core are in ./node_modules; python3 has Playwright (Chromium) for scripts/capture_threejs_playwright.py."
+fi
 if [ $ENFORCE = 1 ]; then
     PROMPT="$PROMPT
 This run is about the build passes, so do not stop early. Keep the state file at .img2threejs/state.json and the spec at
-object-sculpt-spec.json in this folder. Repeat until the state reports complete: run
-python3 $SKILL/forge/next.py --state .img2threejs/state.json object-sculpt-spec.json, do exactly the step it names, record
+$SPEC in this folder. Repeat until the state reports complete: run
+python3 $SKILL/forge/next.py --state .img2threejs/state.json $SPEC, do exactly the step it names, record
 its evidence. For every build pass (blockout to optimization): render the model with the skill's capture script, look at the
 renders next to reference.png, write down what differs, correct the model, and only then let the pass advance. You cannot
 end the session before the state is complete; a hook will send you back."
@@ -94,7 +107,7 @@ with open(proj.parent / "stop-hook.log", "a") as f:
     f.write(f"blocked status={status}\n")
 nxt = ""
 try:
-    r = subprocess.run(["python3", os.environ["I2T_SKILL"] + "/forge/next.py", "--state", str(st), str(proj / "object-sculpt-spec.json")],
+    r = subprocess.run(["python3", os.environ["I2T_SKILL"] + "/forge/next.py", "--state", str(st), str(proj / os.environ.get("I2T_SPEC", "object-sculpt-spec.json"))],
                        capture_output=True, text=True, timeout=120, cwd=proj)
     nxt = (r.stdout + r.stderr)[-1500:]
 except Exception as e:  # report, do not crash the hook
@@ -107,7 +120,7 @@ PY
 JSON
 fi
 rc=0
-( cd "$PROJ" && timeout "${MIN}m" env -u CLAUDECODE PATH="$HERE/.venv-i2t/bin:$PATH" I2T_SKILL="$SKILL" \
+( cd "$PROJ" && timeout "${MIN}m" env -u CLAUDECODE PATH="$HERE/.venv-i2t/bin:$PATH" I2T_SKILL="$SKILL" I2T_SPEC="$SPEC" \
     ANTHROPIC_BASE_URL="http://127.0.0.1:$PORT" ANTHROPIC_API_KEY=local ANTHROPIC_AUTH_TOKEN=local \
     ANTHROPIC_MODEL="$NAME" ANTHROPIC_SMALL_FAST_MODEL="$NAME" CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
     CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192 CLAUDE_CODE_MAX_CONTEXT_TOKENS=$((CTX - 8192)) \
@@ -119,12 +132,12 @@ echo "$(date '+%F %T') agent ended rc=$rc after $(( (END - START) / 60 )) min"
 
 # Score the newest src/*.ts that exports a create...Model function: the skill's factory returns a Group or { root }.
 entry=""
-for f in $(ls -t "$PROJ"/src/*.ts 2>/dev/null); do
+for f in $(ls -t "$PROJ"/src/*.ts "$PROJ"/*/src/*.ts 2>/dev/null); do
     grep -qE "export (async )?function create[A-Za-z0-9]*Model|export const create[A-Za-z0-9]*Model" "$f" && { entry=$f; break; }
 done
 if [ -n "$entry" ]; then
     cat > "$PROJ/score-entry.ts" <<EOF
-import * as mod from './src/$(basename "$entry" .ts)';
+import * as mod from './$(realpath --relative-to="$PROJ" "${entry%.ts}")';
 export function createModel(): any {
   const f = Object.entries(mod).find(([k, v]) => typeof v === 'function' && /^create\w*Model\$/.test(k));
   const r: any = (f![1] as any)();
