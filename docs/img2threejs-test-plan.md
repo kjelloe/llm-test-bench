@@ -227,3 +227,23 @@ the agent rewriting the model while it reviews, which gemma4:31b does not do. Pi
    TripoSR (MIT, 2024) as a small, older control.
 These give up the skill's promise (a model built in code) for a mesh asset: fine for game props, not for parts you want to
 edit as code.
+
+## New vision models and the two-stage path (t89-t93, 2026-12-01 19:10-20:12)
+
+| Model / path | well | stall | lamp post | Spitfire |
+|---|---|---|---|---|
+| Nemotron-3.5-Super-VL-120B-A12B (UD-Q3_K_XL, 3 GPUs), from the image (t91) | 0.24 | 0.00 | 0.43 | 0.24 |
+| qwen3.8-flash-next coder + vision, from the image (t89) | 0.24 | 0.24 | no file | 0.24 |
+| gemma4:31b, via Unlimited-SVG greedy (t90; looped on lamp/Spitfire) | 0.24 | 0.81 | — | — |
+| gemma4:31b, via Unlimited-SVG at 0.3/0.6 (t93) | **PASS** | 0.24 | 0.52 | 0.43 |
+| flash-next, via Unlimited-SVG at 0.3/0.6 (t93) | no file | 0.33 | 0.24 | 0.24 |
+
+- **Nemotron-3.5-Super-VL is no upgrade** (vision mean 0.23 vs gemma4:31b 0.36, Inkling 0.38); its Tier 2 run (t92) was skipped by the
+  0.38 rule. Its `_spec` and greedy-`_viasvg` scores were low too.
+- **Unlimited-SVG (stage 1) traces all four pictures almost exactly** at its README's temperatures (0.3 drawings, 0.6 photo; greedy
+  looped to the 28k cap on the lamp post and the Spitfire), in 2-22 s each on one GPU (the Spitfire photo: 10k tokens, livery,
+  roundels and codes included). Pictures: `~/i2t-runs/viasvg-t93/originals-vs-traced-{1,2}.png`.
+- **Stage 2 is now the bottleneck:** gemma4:31b passes the well from its picture through the trace (the first pass from any
+  picture), but the same model scores the stall 0.81 from one trace and 0.24 from another nearly identical one: building 3D from
+  an SVG is the unreliable part, not seeing the picture.
+- gpt-oss:120b scored 0 on the two greedy-trace tasks it finished (t90).
