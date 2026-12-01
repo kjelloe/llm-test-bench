@@ -11,7 +11,7 @@ def run(*args):
 
 def test_usage_without_arguments():
     r = run()
-    assert r.returncode == 2 and "i2t-agent.sh <gemma31|inkling>" in r.stdout
+    assert r.returncode == 2 and "i2t-agent.sh <gemma31|inkling|nemotron|flashnext>" in r.stdout
 
 
 def test_unknown_model_and_subject_and_option_are_refused():

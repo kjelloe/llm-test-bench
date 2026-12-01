@@ -3,7 +3,7 @@
 # vision model on llama-server, on one subject. Records the transcript, how far the skill's pipeline got, and the final
 # build's score from the same scorer as the bench tasks.
 #
-#   ./i2t-agent.sh <gemma31|inkling> <well|stall|lamp_post|spitfire> [--minutes 120] [--turns 400] [--enforce-passes] [--from SEED [--spec PATH]]
+#   ./i2t-agent.sh <gemma31|inkling|nemotron|flashnext> <well|stall|lamp_post|spitfire> [--minutes 120] [--turns 400] [--enforce-passes] [--from SEED [--spec PATH]]
 #
 # --enforce-passes: a Claude Code Stop hook refuses to end the session until the skill's state is complete (or stopped by its
 # own correction-loop limit), and the prompt names the render-review loop (t83 ended itself at 18/23 steps, no passes).
@@ -32,12 +32,20 @@ case $MODEL in
     # 128k context: at 64k Claude Code's autocompaction thrashed on the skill's documents (t81, 4 of 23 steps in 18 min).
     # gemma4:31b needs both 3090s for that; Inkling's KV cache is small enough for the 4090 alone.
     gemma31) NAME=gemma4-31b-qat GPU=${I2T_GPU:-1,2} CTX=131072
-             ARGS=(-m "$MD/gemma-4-31B-it-QAT-Q4_0.gguf" --mmproj "$MD/mmproj-gemma-4-31B-it-QAT-BF16.gguf" -ctk q8_0 -ctv q8_0) ;;
+             ARGS=(-m "$MD/gemma-4-31B-it-QAT-Q4_0.gguf" --mmproj "$MD/mmproj-gemma-4-31B-it-QAT-BF16.gguf" -ngl 999 -ctk q8_0 -ctv q8_0) ;;
     # reasoning effort low: the setting that scored best on Strata (t75/t76); its template ignores enable_thinking
     inkling) NAME=inkling-2-mini GPU=${I2T_GPU:-0} CTX=131072
-             ARGS=(-m "$MD/Inkling-2-Mini-UD-Q4_K_M.gguf" --mmproj "$MD/mmproj-Inkling-2-Mini-F16.gguf" -ctk f16 -ctv f16
+             ARGS=(-m "$MD/Inkling-2-Mini-UD-Q4_K_M.gguf" --mmproj "$MD/mmproj-Inkling-2-Mini-F16.gguf" -ngl 999 -ctk f16 -ctv f16
                    --chat-template-kwargs '{"reasoning_effort":"low"}') ;;
-    *) echo "model must be gemma31 or inkling" >&2; exit 2 ;;
+    # 3×24 GB with --fit (never with -ngl/--tensor-split); reasoning off like the bench (the template honours enable_thinking)
+    nemotron) NAME=nemotron-3.5-super-vl GPU=${I2T_GPU:-0,1,2} CTX=131072
+              ARGS=(-m "$MD/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-Q3_K_XL-00001-of-00003.gguf"
+                    --mmproj "$MD/mmproj-Nemotron-3.5-Super-VL-120B-A12B-BF16.gguf" --fit on --fit-target 512
+                    --chat-template-kwargs '{"enable_thinking":false}') ;;
+    flashnext) NAME=qwen3.8-flash-next-coder GPU=${I2T_GPU:-0,1,2} CTX=131072
+               ARGS=(-m "$MD/Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf" --mmproj "$MD/mmproj-Qwen3.8-Flash-Next-BF16.gguf"
+                     --fit on --fit-target 512 --chat-template-kwargs '{"enable_thinking":false}') ;;
+    *) echo "model must be gemma31, inkling, nemotron or flashnext" >&2; exit 2 ;;
 esac
 case $SUBJ in spitfire) VIEWS=front,side,top ;; well|stall|lamp_post) VIEWS=front ;; *) echo "unknown subject $SUBJ" >&2; exit 2 ;; esac
 [ -f "$REFDIR/reference.png" ] && [ -f "$REFDIR/ref-views.json" ] || { echo "ERROR run ./setup-img2three.sh first" >&2; exit 1; }
@@ -58,7 +66,7 @@ cp "$REFDIR/reference.png" "$PROJ/reference.png"
 ln -s "$SC/node_modules" "$PROJ/node_modules"
 START=$(date +%s)
 
-CUDA_VISIBLE_DEVICES=$GPU "$BIN" "${ARGS[@]}" -ngl 999 -fa on -c $CTX --parallel 1 -b 2048 -ub 2048 --jinja \
+CUDA_VISIBLE_DEVICES=$GPU "$BIN" "${ARGS[@]}" -fa on -c $CTX --parallel 1 -b 2048 -ub 2048 --jinja \
     --alias "$NAME" --host 127.0.0.1 --port "$PORT" > "$OUT/server.log" 2>&1 &
 srv=$!
 python3 "$HERE/hwmonitor/hwmonitor.py" --pid "$srv" --quiet --interval 5 --log "$OUT/hwmonitor.log" & hw=$!
