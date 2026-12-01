@@ -264,3 +264,13 @@ in a model line that is `ple=/abs/path/to/table.gguf_file`.
 | Multi-GPU decode starts fast, then decays within an answer (gpt-oss:120b 3×24 GB: ~70 → ~8 tok/s); GPUs at P8/210 MHz while 30-45% busy | The Windows driver downclocks each GPU of a layer split as idle. Lock the core clock once per boot from an admin Windows shell: `nvidia-smi -lgc 1500,2500` (undo `-rgc`); for benchmark sessions also `-lmc` at each card's max memory clock (+17-39%, ~290 W idle, undo `-rmc`). `run.sh` warns when it isn't set. Not a llama.cpp issue (graphs, KV type, master, pipeline parallelism ruled out, 2026-10-12) |
 | A split model's request never returns: GPUs idle, server spinning in libcuda (`cudaStreamSynchronize` on a scheduler copy) | Rare lost GPU completion on the WSL path (2026-10-09..12; not fixed by the clock lock). bench's stall watchdog stops the server after 300 s idle and moves on; `llamacpp/hangwatch.sh` captures evidence (gdb needs `ptrace_scope=0`) |
 | `llama-server exited unexpectedly` with wrong model running | `_kill_port_occupant` fix is in `lib/llama_server_client.py` — stale server on the harness port (8099 since 2026-10-08, was 8080) is evicted automatically since 2026-06-07 |
+
+**`~/GIT/llama.cpp-msgfix` (2026-12-01): master2's commit `8e23278c7c` + one fix, branch `fix/anthropic-tool-result-order`
+(`12531d2834`).** llama-server's Anthropic `/v1/messages` converter emitted a user turn's text blocks *before* its tool_result
+blocks, so a user message with a tool_result image plus any sibling text (Claude Code adds one for large images: "[Image:
+original 3811x2768, displayed at …]") put a user message between the tool call and its result; Gemma 4's template then drops
+the result and its media marker, and the request fails with `mtmd_tokenize: number of media markers in text (1) does not match
+number of bitmaps (2)` / HTTP 400 "Failed to tokenize prompt". The fix emits the tool messages first (Anthropic's own order).
+Repro (gemma4:12b-qat + mmproj): before 3 of 4 tool-result-image shapes fail, after all pass. Upstream master `75bfc7de2e`
+(2026-12-01) still has the old order: not yet reported upstream (user's decision). Only `llama-server` is built here
+(UI, tests and examples off). Used by `i2t-agent.sh` via `I2T_LLAMA_SERVER`.

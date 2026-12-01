@@ -190,3 +190,8 @@ reset each time) until the cap; the Stop hook sent it back 6 times. Final model:
 blockout from the same spec 0.84 / 0.64; gemma's one-shot from the SVG 0.71): its edits broke the roof into a thin spike above
 the posts and stretched the beam, so the review loop made the model worse, not better. Picture:
 `~/i2t-runs/20261201-0730-gemma31-well/comparison.png`.
+
+**The well (t85) and Spitfire (t86) runs were hit by a llama.cpp bug** (`llamacpp/README.md`, `llama.cpp-msgfix`): any
+Claude Code tool result with an image plus a sibling text block failed with HTTP 400, so gemma saw its renders only rarely
+(t85: 8 failed requests) and t86 died after 16 min on the Spitfire photo. **t85's 0.28 is therefore not a measure of the
+review loop.** Re-runs on the fixed build: t87 (Spitfire), t88 (well), queued 2026-12-01 ~12:10.
