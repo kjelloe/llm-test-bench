@@ -67,6 +67,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     pipe = Trellis2ImageTo3DPipeline.from_pretrained(str(local_pipeline_dir()))
     pipe.cuda()
+    pipe.rembg_model.model.float()   # ZhengPeng7/BiRefNet ships fp16 weights; TRELLIS's wrapper feeds fp32 (Input/bias type error)
     results = {}
     for s in subjects:
         t0 = time.time()
