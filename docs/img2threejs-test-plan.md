@@ -211,3 +211,19 @@ improves on that start only slightly and, on the well, walks the whole 8-pass lo
 wrong. Claude's builds are its own code, written while reviewing, not the generator's output. So the skill's quality comes from
 the agent rewriting the model while it reviews, which gemma4:31b does not do. Pictures: `~/i2t-runs/20261201-1607-gemma31-well/comparison.png`,
 `~/i2t-runs/20261201-1204-gemma31-spitfire/comparison.png`.
+
+## Planned after t89-t92: Blender and a dedicated image-to-3D model (user's go-ahead 2026-12-01)
+
+1. **Blender, headless**: portable tarball in the home folder (no sudo, ~400 MB; `blender -b --python script.py`), path in an
+   env var like the other tools; preflight check. Not installed on the rig today (neither WSL nor Windows).
+2. **`_bpy` variant of the bench tasks** (4 subjects, from the image and from the SVG): the model writes a Blender Python script
+   that builds the object with Blender's operators (curves and lofts, bevel, boolean, subdivision, skin modifier) and exports
+   glTF; the scorer loads the GLB (GLTFLoader) instead of calling `createModel()`, everything else unchanged. Same models as
+   Tier 1, so the comparison with hand-written Three.js geometry is direct. Hypothesis: the geometry the local models get wrong
+   (the well's roof, the Spitfire's fuselage loft) is one operator call in bpy.
+3. **Dedicated image-to-3D as an upper reference**: **microsoft/TRELLIS.2-4B** (2025-12-01, MIT; GGUF builds exist) first —
+   a photo to a textured mesh on one 24 GB card, Blender for decimation, scale and orientation, glTF out, scored with the same
+   scorer. Not Hunyuan3D-2.x by default: its Tencent community licence excludes the EU, UK and South Korea (check before use).
+   TripoSR (MIT, 2024) as a small, older control.
+These give up the skill's promise (a model built in code) for a mesh asset: fine for game props, not for parts you want to
+edit as code.
