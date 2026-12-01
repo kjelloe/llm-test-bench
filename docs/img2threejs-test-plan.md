@@ -195,3 +195,19 @@ the posts and stretched the beam, so the review loop made the model worse, not b
 Claude Code tool result with an image plus a sibling text block failed with HTTP 400, so gemma saw its renders only rarely
 (t85: 8 failed requests) and t86 died after 16 min on the Spitfire photo. **t85's 0.28 is therefore not a measure of the
 review loop.** Re-runs on the fixed build: t87 (Spitfire), t88 (well), queued 2026-12-01 ~12:10.
+
+## Re-runs on the fixed build (t87 Spitfire 12:04-16:04, t88 well 16:07-18:12, 2026-12-01; no image errors)
+
+| | Well (t88) | Spitfire (t87) |
+|---|---|---|
+| End | **pipeline complete** (status complete, all 8 passes) in 125 min; Stop hook sent it back twice | 4 h cap, still in the blockout pass (tier1-diagnostics); hook 7× |
+| Final model, silhouette (colour) | 0.33 (0.15) | front 0.12, side 0.28, top 0.14 (colours ~0: every material renders black) |
+| **Skill's own generator from the spec, no model (control)** | 0.30 (0.14) | front 0.01, side 0.07, top 0.04 |
+| Claude Opus, same spec, own code | 0.84 (0.64) blockout | 1.0 (the reference) |
+
+The deterministic factory the skill generates from a validated spec is a poor start (the well's roof becomes a thin spike above
+a brown block; the Spitfire's fuselage sticks out diagonally from an elliptical wing). gemma4:31b, now able to see its renders,
+improves on that start only slightly and, on the well, walks the whole 8-pass loop to "complete" with a model that still looks
+wrong. Claude's builds are its own code, written while reviewing, not the generator's output. So the skill's quality comes from
+the agent rewriting the model while it reviews, which gemma4:31b does not do. Pictures: `~/i2t-runs/20261201-1607-gemma31-well/comparison.png`,
+`~/i2t-runs/20261201-1204-gemma31-spitfire/comparison.png`.
