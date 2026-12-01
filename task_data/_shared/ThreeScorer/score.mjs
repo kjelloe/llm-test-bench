@@ -4,6 +4,7 @@
 //   node score.mjs --svg ref.svg --drop 0,1 --dump ref-views.json              reference front view from an SVG drawing
 //   node score.mjs --model src/createModel.ts --ref ref-views.json --out score.json [--png-dir renders]
 //   node score.mjs --glb model.glb --ref ref-views.json --out score.json   a glTF binary (the Blender tasks) instead of a module
+//   --rotate-y DEG turns the model about Y before rendering (i2t-trellis.py tries 0/90/180/270: TRELLIS has no fixed facing)
 //
 // The model module exports createModel(): THREE.Object3D, +Y up, front facing +Z. Each view is an orthographic render in
 // flat colours (MeshBasicMaterial, no lights or tone mapping), cropped to the silhouette and scaled to fit G x G with its
@@ -50,12 +51,13 @@ async function bundle(modelPath) {
 }
 
 // Runs in the page. Returns per-view normalised masks and colours, plus model statistics.
-async function pageScore({ G, N, views, png }) {
+async function pageScore({ G, N, views, png, rotateY }) {
   const THREE = window.__THREE;
   const out = { views: {}, stats: {}, png: {} };
   let root;
   try { root = await window.__createModel(); } catch (e) { return { error: 'createModel() threw: ' + (e && e.stack || e) }; }
   if (!root || !root.isObject3D) return { error: 'createModel() did not return a THREE.Object3D' };
+  if (rotateY) { const g = new THREE.Group(); g.add(root); g.rotation.y = rotateY * Math.PI / 180; root = g; }   // --rotate-y: a generator with no fixed facing
   root.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(root);
   let tris = 0; let meshes = 0;
@@ -234,7 +236,7 @@ async function main() {
         await page.addScriptTag({ content: b.code }).catch((e) => ({ error: String(e) }));
         if (a.glb) await page.evaluate((g) => { window.__GLB = g; }, fs.readFileSync(a.glb).toString('base64'));
         const views = (a.views || 'front,side,top').split(',');
-        return page.evaluate(pageScore, { G, N, views, png: !!a['png-dir'] });
+        return page.evaluate(pageScore, { G, N, views, png: !!a['png-dir'], rotateY: Number(a['rotate-y'] || 0) });
       });
       data.build = true;
     }
