@@ -183,3 +183,10 @@ git; derived from `~/GIT/imagemodels`):
   `blockout`, history and loops cleared, reference `h291/spitfire.png`), the spec's `sculptPipeline` (currentPass,
   completedPasses, lastCompletedPass, blockedReason, nextRequiredEvidence copied from the well's starting spec) and the spec's
   `reviewHistory` (emptied). The spec still passes `validate_sculpt_spec.py --strict-quality`. Run t86.
+
+**t85 result (well from `seed-well`, 2026-12-01 07:30-11:30, 4 h cap):** gemma4:31b generated the blockout from the spec, passed
+the blockout pass's review gates and then cycled in the structural pass (nine attempts in the pass history, the build step
+reset each time) until the cap; the Stop hook sent it back 6 times. Final model: silhouette **0.28**, colour 0.19 (Claude's
+blockout from the same spec 0.84 / 0.64; gemma's one-shot from the SVG 0.71): its edits broke the roof into a thin spike above
+the posts and stretched the beam, so the review loop made the model worse, not better. Picture:
+`~/i2t-runs/20261201-0730-gemma31-well/comparison.png`.
