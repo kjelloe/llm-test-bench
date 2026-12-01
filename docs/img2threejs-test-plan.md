@@ -292,3 +292,14 @@ Partial credit, Three.js result from the same input in brackets (`_spec`: t80; `
   tasks they passed or nearly passed before (answers change with the prompt; single runs move ±0.3 per task).
 - So for these models the Blender route is not better than Three.js on average, but it produced the two strongest single
   results of the whole study (flash-next's Spitfire 0.90 twice; qwen3.8:27b / gpt-oss passing the traced well).
+
+## TRELLIS.2 reference: installed, waiting for DINOv3 access (2026-12-02)
+
+`~/GIT/TRELLIS.2` (microsoft, commit 75fbf01), installed by `install-local.sh` without conda or sudo: uv venv (Python 3.10), torch
+2.6.0+cu124, **xformers instead of flash-attn** (`ATTN_BACKEND=xformers`; the sparse attention has no SDPA path), nvdiffrast 0.4.0,
+CuMesh, FlexGEMM and o-voxel compiled for sm_86/sm_89 with CUDA 12.4 and g++-13 (the AMX header guards, as for Strata) — o-voxel's
+`third_party/eigen` submodule linked to a downloaded Eigen 3.4.0 (`apt libeigen3-dev` would need sudo). Weights in the HF cache:
+TRELLIS.2-4B (16 GB), the TRELLIS v1 sparse-structure decoder, ZhengPeng7/BiRefNet (MIT, used instead of the gated non-commercial
+briaai/RMBG-2.0). Runner `i2t-trellis.py` (seed 1; each mesh scored at yaw 0/90/180/270, the best kept, since TRELLIS has no fixed
+facing; scorer `--rotate-y`). **Blocked:** the image encoder facebook/dinov3-vitl16-pretrain-lvd1689m is gated (Meta's licence,
+manual approval) and the token has no access yet — the user's step.
