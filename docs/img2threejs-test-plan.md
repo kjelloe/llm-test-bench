@@ -273,3 +273,22 @@ Partial credit, Three.js result from the same input in brackets (`_spec`: t80; `
   with the flash, propeller; the obvious fault is the spinner, built as a large grey sphere at the cockpit instead of at the nose,
   which also dominates the front view. Files and pictures: `~/i2t-runs/bpy-flashnext-spitfire/` (model.py, model.glb,
   comparison-side-top.png, comparison-front.png).
+
+## Blender with the bpy API excerpt (t96, 2026-12-01 22:08-23:06; `docs/bpy-api.txt`, 127 lines generated from Blender 5.3)
+
+| Model | crashes in Blender t94 → t96 | mean partial over 8 tasks t94 → t96 |
+|---|---|---|
+| gemma4:31b | 6 → 2 | 0.21 → 0.30 |
+| qwen3.8:27b | 4 → 1 (passes the traced well) | 0.06 → 0.23 |
+| gpt-oss:120b | 1 → 1 | 0.30 → 0.21 |
+| flash-next coder | 1 → 4 | 0.37 → 0.24 (Spitfire spec 0.90 again) |
+| all four | 12 → 8 | 0.24 → 0.25 |
+
+- **The excerpt removes invented API names** (t94: `primitive_cylinder`, `radius=` on a cone, `bpy.curves`, `diameter1=` ...): none of
+  t96's 8 crashes is one. What remains are logic errors in the models' own code: bmesh faces created twice (3), an empty hex
+  string, a material looked up by a wrong name, a list times a float, `modifier_apply` without the object selected/active, a
+  syntax error.
+- **Scores do not move overall:** the crash fix helps gemma4:31b and qwen3.8:27b, while flash-next and gpt-oss lose points on
+  tasks they passed or nearly passed before (answers change with the prompt; single runs move ±0.3 per task).
+- So for these models the Blender route is not better than Three.js on average, but it produced the two strongest single
+  results of the whole study (flash-next's Spitfire 0.90 twice; qwen3.8:27b / gpt-oss passing the traced well).
