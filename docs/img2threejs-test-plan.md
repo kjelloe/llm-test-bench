@@ -303,3 +303,24 @@ TRELLIS.2-4B (16 GB), the TRELLIS v1 sparse-structure decoder, ZhengPeng7/BiRefN
 briaai/RMBG-2.0). Runner `i2t-trellis.py` (seed 1; each mesh scored at yaw 0/90/180/270, the best kept, since TRELLIS has no fixed
 facing; scorer `--rotate-y`). **Blocked:** the image encoder facebook/dinov3-vitl16-pretrain-lvd1689m is gated (Meta's licence,
 manual approval) and the token has no access yet — the user's step.
+
+## TRELLIS.2 result (t97, 2026-12-02; one 4090, seed 1, 1-2 min per picture)
+
+DINOv3 access granted (the approval covered the family, incl. lvd1689m). Three install fixes on the way: `einops` (BiRefNet's model
+code), BiRefNet cast to fp32 in the runner (its fp16 weights vs TRELLIS's fp32 input), `transformers==4.57.1` (TRELLIS reads
+`DINOv3ViTModel.layer`, which 5.x moved); all in `~/GIT/TRELLIS.2/install-local.sh` / `i2t-trellis.py`.
+
+| | silhouette | colour | best yaw | time |
+|---|---|---|---|---|
+| well | **0.85** (pass tier 0.78) | 0.28 | 180 | 137 s |
+| stall | **0.84** | 0.36 | 0 | 76 s |
+| lamp post | **0.85** | 0.47 | 180 | 76 s |
+| Spitfire front / side / top | 0.21 / 0.61 / **0.82** | 0.33 | 0 | 60 s |
+
+**Far above every language-model route on shape**: all three drawings clear the top silhouette tier from the picture alone (the
+best LLM results from a picture: 0.69 Inkling; via the trace one gemma pass), and the Spitfire comes out recognisably right from a
+single banked photo, livery, roundels, codes and gear included (top 0.82; the front view is low because the reference build has no
+gear or blades and the scorer frames thin parts strictly). **Colour is its weak side here** (0.28-0.47): the baked textures are
+darker than the flat drawings (the well's stones nearly black), below the 0.55 tier, so by the bench's rule none of the four
+"passes". The output is a dense textured mesh (200k triangles after decimation), not code. Pictures:
+`~/i2t-runs/trellis/drawings.png`, `lamp-spitfire.png`; meshes `~/i2t-runs/trellis/*.glb`.
