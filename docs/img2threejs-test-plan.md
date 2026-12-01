@@ -170,3 +170,16 @@ steps and then spent hours at `strict-validation` (the skill's strict check of t
 pieces through `printf`; the Stop hook never fired because the agent never tried to stop. So the bottleneck for this model is
 authoring a spec that passes the skill's strict validation, not the review loop; t83 got a model only by building one after
 step 18 without the spec gate behind it. Enforcing the passes does not help until the spec stage is solved.
+
+## Seeds: starting Tier 2 at the build passes (2026-12-01)
+
+The local models cannot author a spec that passes the skill's strict check (t84), so `--from SEED` starts the agent from
+Claude's validated setup work instead and measures only the build + render-review loop. Seeds live in `~/i2t-runs/` (not in
+git; derived from `~/GIT/imagemodels`):
+- `seed-well`: Claude's well project (setup steps done, stopped at the blockout pass), without `src/`, `dist/`, `renders/`;
+  the state's pass and final steps reset to pending. Spec `well/object-sculpt-spec.json`. Run t85.
+- `seed-spitfire`: Claude's complete Spitfire project without code, renders, reviews, part coverage and action-ready; reset
+  in three places, all needed (the skill re-derives the pass from each): the state file (pass/final steps pending, pass
+  `blockout`, history and loops cleared, reference `h291/spitfire.png`), the spec's `sculptPipeline` (currentPass,
+  completedPasses, lastCompletedPass, blockedReason, nextRequiredEvidence copied from the well's starting spec) and the spec's
+  `reviewHistory` (emptied). The spec still passes `validate_sculpt_spec.py --strict-quality`. Run t86.
