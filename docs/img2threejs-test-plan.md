@@ -268,3 +268,8 @@ Partial credit, Three.js result from the same input in brackets (`_spec`: t80; `
   **0.90** (all silhouette tiers over front/side/top, only the top colour tier missed; the best Three.js answer was 0.43). Lofted
   curves and elliptical wings are exactly what bpy is for. gpt-oss passes the traced well in Blender.
 - A reference Blender well from the SVG's coordinates (40 lines, `well-bpy.reference.py`) passes at 0.85/0.65.
+- **t95 (reproduced, token-identical, 9,679 tokens, 801-line bpy script):** flash-next's Blender Spitfire scores front 0.36, side
+  0.87, top 0.88 (colour 0.23/0.36/0.57). It is recognisably the aircraft: fuselage, elliptical wings with roundels, tailplane, fin
+  with the flash, propeller; the obvious fault is the spinner, built as a large grey sphere at the cockpit instead of at the nose,
+  which also dominates the front view. Files and pictures: `~/i2t-runs/bpy-flashnext-spitfire/` (model.py, model.glb,
+  comparison-side-top.png, comparison-front.png).
