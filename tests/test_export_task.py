@@ -1,5 +1,7 @@
 import pytest
 
+from lib.tasks import missing_requirements
+
 from lib.tasks import TASK_MAP, export_task
 
 
@@ -60,6 +62,8 @@ def test_task_md_contract_used_by_llm_service_provider(tmp_path, task_id):
     '## Files you may edit' (its allowed-edit list) and the first fenced line under '## Check your
     work' (the command that decides pass/fail). Changing these headings or formats breaks it."""
     task = TASK_MAP[task_id]
+    if task.needs_files and missing_requirements(task):
+        pytest.skip(f"{task_id}: its reference files come from a setup script (not in git)")
     dest = tmp_path / "out"
     export_task(task, dest)
     md = (dest / "TASK.md").read_text()
@@ -71,7 +75,7 @@ def test_task_md_contract_used_by_llm_service_provider(tmp_path, task_id):
     assert ("**Setup:**" in md) == bool(task.setup_cmd)
 
 
-from lib.tasks import OPT_IN_GROUPS, TASK_GROUPS, missing_requirements  # noqa: E402
+from lib.tasks import OPT_IN_GROUPS, TASK_GROUPS  # noqa: E402
 
 _OPT_IN = sorted({tid for g in OPT_IN_GROUPS for tid in TASK_GROUPS[g]})
 

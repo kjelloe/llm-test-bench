@@ -42,4 +42,7 @@ node "$SC/tools-resize.mjs" "$SRC/h291/spitfire.png" "$TD/i2t_spitfire/reference
 cp "$SC/fixtures/spitfire-spec.json" "$TD/i2t_spitfire_spec/reference/spec.json"
 node "$SC/score.mjs" --model "$SC/fixtures/claude-spitfire/createModel.ts" --dump "$TD/i2t_spitfire/reference/ref-views.json" >/dev/null
 cp "$TD/i2t_spitfire/reference/ref-views.json" "$TD/i2t_spitfire_spec/reference/"
+for s in well stall lamp_post spitfire; do   # the _viasvg tasks: same reference views; their drawing.svg comes from ./i2t-svg-stage.sh
+    mkdir -p "$TD/i2t_${s}_viasvg/reference"; cp "$TD/i2t_$s/reference/ref-views.json" "$TD/i2t_${s}_viasvg/reference/"
+done
 echo "img2three: references ready in task_data/i2t_*/reference"

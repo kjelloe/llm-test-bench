@@ -2738,8 +2738,8 @@ _I2T_CONTRACT = (
 _I2T_WEIGHTS = {"silhouette": 2.0, "colour": 1.0, "has_depth": 1.0, "builds_and_renders": 1.0, "typecheck": 0.5}
 
 
-def _i2t(subject: str, what: str, level: int, spec: str | None, views: str) -> Task:
-    tid = f"i2t_{subject}" + ("_spec" if spec else "")
+def _i2t(subject: str, what: str, level: int, spec: str | None, views: str, suffix: str = "_spec") -> Task:
+    tid = f"i2t_{subject}" + (suffix if spec else "")
     if spec:
         source = f"Build a procedural Three.js model of {what}, described by {spec} (read-only context; no image is given). "
     else:
@@ -2757,7 +2757,7 @@ def _i2t(subject: str, what: str, level: int, spec: str | None, views: str) -> T
         min_predict=16000,
         model_timeout=1800,
         requires=("node",),
-        needs_files=("reference/ref-views.json",) + (() if spec else ("reference/reference.png",)),
+        needs_files=("reference/ref-views.json",) + ((spec.split()[0],) if spec else ("reference/reference.png",)),
         images=() if spec else ("reference/reference.png",),
         test_weights=_I2T_WEIGHTS,
     )
@@ -2777,6 +2777,16 @@ IMG2THREE_TASKS = [
     _i2t("stall", "a market stall", 3, _DRAWING, _FRONT),
     _i2t("lamp_post", "a street lamp post", 3, _DRAWING, _FRONT),
     _i2t("spitfire", _SPITFIRE, 5, "reference/spec.json (dimensions, shapes and markings, taken from a reference build)", _THREE_VIEWS),
+]
+# Two-stage path (2026-12-01): stage 1 `i2t-svg-stage.sh` (Unlimited-SVG traces the reference picture as an SVG), stage 2 these
+# tasks, a coder model building the 3D model from that generated SVG; scored like the others.
+_TRACED = ("reference/drawing.svg (an SVG traced from the reference picture by an image-to-SVG model; a front view, possibly "
+           "with the background and shadows traced too, which are not part of the object)")
+IMG2THREE_VIASVG_TASKS = [
+    _i2t("well", "a well", 3, _TRACED, _FRONT, "_viasvg"),
+    _i2t("stall", "a market stall", 3, _TRACED, _FRONT, "_viasvg"),
+    _i2t("lamp_post", "a street lamp post", 3, _TRACED, _FRONT, "_viasvg"),
+    _i2t("spitfire", _SPITFIRE + "; the SVG is traced from a photo of it banked in flight", 5, _TRACED, _THREE_VIEWS, "_viasvg"),
 ]
 
 RUST_TASKS = [RS_TICK_COALESCE, RS_FIXED_MOVEMENT, RS_BURST_DRAIN, RS_DEMULTIPLY, RS_BAYER, RS_AUDIO_RAMPS, RS_NET_SESSION, RS_ECS_FRAME,
@@ -2934,6 +2944,7 @@ BUILTIN_TASKS: list[Task] = [
     FE_BASH_JOB,
     *RUST_TASKS,
     *IMG2THREE_TASKS,
+    *IMG2THREE_VIASVG_TASKS,
 ]
 TASK_MAP: dict[str, Task] = {t.id: t for t in BUILTIN_TASKS}
 
@@ -2987,12 +2998,13 @@ TASK_GROUPS: dict[str, list[str]] = {
     "fastengine_diag": [t.id for t in FASTENGINE_DIAG_TASKS],
     "rust": [t.id for t in RUST_TASKS],
     "img2three": [t.id for t in IMG2THREE_TASKS],
+    "img2three_viasvg": [t.id for t in IMG2THREE_VIASVG_TASKS],
     "fastengine_gl": ["fe_gl_screenshot", "fe_gl_canvas_fill", "fe_gl_premultiplied", "fe_gl_mirror_target", "fe_gl_shader_port", "fe_gl_lambert", "fe_gl_shadow", "fe_gl_instanced", "fe_gl_nested"],
     "fastengine": ["fe_three_geometry", "fe_ttf_metrics", "fe_solo_server", "fe_css_color", "fe_view_math", "fe_socket_urls", "fe_flex_wrap", "fe_bash_package", "fe_render_order", "fe_object3d", "fe_ico_writer", "fe_i18n", "fe_session_rules", "fe_output_color", "fe_bash_stamp", "fe_bash_job", "fe_test_css_color"],
 }
 
 # Groups left out of a run with no --tasks/--task-group (and so out of compare.sh's default
 # totals and Skill levels) until their difficulty levels are validated across models.
-OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three")
+OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three", "img2three_viasvg")
 _OPT_IN_IDS = {tid for g in OPT_IN_GROUPS for tid in TASK_GROUPS[g]}
 DEFAULT_TASKS: list[Task] = [t for t in BUILTIN_TASKS if t.id not in _OPT_IN_IDS]
