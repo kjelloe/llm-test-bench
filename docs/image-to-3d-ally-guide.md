@@ -90,4 +90,5 @@ colours, decimate for the game, export glTF.
 | a character or anything organic | A, then clean up |
 
 Local LLMs as the coder in route B work but are unreliable (0.2-0.8 on the same subject between runs); a frontier coding agent is
-the better coder for step 2. Report what you made and how it scored to the operator; results feed `docs/image-to-3d-findings.md`.
+the better coder for step 2. The best local one is Hy4-flash Q2_K_L (`hy4-flash-q2` in `models/3x24gb.txt`, all three GPUs,
+~28 tok/s): mean partial 0.64 from the SVG and 0.58 in Blender. Report what you made and how it scored to the operator; results feed `docs/image-to-3d-findings.md`.
