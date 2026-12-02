@@ -267,6 +267,7 @@ qwen3.8:27b  Qwen3.8-27B-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1|1,cache_t
 #   (AD 36/39 in 40 min), incl. context_256k (18.3 tok/s); csv_nordic PASSES; ~34 GB VRAM after load (AD 58.9; the n-gram
 #   shard stays mmap'd); no fault after context_64k. Rollback: the AD line below (files deleted 2026-11-07, still on HF:
 #   ./fetch-hf.sh restores them, 94.5 GB).
+# GGUF deleted from the rig 2026-12-02 (disk, for Xing4.1); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3.8-flash-next-coder  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=1024,ubatch_size=512,thinking  hf:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF
 # qwen3.8-flash-next-ad  Qwen3.8-Flash-Next-AD-4.27bpw-Q4_K_M-M64-00001-of-00003.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=1024,ubatch_size=512,thinking  hf:AtomicChat/Qwen3.8-Flash-Next-GGUF
 
@@ -275,3 +276,8 @@ qwen3.8-flash-next-coder  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  
 # (no no_mmap). Reasoning off only via reasoning_effort no_think (its template ignores enable_thinking). Spot 9/10 at ~30 tok/s,
 # Rust 6/10 (partial 0.86), img2three Blender mean 0.58 (best LLM). Vision variant: hy4-flash-q2-vision in vision.txt.
 hy4-flash-q2  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=262144  hf:Serveurperso/Hy4-flash-GGUF
+
+# Xing4.1-Preview (XingChen-AGI, Apache-2.0, 285B MoE / 17B active, DeepSeek-V3.2 shape with DSA; zephel01 91.9 GB GGUF "32G96G",
+# made from the FP8 checkpoint by Abyss tools). `deepseek32` is in llama.cpp master since 2026-08: LLAMA_SERVER_BIN=master2. Scout
+# 2026-12-02; not yet run. --fit places what fits on the 3 GPUs, the rest in RAM (mmap).
+xing4.1-preview  Xing4.1-Preview-32G96G-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=131072  hf:zephel01/Xing4.1-Preview-32G96G-GGUF
