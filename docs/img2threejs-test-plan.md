@@ -324,3 +324,13 @@ gear or blades and the scorer frames thin parts strictly). **Colour is its weak 
 darker than the flat drawings (the well's stones nearly black), below the 0.55 tier, so by the bench's rule none of the four
 "passes". The output is a dense textured mesh (200k triangles after decimation), not code. Pictures:
 `~/i2t-runs/trellis/drawings.png`, `lamp-spitfire.png`; meshes `~/i2t-runs/trellis/*.glb`.
+
+## t98-t101 (2026-12-02): scout models
+
+- **t98/t101 Inkling-2-Mini-3D-Coder** (ccore, Q4_K_M, one 4090, master + msgfix): spot 8/10 at 86 tok/s, but **0/20 on the
+  image groups, 19 out of budget**: with reasoning_effort none it still reasons in plain text ("Need create model matching
+  SVG..."), and at a 24k budget (t101, well + stall via SVG) it loops ("Need maybe add depth to X. Good.") to the limit. Rejected.
+- **t100 Hy4-flash Q2_K_L** (Serveurperso, 3×24 GB `--fit`, master + msgfix, reasoning off): spot 9/10, Rust 6/10 (0.86);
+  img2three 2/8 (mean partial 0.48; passes well_spec and lamp_post_spec), viasvg 1/4 (0.64; passes the well), bpy 1/8 (0.58;
+  passes stall_viasvg_bpy, 1 NO_BLOCKS). **The best local LLM on these groups so far** — the Blender mean is more than twice
+  the t94/t96 models' (~0.25) — at ~28 tok/s.

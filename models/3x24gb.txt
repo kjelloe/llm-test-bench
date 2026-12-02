@@ -267,3 +267,9 @@ qwen3.8:27b  Qwen3.8-27B-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1|1,cache_t
 #   ./fetch-hf.sh restores them, 94.5 GB).
 qwen3.8-flash-next-coder  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=1024,ubatch_size=512,thinking  hf:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF
 # qwen3.8-flash-next-ad  Qwen3.8-Flash-Next-AD-4.27bpw-Q4_K_M-M64-00001-of-00003.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=1024,ubatch_size=512,thinking  hf:AtomicChat/Qwen3.8-Flash-Next-GGUF
+
+# Hy4-flash Q2_K_L (Serveurperso, 95.5 GB, Tencent licence; added 2026-12-02 after t100): runs on llama.cpp MASTER
+# (hy_v4_flash, #32960: LLAMA_SERVER_BIN=~/GIT/llama.cpp-master2 or -msgfix), the pin cannot load it. Engram table mmap'd
+# (no no_mmap). Reasoning off only via reasoning_effort no_think (its template ignores enable_thinking). Spot 9/10 at ~30 tok/s,
+# Rust 6/10 (partial 0.86), img2three Blender mean 0.58 (best LLM). Vision variant: hy4-flash-q2-vision in vision.txt.
+hy4-flash-q2  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=32768  hf:Serveurperso/Hy4-flash-GGUF
