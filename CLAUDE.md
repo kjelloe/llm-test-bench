@@ -375,6 +375,10 @@ lanes-window.sh     Run a GPU command in a quiet window of llm-service-provider'
                     `llmctl idle 30` (no helper request for 30 min), stops the backend, runs, starts it again on any exit
                     (2026-10-26, tests/test_lanes_window.py)
 setup-img2three.sh  Installs the img2three scorer (task_data/_shared/ThreeScorer) and copies the references from ~/GIT/imagemodels
+image-to-svg.sh     any picture -> editable SVG (Unlimited-SVG, one GPU, seconds; --photo for photos) (2026-12-02)
+image-to-mesh.sh    any picture -> textured GLB (TRELLIS.2-4B in ~/GIT/TRELLIS.2, one GPU, ~1-2 min) (2026-12-02)
+docs/image-to-3d-findings.md    what the image-to-3D study found and the working pipeline (read first);
+docs/image-to-3d-ally-guide.md  how a coding agent makes models from pictures via SVG on this rig
 i2t-svg-stage.sh    img2three two-stage path, stage 1: Unlimited-SVG (baidu, 0.5B active) traces each reference picture as an SVG for
                     the _viasvg / _viasvg_bpy tasks (temperature 0.3 drawings / 0.6 photo: greedy loops) (2026-12-01)
 i2t-agent.sh        img2three Tier 2: the img2threejs skill run by Claude Code against a local vision model (llama.cpp master2 + mmproj,

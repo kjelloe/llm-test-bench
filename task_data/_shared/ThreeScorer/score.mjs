@@ -2,6 +2,7 @@
 //
 //   node score.mjs --model src/createModel.ts --dump ref-views.json            reference views from a known-good build
 //   node score.mjs --svg ref.svg --drop 0,1 --dump ref-views.json              reference front view from an SVG drawing
+//   node score.mjs --svg traced.svg --drop-ids background,ground-shadow --dump ref-views.json   by layer id instead
 //   node score.mjs --model src/createModel.ts --ref ref-views.json --out score.json [--png-dir renders]
 //   node score.mjs --glb model.glb --ref ref-views.json --out score.json   a glTF binary (the Blender tasks) instead of a module
 //   --rotate-y DEG turns the model about Y before rendering (i2t-trellis.py tries 0/90/180/270: TRELLIS has no fixed facing)
@@ -221,6 +222,9 @@ async function main() {
   if (a.svg) {
     let svg = fs.readFileSync(a.svg, 'utf8');
     const drop = new Set((a.drop || '').split(',').filter(Boolean).map(Number));
+    for (const id of (a['drop-ids'] || '').split(',').filter(Boolean)) {   // drop <g id=".."> groups (Unlimited-SVG names its layers)
+      svg = svg.replace(new RegExp(`<g\\b[^>]*\\bid="${id}"[^>]*>[\\s\\S]*?</g>`), '');
+    }
     if (drop.size) {   // drop top-level elements by index (the background rect, a ground shadow): not part of the object
       let k = 0;
       svg = svg.replace(/<(rect|ellipse|path|g|circle|line|polygon)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g, (m) => (drop.has(k++) ? '' : m));

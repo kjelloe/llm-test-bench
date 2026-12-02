@@ -59,10 +59,29 @@ def score(glb: Path, subject: str) -> dict:
     return best
 
 
-def main() -> None:
+def export(mesh, path: Path) -> None:
+    """The textured mesh as GLB: decimated to ~200k triangles, 1024 px texture (TRELLIS.2's example uses 1M / 4096)."""
     import o_voxel
+    mesh.simplify(16777216)
+    o_voxel.postprocess.to_glb(vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
+                               attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
+                               decimation_target=int(os.environ.get("I2T_TRIANGLES", 200000)),
+                               texture_size=int(os.environ.get("I2T_TEXTURE", 1024)),
+                               remesh=True, remesh_band=1, remesh_project=0).export(str(path))
+
+
+def main() -> None:
     from PIL import Image
     from trellis2.pipelines import Trellis2ImageTo3DPipeline
+    if sys.argv[1:2] == ["--image"]:   # any picture to one GLB, no scoring (image-to-mesh.sh)
+        src, dst = Path(sys.argv[2]), Path(sys.argv[3])
+        pipe = Trellis2ImageTo3DPipeline.from_pretrained(str(local_pipeline_dir()))
+        pipe.cuda()
+        pipe.rembg_model.model.float()
+        t0 = time.time()
+        export(pipe.run(Image.open(src), seed=int(os.environ.get("I2T_SEED", 1)))[0], dst)
+        print(json.dumps({"out": str(dst), "seconds": round(time.time() - t0, 1)}))
+        return
     subjects = sys.argv[1:] or ["well", "stall", "lamp_post", "spitfire"]
     OUT.mkdir(parents=True, exist_ok=True)
     pipe = Trellis2ImageTo3DPipeline.from_pretrained(str(local_pipeline_dir()))
@@ -71,13 +90,8 @@ def main() -> None:
     results = {}
     for s in subjects:
         t0 = time.time()
-        mesh = pipe.run(Image.open(picture(s)), seed=1)[0]
-        mesh.simplify(16777216)
-        glb = o_voxel.postprocess.to_glb(vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
-                                         attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
-                                         decimation_target=200000, texture_size=1024, remesh=True, remesh_band=1, remesh_project=0)
         path = OUT / f"{s}.glb"
-        glb.export(str(path))
+        export(pipe.run(Image.open(picture(s)), seed=1)[0], path)
         gen_s = round(time.time() - t0, 1)
         results[s] = {"seconds": gen_s, **score(path, s)}
         print(json.dumps({s: results[s]}), flush=True)

@@ -1,0 +1,65 @@
+# Image to 3D: what we found, and the pipeline that works (2026-11-29 to 12-02)
+
+Question: can local models on this rig (RTX 4090 + 2× RTX 3090) turn a picture into a 3D model for the browser games
+(Three.js)? Tested on four subjects: three flat game-asset drawings (well, market stall, lamp post; `~/GIT/imagemodels/h291`)
+and one photo (a Spitfire in banked flight). Claude Opus's build of the Spitfire through the img2threejs skill is the reference.
+Full log of every run: `docs/img2threejs-test-plan.md` (t79-t97).
+
+## How it was measured
+
+One scorer for everything (`task_data/_shared/ThreeScorer/score.mjs`): the model is rendered headless (Chromium, three 0.187) in
+orthographic views with flat colours, and compared with the reference: **silhouette** (soft overlap, 0-1) and **colour**
+(CIEDE2000 over the reference's area). Drawings: front view against the drawing; Spitfire: front, side and top against Claude's
+build. Also checked: the model has real depth (no flat cut-out). A pass needs silhouette ≥ 0.78 and colour ≥ 0.55 (drawings).
+Calibration: Claude's well 0.84 / 0.64, a plain box ~0.5 / fail.
+
+## Results by route
+
+| Route | Best silhouette, drawings | Spitfire | Verdict |
+|---|---|---|---|
+| Local LLM, one shot from the picture (vision) | 0.69 (Inkling-2-Mini), mostly 0.2-0.5 | ≤ 0.49 | not usable |
+| Local LLM from the drawing's SVG source (text) | passes (gemma4:31b 0.63 mean, Inkling 2 passes) | 0.33 | rough but workable |
+| The full img2threejs skill driven by a local LLM (Claude Code, 128k) | 0.47 (gemma4:31b) | stuck | the local models cannot do the skill's spec stage; given Claude's spec they run the loop but barely improve the start |
+| **Picture → Unlimited-SVG trace → local LLM writes Three.js** | one pass (gemma4:31b, well); 0.2-0.8 otherwise | 0.43 | trace is excellent, the coder step is unreliable |
+| Picture → SVG → local LLM writes a **Blender** script | passes on the well (gpt-oss, qwen3.8:27b) | **0.90** (flash-next, from the spec, twice) | best LLM shapes for complex forms, but 25-40 % of scripts crash on wrong bpy calls |
+| Newest vision models (Nemotron-3.5-Super-VL-120B, flash-next + vision) | ≤ 0.43 | 0.24 | no upgrade |
+| **TRELLIS.2-4B** (Microsoft, MIT; a dedicated image-to-3D model) | **0.84-0.85 on all three** | **0.82 top / 0.61 side** | best by far on shape; colours darker (0.28-0.47); a mesh, not code |
+
+Findings worth keeping:
+- **Unlimited-SVG** (baidu, MIT, 0.5B active) traces a picture into clean, layered, editable SVG almost exactly, the Spitfire photo
+  included, in 2-22 s on one GPU. It loops at temperature 0: use 0.3 for drawings, 0.6 for photos.
+- **Local LLMs see poorly but read SVG well.** The same model goes from 0.24 (picture) to 0.81 (SVG) on the stall.
+- **Blender helps complex shapes** (lofted fuselage, elliptical wings: the 0.90 Spitfire) but not on average; the crashes are
+  wrong API calls (fixed by a generated API excerpt, `docs/bpy-api.txt`) and logic bugs.
+- **A llama.cpp bug** (Anthropic `/v1/messages`: an image tool result plus text in one message → HTTP 400) blinded agentic vision
+  runs; fixed locally in `~/GIT/llama.cpp-msgfix`, not yet reported upstream.
+- **TRELLIS.2** gives game-ready shapes from one picture in about a minute; its textures are darker than flat art and its facing
+  is arbitrary, so plan a quick Blender pass (turn, scale, brighten or re-colour, decimate).
+
+## The pipeline that works today
+
+Two routes, chosen by what you need:
+
+**A. A ready mesh (props, scenery) — TRELLIS.2:**
+`./image-to-mesh.sh picture.png out.glb` (one GPU, ~1-2 min) → open in Blender: rotate to face +Z (Three.js) / -Y (Blender), scale
+to real size, fix colours, decimate → export glTF → `GLTFLoader` in the game.
+
+**B. Editable code you can tweak (simple, flat-styled objects) — trace, then write code:**
+1. `./image-to-svg.sh picture.png traced.svg [--photo]` (one GPU, seconds): the picture as layered SVG with exact coordinates and
+   colours.
+2. A coder (best: a frontier agent such as Claude; locally gemma4:31b or flash-next with checking) turns the SVG into a Three.js
+   `createModel()` or a Blender `build()`, reading positions and colours straight from the SVG.
+3. Check it: `node task_data/_shared/ThreeScorer/score.mjs` renders it and gives silhouette/colour against the trace (below).
+
+How another agent uses route B: `docs/image-to-3d-ally-guide.md`.
+
+## Tools in this repo
+
+| Tool | What |
+|---|---|
+| `image-to-svg.sh` | any picture → SVG (Unlimited-SVG on llama.cpp master2) |
+| `image-to-mesh.sh` | any picture → GLB (TRELLIS.2 in `~/GIT/TRELLIS.2`) |
+| `task_data/_shared/ThreeScorer/score.mjs` | render and score a Three.js module (`--model`) or a GLB (`--glb`) against an SVG or a reference build |
+| `task_data/_shared/BpyApi/bpy-5.3-api.txt` | the Blender 5.3 API excerpt (real signatures) |
+| `~/opt/blender/blender` | Blender 5.3.0, headless |
+| bench groups `img2three`, `img2three_viasvg`, `img2three_bpy`; `i2t-agent.sh`, `i2t-trellis.py` | the tests behind these numbers |
