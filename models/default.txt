@@ -33,10 +33,12 @@
 
 # ~163 tok/s — fastest general-purpose A3B MoE; 32/37 full run, Skill L4
 # Passes python_config_loader (L2) + all web except fastapi_endpoint. max_ctx=65536.
+# GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3-30b:2507  Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF
 
 # *141 tok/s — 34/37 (35/37 on pre-10094 binary); Skill L2 current (L5 prior binary); passes all web (4/4 incl. fastapi)
 # REGRESSION (llama-server 10094): csv_nordic_property FAIL — CONFIRMED 2026-07-23 re-run. Was PASS on 10093 and prior.
+# GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 noctrex-qwen3.6:35b  Qwen3.6-35B-A3B-MTP-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:noctrex/Qwen3.6-35B-A3B-MTP-MXFP4_MOE-GGUF
 
 # *132 tok/s — 31/37 (32/37 on pre-10094 binary); Skill L1 current (L4 prior binary)
@@ -49,6 +51,7 @@ glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cac
 gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF
 
 # ~147 tok/s — MoE thinking; known ceiling: python_hashmap + python_tokenizer TESTS_STILL_FAIL
+# GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3.5:35b  Qwen_Qwen3.5-35B-A3B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking  hf:bartowski/Qwen_Qwen3.5-35B-A3B-GGUF
 
 # *83 tok/s — dense 14B Q4_K_M; lightweight baseline; 27/37 Skill L2; passes both L5 coding tasks

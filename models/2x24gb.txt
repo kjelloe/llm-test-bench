@@ -106,6 +106,7 @@ qwen3.6:27b  Qwen_Qwen3.6-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cach
 #   distractor *77.7 (29.2s). GPU1 max 66°C.
 # context_256k: SKIPPED_CTX — architecture limit n_ctx_train=131072 (not a VRAM constraint; 2 GPUs don't help).
 # MULTIHOP chain_5 FAIL → "45" (sibling distractor, 172 tok/s). cross_5 PASS (172 tok/s). 4/5 multihop.
+# GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3-30b:2507  Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF
 
 # qwen3-coder:30b-1m: 1M-ctx variant; q8_0 KV; max_ctx=262144. ls 10094 CONFIRMED 2026-08-13:
@@ -123,6 +124,7 @@ qwen3-coder:30b-1m  Qwen3-Coder-30B-A3B-Instruct-1M-Q4_K_M.gguf  ngl=999,no_mmap
 # WEB: 3/4 at 119.4 tok/s — FAIL python_fastapi_endpoint (expected A3B MoE pattern).
 # L6 entities FAIL (CONFIRMED 2026-08-13 at --num-ctx 32768 — Qwen3.5 A3B MoE capability gap; Qwen3.6 A3B passes).
 # bartowski variant — passes context_128k; do not use HauhauCS (fails context_128k).
+# GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3.5:35b  Qwen_Qwen3.5-35B-A3B-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking,max_ctx=262144  hf:bartowski/Qwen_Qwen3.5-35B-A3B-GGUF
 
 # qwen3.6:35b-A3B: MoE ~9 GB; unsloth UD-Q4_K_M variant; thinking=true; max_ctx=262144.
@@ -293,6 +295,7 @@ ornith:1.0-35b  ornith-1.0-35b-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cac
 # MULTIHOP chain_5 PASS (77 tok/s). cross_5 PASS (81 tok/s). Full 5/5 multihop.
 # csv_nordic_property FAIL (kq-mask regression ls 10094); 2026-06-24 compare: 32/33 at 121 tok/s.
 # Run WITHOUT spec flags — spec decoding breaks temp=0 determinism.
+# GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 noctrex-qwen3.6:35b  Qwen3.6-35B-A3B-MTP-MXFP4_MOE.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:noctrex/Qwen3.6-35B-A3B-MTP-MXFP4_MOE-GGUF
 
 # ── 31B dense — single-24GB KV ceiling removed at 48 GB ──────────────────────────

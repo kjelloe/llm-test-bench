@@ -1,0 +1,57 @@
+# models/experimental.txt — RTX 3090 24 GB single-GPU
+# Qwen3.5 / Qwen3.6 MoE comparison + Qwen3.5-27B dense baseline
+# Last updated: 2026-05-22
+#
+# Usage:
+#   BENCH_BACKEND=llama-server ./compare.sh experimental
+#
+# Format: <ollama-name>  [<gguf-file>  [<params>]]  [hf:<owner/repo>]
+
+# ── Qwen3.5 / Qwen3.6 MoE (A3B = 3B active / 35B total) ─────────────────────
+# Both fit fully in 24 GB VRAM (~8–9 GB weights).
+# Results (2026-05-14, llama-server, RTX 3090 24 GB, 24-task set):
+#   qwen3.5:35b     21/24  141.7 tok/s  — fails csv_nordic_property, python_hashmap
+#   qwen3.6:35b-A3B 21/24  133.7 tok/s  — fails csv_nordic_property, node_csv_parser
+# Qwen3.6 fixed the python_hashmap tombstone bug present in Qwen3.5.
+# Qwen3.5 passes node_csv_parser where Qwen3.6 does not.
+# Both pass context_128k cleanly (vs HauhauCS Qwen3.5 in default.txt which fails it).
+#
+# Results (2026-05-22, llama-server, RTX 3090 24 GB, full 29-task set):
+#   qwen3.6:35b-A3B  25/29  134.1 tok/s  606s total  (28 eligible — SKIPPED context_256k)
+#   Coding:   13/15 — fails csv_nordic_property (consistent) and node_csv_parser (consistent)
+#   L6 step:   4/4  — PASSES node_para_entities (step 3); all 4 stepped tasks pass
+#   l6_full:   39/40 (num_predict=24000, model-timeout=1800) — ties gemma4:26b for BEST;
+#              non-thinking, 4.2k tokens, 35s, 135 tok/s; fails only test 33 (freefall crush)
+#   Context:   PASS all 8k/16k/32k/64k/128k (134→132→127→108→96 tok/s); SKIPPED 256k
+#   Multihop:  PASS forward + reverse + distractor (~125 tok/s)
+#   python_expr_eval: PASS in 13.7s — num_ctx=32768 fix effective; no reasoning spiral
+#   python_hashmap:   PASS — tombstone fix confirmed
+#   node_csv_parser:  FAIL — consistent; qwen3.6 has a specific CSV edge-case blind spot
+#   Skill rating shows L2 (due to node_csv_parser L3 fail) but model passes all L4/L5/L6 stepped —
+#     this is a specific task gap, not a capability ceiling.
+# Speed: 134 tok/s vs qwen3.5:35b 147 tok/s — qwen3.5 is faster; qwen3.6 scores same or lower.
+#
+# Results (2026-05-17, llama-server, RTX 3090 24 GB, coding group 15 tasks,
+#          enable_thinking:false — always sent now for all llama-server requests):
+#   qwen3-coder:30b  15/15  170.0 tok/s  — PERFECT: first model to achieve 15/15 on coding
+#   qwen3.5:35b      14/15  139.3 tok/s  — fails csv_nordic_property only; NOW passes
+#                                          python_hashmap (enable_thinking:false fix)
+# KEY: bartowski GGUF defaults to thinking-enabled; send enable_thinking:false to
+# prevent all-reasoning / NO_BLOCKS failures. This is now always done in llama_server_client.py.
+#
+# Results (2026-05-20, llama-server, RTX 3090 24 GB, full 29-task set):
+#   qwen3-coder:30b  26/29  145.2 tok/s avg  (2517s total wall)
+#   PASS: all 15 coding tasks (incl. csv_nordic_property at 148 tok/s); all context tasks
+#         (8k 145t/s, 16k 130t/s, 32k 108t/s, 64k 76t/s); multihop_forward, multihop_reverse,
+#         distractor_notes (~102 tok/s at 32k ctx); context_128k PASS SLOW (3.3 tok/s, 2005s)
+#   FAIL: node_para_entities (L5 entity-logic wall, consistent with prior l6 run)
+#         node_paratrooper (l6_full) — MISLEADING: compare.sh uses num_predict=8000; model
+#           only generates ~4k tokens, insufficient for full 40-test game; use dedicated
+#           l6_full run with --num-predict 24000 for valid results (not tested yet)
+#   SKIP: context_256k (min_vram_gb=48, correctly skipped)
+#   Speed collapse at large ctx: 170 tok/s (normal) → 76 tok/s (64k) → 3.3 tok/s (128k)
+#   qwen3-coder:30b is a strong all-rounder: perfect coding + full retrieval/context coverage.
+
+qwen3.5:35b      Qwen_Qwen3.5-35B-A3B-Q4_K_M.gguf      ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking  hf:bartowski/Qwen_Qwen3.5-35B-A3B-GGUF
+qwen3.6:35b-A3B  Qwen3.6-35B-A3B-UD-Q4_K_M.gguf        ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking  hf:unsloth/Qwen3.6-35B-A3B-GGUF
+# qwen3-coder:30b  Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF
