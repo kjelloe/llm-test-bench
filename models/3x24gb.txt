@@ -272,4 +272,4 @@ qwen3.8-flash-next-coder  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  
 # (hy_v4_flash, #32960: LLAMA_SERVER_BIN=~/GIT/llama.cpp-master2 or -msgfix), the pin cannot load it. Engram table mmap'd
 # (no no_mmap). Reasoning off only via reasoning_effort no_think (its template ignores enable_thinking). Spot 9/10 at ~30 tok/s,
 # Rust 6/10 (partial 0.86), img2three Blender mean 0.58 (best LLM). Vision variant: hy4-flash-q2-vision in vision.txt.
-hy4-flash-q2  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=32768  hf:Serveurperso/Hy4-flash-GGUF
+hy4-flash-q2  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=262144  hf:Serveurperso/Hy4-flash-GGUF

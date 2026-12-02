@@ -16,7 +16,7 @@ qwen3.8-flash-next-coder-vision  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002
 # Scout 2026-12-02 (llama.cpp master2):
 # ccore/Inkling-2-Mini-3D-Coder: Inkling-2-Mini with a Three.js-scene LoRA merged (Apache-2.0), Q4_K_M 17.5 GB; Inkling's template
 # reads only reasoning_effort ("none" = off, as inkling-2-mini); the base model's projector.
-inkling-3dcoder-vision  Inkling-2-Mini-3D-Coder-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"none"},max_ctx=32768,mmproj=mmproj-Inkling-2-Mini-F16.gguf  hf:ccore/Inkling-2-Mini-3D-Coder
+# DELETED 2026-12-02 (t98/t101 rejected): inkling-3dcoder-vision  Inkling-2-Mini-3D-Coder-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"none"},max_ctx=32768,mmproj=mmproj-Inkling-2-Mini-F16.gguf  hf:ccore/Inkling-2-Mini-3D-Coder
 # Serveurperso/Hy4-flash-GGUF Q2_K_L 95.5 GB (Tencent licence; hy_v4_flash, master #32960): 3×24 GB --fit, the Engram table mmap'd
 # (no no_mmap; RAM-heavy), reasoning off via reasoning_effort no_think (the template ignores enable_thinking), text + vision.
 hy4-flash-q2-vision  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=32768,mmproj=mmproj-Hy4-flash-220B-A12B-v1.0-BF16.gguf  hf:Serveurperso/Hy4-flash-GGUF
