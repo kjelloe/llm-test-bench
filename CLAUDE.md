@@ -251,7 +251,7 @@ t77 = Phase A, real Claude Code agents via that repo's `selftest.sh`; Phase B = 
 **Coverage fill t108 (2026-12-03, 677 tasks, `output/t108-*.json`):** every kept model with its GGUF on disk now has every newer task
 set (gamedev, fastengine, both diag sets, fastengine_gl, Rust, the text image tasks). Highlights: qwen3.8-27b-gsqrco (16 GB pick, 11 GB)
 default 35/36, gamedev 0.59, diag 35/39; the fast A3B coders (tiel-coder, ornith:1.0-35b, glm4.7-flash) and gpt-oss:20b 0.17-0.35 on
-gamedev and ~0.1 on image code; Hy4 Q2_K_L diag 37/39, GL 1/9; nobody passes more than 1/9 GL. Table in the December scorecard.
+gamedev and ~0.1 on image code; Hy4 Q2_K_L diag 37/39, GL 1/9; nobody passes more than 1/9 GL. Table in the December scorecard. **t109:** gemma4:26b-qat refetched and filled: default 37/39, gamedev 0.46, fastengine 0.23, diag 33/39, GL 0/9, Rust 0.34, image ~0.15 at 155 tok/s (its dense sibling gemma4:31b-qat: gamedev 0.73).
 
 **Entities (L5, step 3) capability gap is A3B-MoE-architecture-specific, not generational or vendor-specific**: FAILS — qwen3.5:35b, qwen3-30b:2507, qwen3-coder:30b-1m (all Qwen3.5 A3B MoE lineage, confirmed 2026-08-13 at ctx=32768, genuine capability gap not a ctx-window artifact — coder fine-tunes inherit the base's gap). PASSES — qwen3.5:27b (dense, same generation as the A3B that fails — proves the gap is architectural not generational), all Qwen3.6-A3B variants (noctrex, unsloth, qwopus3.6, quest:35b), Gemma4 QAT (26b/31b), GLM4.7-flash. core/turret/combat PASS regardless — only step 3 (entities) discriminates.
 
