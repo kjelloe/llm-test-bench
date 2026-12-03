@@ -21,3 +21,6 @@ qwen3.8-flash-next-coder-vision  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002
 # Serveurperso/Hy4-flash-GGUF Q2_K_L 95.5 GB (Tencent licence; hy_v4_flash, master #32960): 3×24 GB --fit, the Engram table mmap'd
 # (no no_mmap; RAM-heavy), reasoning off via reasoning_effort no_think (the template ignores enable_thinking), text + vision.
 hy4-flash-q2-vision  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,reasoning=off,chat_template_kwargs={"reasoning_effort":"no_think"},max_ctx=32768,mmproj=mmproj-Hy4-flash-220B-A12B-v1.0-BF16.gguf  hf:Serveurperso/Hy4-flash-GGUF
+# DesignWorld-35B-RL (FineEnvs, Apache-2.0; Qwen3.6-35B-A3B vision, SFT + RL to recreate graphic designs from screenshots), bartowski
+# Q4_K_M 22.3 GB + f16 projector, llama.cpp master, --fit across the GPUs. Scout 2026-12-03, for the image tasks.
+designworld-35b-vision  FineEnvs_DesignWorld-35B-RL-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=65536,mmproj=mmproj-FineEnvs_DesignWorld-35B-RL-f16.gguf  hf:bartowski/FineEnvs_DesignWorld-35B-RL-GGUF

@@ -281,3 +281,7 @@ hy4-flash-q2  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_rep
 # made from the FP8 checkpoint by Abyss tools). `deepseek32` is in llama.cpp master since 2026-08: LLAMA_SERVER_BIN=master2. Scout
 # 2026-12-02. t104: spot 7/10 at 18 tok/s, Rust 0.41, image 0/16 - agent habits (tool calls, prose); NOT promoted. GGUF deleted 2026-12-02. --fit places what fits on the 3 GPUs, the rest in RAM (mmap).
 xing4.1-preview  Xing4.1-Preview-32G96G-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=131072  hf:zephel01/Xing4.1-Preview-32G96G-GGUF
+
+# Scout 2026-12-03 (llama.cpp master; --fit spreads them, a single 24 GB card is too tight at 23 GB + context):
+# Flint v1.1 (RecursiveSI, Apache-2.0, 39.8B MoE / ~2.5B active, ggml-org Q4_K_M 23.4 GB). v1 (unsloth UD-Q3_K_XL) was spot 7/10 (t46).
+flint-v1.1  Flint-v1.1-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=65536  hf:ggml-org/Flint-v1.1-GGUF
