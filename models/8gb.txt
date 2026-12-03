@@ -51,3 +51,10 @@ qwen2.5-coder:7b  Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_t
 # python_hashmap is a hard ceiling for thinking models — 12000-token budget entirely consumed
 # by reasoning; never emits BEGIN_FILE. Do not increase num_predict to fix this.
 mellum2:12b-thinking  Mellum2-12B-A2.5B-Thinking-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768,thinking  hf:JetBrains/Mellum2-12B-A2.5B-Thinking-GGUF-MXFP4_MOE
+
+# ---- Refresh 2026-12-03: the measured small models (scores from one RTX 4090; speeds on an 8 GB card will be lower) ----
+# gemma4:12b-qat (6.5 GB, a little over this file's 6 GB target): spot 9/10, coding 19/19 at 83 tok/s - the strongest small model
+# measured; keep context short (8k-16k, q8_0 KV) on a real 8 GB card. Untested on 8 GB hardware.
+gemma4:12b-qat  gemma-4-12B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=16384  hf:lmstudio-community/gemma-4-12B-it-QAT-GGUF
+# nemotron-3.5-bolt:e4b (NVIDIA, 5.1 GB): spot 8/10 at 120 tok/s on one 4090 (t63); GGUF deleted here, fetch-hf.sh restores.
+nemotron-3.5-bolt:e4b  NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,max_ctx=16384  hf:unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF
