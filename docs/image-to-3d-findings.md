@@ -17,7 +17,7 @@ Calibration: Claude's well 0.84 / 0.64, a plain box ~0.5 / fail.
 
 | Route | Best silhouette, drawings | Spitfire | Verdict |
 |---|---|---|---|
-| Local LLM, one shot from the picture (vision) | 0.69 (Inkling-2-Mini), mostly 0.2-0.5 | ≤ 0.49 | not usable |
+| Local LLM, one shot from the picture (vision) | 0.69 (Inkling-2-Mini), mostly 0.2-0.5; best mean 0.45 (Inkling on Strata, effort low, t107: well 0.81) | ≤ 0.49 | not usable yet: no pass |
 | Local LLM from the drawing's SVG source (text) | passes (gemma4:31b 0.63 mean, Inkling 2 passes) | 0.33 | rough but workable |
 | The full img2threejs skill driven by a local LLM (Claude Code, 128k) | 0.47 (gemma4:31b) | stuck | the local models cannot do the skill's spec stage; given Claude's spec they run the loop but barely improve the start |
 | **Picture → Unlimited-SVG trace → local LLM writes Three.js** | one pass (gemma4:31b, well); 0.2-0.8 otherwise | 0.43 | trace is excellent, the coder step is unreliable |

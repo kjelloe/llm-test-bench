@@ -342,3 +342,6 @@ darker than the flat drawings (the well's stones nearly black), below the 0.55 t
   so far. The same model on llama.cpp with reasoning off (none): SVG + Blender groups 2/12, 9 of them out of budget (plain-text
   analysis before the file).
 - Hy4 SQ-64 on Strata (t103, reasoning off): spec 0.55, SVG 0.62, Blender 0.22 (answers end on the model's own EOS).
+- **t107 Inkling-2-Mini on Strata, effort low, from the picture** (Strata's Vision-v2 reader; llama.cpp's mmproj is not readable
+  by Strata): 0/4, mean partial 0.45 — the best vision result so far (well 0.81 misses only the silhouette bar; stall 0.24, lamp
+  0.33, Spitfire 0.43). Earlier best means: Inkling on llama.cpp 0.38, gemma4:12b 0.38, gemma4:31b 0.36.
