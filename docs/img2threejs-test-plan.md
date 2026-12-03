@@ -334,3 +334,11 @@ darker than the flat drawings (the well's stones nearly black), below the 0.55 t
   img2three 2/8 (mean partial 0.48; passes well_spec and lamp_post_spec), viasvg 1/4 (0.64; passes the well), bpy 1/8 (0.58;
   passes stall_viasvg_bpy, 1 NO_BLOCKS). **The best local LLM on these groups so far** — the Blender mean is more than twice
   the t94/t96 models' (~0.25) — at ~28 tok/s.
+
+## t105-t106 (2026-12-03): every set filled for Inkling-2-Mini and Hy4 on Strata
+
+- **t106 Inkling-2-Mini on Strata, effort low** (UD-Q4, one 4090, `--think`, 16k budget): the 16 text tasks **8/16** — spec 3/4
+  (0.98), SVG 2/4 (0.69), Blender 3/8 (0.55; passes well_spec_bpy, well_viasvg_bpy and **spitfire_spec_bpy**). The best local LLM
+  so far. The same model on llama.cpp with reasoning off (none): SVG + Blender groups 2/12, 9 of them out of budget (plain-text
+  analysis before the file).
+- Hy4 SQ-64 on Strata (t103, reasoning off): spec 0.55, SVG 0.62, Blender 0.22 (answers end on the model's own EOS).

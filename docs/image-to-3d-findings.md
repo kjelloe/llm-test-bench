@@ -24,6 +24,7 @@ Calibration: Claude's well 0.84 / 0.64, a plain box ~0.5 / fail.
 | Picture → SVG → local LLM writes a **Blender** script | passes on the well (gpt-oss, qwen3.8:27b) | **0.90** (flash-next, from the spec, twice) | best LLM shapes for complex forms, but 25-40 % of scripts crash on wrong bpy calls |
 | Newest vision models (Nemotron-3.5-Super-VL-120B, flash-next + vision) | ≤ 0.43 | 0.24 | no upgrade |
 | **Hy4-flash Q2_K_L** (Tencent 220B MoE, 2026-12-02, t100), all routes | passes 4 of 20 (well/lamp from the spec, well from the SVG, stall in Blender) | 0.5-0.6 | **the best LLM on average**: 0.48 picture+spec, 0.64 SVG, 0.58 Blender (others ~0.25 in Blender); 3×24 GB, ~28 tok/s |
+| **Inkling-2-Mini on Strata, reasoning effort low** (2026-12-03, t106), text routes | **passes 8 of 16** (well/stall/lamp from the spec, well/stall from the SVG, well twice and the Spitfire in Blender) | Blender from the spec **passes** | **the best local LLM: spec 0.98, SVG 0.69, Blender 0.55** — on ONE 4090 at ~96 tok/s; the same model on llama.cpp with reasoning off gets 2/12 (out of budget) |
 | Inkling-2-Mini-3D-Coder (a Three.js-scene LoRA, t98/t101) | 0/20 | — | reasons in plain text until out of budget, even at 24k: unusable |
 | **TRELLIS.2-4B** (Microsoft, MIT; a dedicated image-to-3D model) | **0.84-0.85 on all three** | **0.82 top / 0.61 side** | best by far on shape; colours darker (0.28-0.47); a mesh, not code |
 
@@ -49,7 +50,7 @@ to real size, fix colours, decimate → export glTF → `GLTFLoader` in the game
 **B. Editable code you can tweak (simple, flat-styled objects) — trace, then write code:**
 1. `./image-to-svg.sh picture.png traced.svg [--photo]` (one GPU, seconds): the picture as layered SVG with exact coordinates and
    colours.
-2. A coder (best: a frontier agent such as Claude; locally Hy4-flash Q2_K_L on 3×24 GB, or gemma4:31b / flash-next, with checking) turns the SVG into a Three.js
+2. A coder (best: a frontier agent such as Claude; locally Inkling-2-Mini on Strata at effort low (one 4090), else Hy4-flash Q2_K_L on 3×24 GB, with checking) turns the SVG into a Three.js
    `createModel()` or a Blender `build()`, reading positions and colours straight from the SVG.
 3. Check it: `node task_data/_shared/ThreeScorer/score.mjs` renders it and gives silhouette/colour against the trace (below).
 

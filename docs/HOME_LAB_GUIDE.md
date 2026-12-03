@@ -410,7 +410,8 @@ Confirmed scores from `models/24gb.txt` (single RTX 4090) and `models/2x24gb.txt
 | Best 48 GB all-round | `qwen3.6:27b` | llama-server | \*40.2 | 32/33 Skill L5; 256k at 26 tok/s |
 | Speed + quality, 48 GB | `noctrex-qwen3.6:35b` | llama-server | \*121 | 32/33; 256k at 75 tok/s |
 | Large review (3×24 GB) | `gpt-oss:120b` | llama-server | ~70 (measured 2026-10-12, 10k prompt, up to 4k-token answers) | GPU-resident at 72 GB; was 17 tok/s RAM-bound. Under WSL lock the GPU core clocks first (`nvidia-smi -lgc 1500,2500`, admin Windows shell), or long answers fall to ~10 tok/s |
-| Rust + image-to-3D code, 3×24 GB | `hy4-flash-q2` (Serveurperso Q2_K_L 95.5 GB) | llama-server **master** | 28-35 | 38/39 incl. 256k; Rust 0.86 (best); gamedev 0.76; best local LLM for SVG/spec → Three.js/Blender (2026-12-02) |
+| Rust + image-to-3D code, 3×24 GB | `hy4-flash-q2` (Serveurperso Q2_K_L 95.5 GB) | llama-server **master** | 28-35 | 38/39 incl. 256k; Rust 0.86 (best); gamedev 0.76; second-best local LLM for SVG/spec → Three.js/Blender (2026-12-02) |
+| Best single-4090 all-rounder | Inkling-2-Mini UD-Q4_K_M on **Strata** at reasoning effort low (`~/GIT/Strata-data/bench/inkling2mini-low.json`) | Strata (`strata-run.sh`) | ~96 | default 37/38 incl. 128k context, gamedev 0.71, Rust 0.88 (best), best local LLM for image-to-3D code (8/16); on llama.cpp with reasoning off it runs out of budget on long answers (2026-12-03) |
 | vLLM AWQ, single GPU | `cpatonn/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit` | vLLM tp=1 | \*28.5 | 18/19; python_hashmap FAIL (base gap); 4× slower than llama-server |
 | vLLM GGUF (patched, pre-plugin, 2026-07), single GPU | Q4_K_M via `--quantization gguf` (patched vLLM) | vLLM tp=1 | \*31.2 | 15/16 eligible; ctx≤8192 on single 24 GB; ~10% faster than AWQ |
 
