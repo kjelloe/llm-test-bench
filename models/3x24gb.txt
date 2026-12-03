@@ -279,5 +279,5 @@ hy4-flash-q2  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512,no_rep
 
 # Xing4.1-Preview (XingChen-AGI, Apache-2.0, 285B MoE / 17B active, DeepSeek-V3.2 shape with DSA; zephel01 91.9 GB GGUF "32G96G",
 # made from the FP8 checkpoint by Abyss tools). `deepseek32` is in llama.cpp master since 2026-08: LLAMA_SERVER_BIN=master2. Scout
-# 2026-12-02. t104: spot 7/10 at 18 tok/s, Rust 0.41, image 0/16 - agent habits (tool calls, prose); NOT promoted. --fit places what fits on the 3 GPUs, the rest in RAM (mmap).
+# 2026-12-02. t104: spot 7/10 at 18 tok/s, Rust 0.41, image 0/16 - agent habits (tool calls, prose); NOT promoted. GGUF deleted 2026-12-02. --fit places what fits on the 3 GPUs, the rest in RAM (mmap).
 xing4.1-preview  Xing4.1-Preview-32G96G-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=131072  hf:zephel01/Xing4.1-Preview-32G96G-GGUF
