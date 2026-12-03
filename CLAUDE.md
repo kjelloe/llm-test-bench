@@ -420,7 +420,7 @@ docs/gpt-oss-120b-speed-debug-plan.md  Evidence + test plan for gpt-oss:120b's h
 docs/mlx-mac-plan.md       --backend mlx: what needs a Mac (tester validation checks V1-V7, then managed server, memory/
                            thermal telemetry, macOS run.sh/preflight) and what can be done from Linux (2026-11-04)
 docs/plan-2026-10-10.md    The ordered plan from 2026-10-10: hang control + A/B arms, re-runs, new gamedev tasks, model runs
-reports/            Symlink to ../llm-service-provider/reports/: the monthly model-status reports; models-status-November-2026.md
+reports/            Symlink to ../llm-service-provider/reports/: the monthly model-status reports; models-status-December-2026.md
                     is the current scorecard (latest score per kept model, recomputed from output/ with record_score); update it
                     when a kept model gets new results
 next-runs.md        Local run log on this rig, git-ignored on purpose (2026-10-14); references to it are local notes
