@@ -96,4 +96,6 @@ qwen3.8-27b:nvfp4-next-fp8kv-128k  -  tp=2,dtype=auto,max_model_len=131072,langu
 # crashed in 2 of 6 starts): canary 3/3, spot 10/10, context 5/5 on these entries. Use them, not -fp8kv, for the serving config.
 qwen3.8-27b:nvfp4-next-fp8kv-noauto  -  tp=2,dtype=auto,max_model_len=32768,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8,kernel_config={"enable_flashinfer_autotune":false}  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
 qwen3.8-27b:nvfp4-next-fp8kv-noauto-128k  -  tp=2,dtype=auto,max_model_len=131072,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8,kernel_config={"enable_flashinfer_autotune":false}  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+# -mtp: llm-service-provider's quiet window C, 2026-12-01. Starts, draft accepted ~90%, but the pool drops 22% and
+# 3 host-shaped agents ran 8% slower; not in service. Kept so the comparison can be rerun.
 qwen3.8-27b:nvfp4-next-fp8kv-noauto-128k-mtp  -  tp=2,dtype=auto,max_model_len=131072,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8,kernel_config={"enable_flashinfer_autotune":false},speculative_config.method=mtp,speculative_config.num_speculative_tokens=1  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
