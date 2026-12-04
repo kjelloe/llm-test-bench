@@ -341,3 +341,5 @@ ornith:1.0-35b  ornith-1.0-35b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cac
 # n-gram table stays in RAM; f16 KV as for the Qwen3.6/3.8 family. Reasoning off by default (Qwen template). t112 (2026-12-04): spot 9/10 at 134 tok/s on one 4090, node_paratrooper PASS 40/40 in 26 s; fails node_csv_parser (extra empty field). t113 full profile: default 38/39 incl. 256k, gamedev 0.72, fastengine 0.40, Rust 0.77, image text 6/16.
 # t114 --think (20k): fastengine 0.62, gamedev 0.69 (17/28), Rust 0.66. t115 as a helper lane: bench 6/6 (169 s), game-dev 3/4.
 qwen4:35b-a3b  Qwen4-35B-A3B-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
+# Qwen4-35B-A3B Q8_0 (ggml-org 59.4 GB): quantisation check against the Q4_K_M above (t117); --fit keeps more of it in RAM.
+qwen4:35b-a3b-q8  Qwen4-35B-A3B-Q8_0.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
