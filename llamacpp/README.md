@@ -265,6 +265,10 @@ in a model line that is `ple=/abs/path/to/table.gguf_file`.
 | A split model's request never returns: GPUs idle, server spinning in libcuda (`cudaStreamSynchronize` on a scheduler copy) | Rare lost GPU completion on the WSL path (2026-10-09..12; not fixed by the clock lock). bench's stall watchdog stops the server after 300 s idle and moves on; `llamacpp/hangwatch.sh` captures evidence (gdb needs `ptrace_scope=0`) |
 | `llama-server exited unexpectedly` with wrong model running | `_kill_port_occupant` fix is in `lib/llama_server_client.py` — stale server on the harness port (8099 since 2026-10-08, was 8080) is evicted automatically since 2026-06-07 |
 
+**`~/GIT/llama.cpp-master3` (2026-12-04): a third master worktree at `72a780e6a6`** (past `74e7f44650`, #33626 "model: qwen4"),
+built like master2 (`-DGGML_CUDA=ON -DGGML_CUDA_GRAPHS=ON -DCMAKE_CUDA_ARCHITECTURES="86;89"`, llama-server only) for Qwen4-35B-A3B,
+which neither master2 (11-27) nor the pin can load. The pin and master2 stay as they are.
+
 **`~/GIT/llama.cpp-msgfix` (2026-12-01): master2's commit `8e23278c7c` + one fix, branch `fix/anthropic-tool-result-order`
 (`12531d2834`).** llama-server's Anthropic `/v1/messages` converter emitted a user turn's text blocks *before* its tool_result
 blocks, so a user message with a tool_result image plus any sibling text (Claude Code adds one for large images: "[Image:
