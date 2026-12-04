@@ -334,3 +334,9 @@ tiel-coder:35b  Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf  ngl=999,no_mmap,cache_type_k=
 #   keep it (one of three models ever to pass node_paratrooper), back it up to the NAS with the Qwen3.8-27B original.
 #   SHA256 ff25291b2599fb927a835e624d2b3540106af61761c3fa57ac4264046dbec002 (2026-10-30), to verify the NAS copy.
 ornith:1.0-35b  ornith-1.0-35b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:ornith-ai/Ornith-1.0-35B-GGUF
+
+# Qwen4-35B-A3B (Qwen, Apache-2.0, released 2026-12-03; 35B MoE / 3B active, 256 experts, 40 layers, 1M context, vision; arch qwen4exp
+# like flash-next, with a large n-gram table: even IQ1_S is 21 GB). ggml-org Q4_K_M 36 GB. Needs llama.cpp master past 74e7f44650
+# (#33626): LLAMA_SERVER_BIN=~/GIT/llama.cpp-master3/build/bin/llama-server. --fit on one GPU, mmap kept (no no_mmap) so the
+# n-gram table stays in RAM; f16 KV as for the Qwen3.6/3.8 family. Reasoning off by default (Qwen template). t112 (2026-12-04): spot 9/10 at 134 tok/s on one 4090, node_paratrooper PASS 40/40 in 26 s; fails node_csv_parser (extra empty field).
+qwen4:35b-a3b  Qwen4-35B-A3B-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=65536  hf:ggml-org/Qwen4-35B-A3B-GGUF
