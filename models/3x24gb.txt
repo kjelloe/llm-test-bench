@@ -287,4 +287,5 @@ xing4.1-preview  Xing4.1-Preview-32G96G-00001-of-00002.gguf  fit=on,fit_target=5
 # t110 (2026-12-03): its template has NO reasoning switch and it always reasons in plain text: at the default 8k-12k budgets spot 6/10,
 # Rust 0/10, image 0/16 (out of budget); at --num-predict 24000 --num-ctx 40960 spot 8/10 (passes hashmap, csv_parser, para_core).
 # Run it like a reasoning model (24k+). t111 at 24k: Rust 0.16, gamedev 0.33 (18 of 28 still out of budget): short tasks only.
+# GGUF off the disk 2026-12-04 (space; fetch-hf.sh restores).
 flint-v1.1  Flint-v1.1-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=65536  hf:ggml-org/Flint-v1.1-GGUF
