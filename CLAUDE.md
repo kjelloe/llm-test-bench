@@ -598,7 +598,7 @@ via `llmctl stop backend` there would interrupt a live remote pipeline, so don't
 unilaterally — check with whoever/whatever depends on it first).
 
 **Since 2026-10-25 evening the rig's lanes are ONE gpt-oss:120b on all three GPUs** (`local-strong`, 128k; `local-coder`
-**Keep each `lanes-window.sh` step short (lesson of 2026-11-26):** the lane stays down for the whole wrapped command, so one
+**A one-GPU Qwen4-35B-A3B lane is planned, not applied** (2026-12-04, `~/GIT/llm-service-provider/qwen4-lane-plan.md`; t115). **Keep each `lanes-window.sh` step short (lesson of 2026-11-26):** the lane stays down for the whole wrapped command, so one
 16-hour step (Inkling-2-Mini's gamedev+fastengine at ~8 tok/s on a 2-GPU split) locked the porting out (two 503s). Wrap chunks
 of ~1-2 h (e.g. a task group split into `--tasks` lists), so the lane comes back between them.
 is an alias of it), so while it is up there is no free GPU here: wrap a benchmark as `./lanes-window.sh -- ./run.sh ...`
