@@ -28,3 +28,5 @@ hy4-flash-q2-vision  Hy4-flash-220B-A12B-v1.0-Q2_K_L.gguf  fit=on,fit_target=512
 designworld-35b-vision  FineEnvs_DesignWorld-35B-RL-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=65536,mmproj=mmproj-FineEnvs_DesignWorld-35B-RL-f16.gguf  hf:bartowski/FineEnvs_DesignWorld-35B-RL-GGUF
 # Qwen4-35B-A3B with its projector (see 24gb.txt), llama.cpp master3.
 qwen4:35b-a3b-vision  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=65536,mmproj=mmproj-Qwen4-35B-A3B-BF16.gguf  hf:ggml-org/Qwen4-35B-A3B-GGUF
+# Ling-3.2-Air with its projector (see 3x24gb.txt).
+ling-3.2-air-vision  ling32/Ling-3.2-air-IQ4_XS-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=131072,mmproj=ling32/mmproj-Ling-3.2-air-f16.gguf  hf:bartowski/Ling-3.2-air-GGUF

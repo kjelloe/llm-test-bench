@@ -289,3 +289,9 @@ xing4.1-preview  Xing4.1-Preview-32G96G-00001-of-00002.gguf  fit=on,fit_target=5
 # Run it like a reasoning model (24k+). t111 at 24k: Rust 0.16, gamedev 0.33 (18 of 28 still out of budget): short tasks only.
 # GGUF off the disk 2026-12-04 (space; fetch-hf.sh restores).
 flint-v1.1  Flint-v1.1-Q4_K_M.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=65536  hf:ggml-org/Flint-v1.1-GGUF
+
+# Ling-3.2-Air (inclusionAI, MIT, released 2026-11-23; 104B MoE / 7.4B active, 35 KDA + 7 MLA layers, 512 experts, vision): bartowski
+# IQ4_XS 71 GB (2 files) in allmodels/ling32/. Arch bailingmoe3 (pin and master load it). --fit across the 3 GPUs. Scout miss found 2026-12-05 (t121).
+ling-3.2-air  ling32/Ling-3.2-air-IQ4_XS-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=131072  hf:bartowski/Ling-3.2-air-GGUF
+# Qwen4 on all three GPUs (--fit decides the split; the multi-GPU check, t121).
+qwen4:35b-a3b-3gpu  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
