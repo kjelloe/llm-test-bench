@@ -25,6 +25,7 @@ Calibration: Claude's well 0.84 / 0.64, a plain box ~0.5 / fail.
 | Newest vision models (Nemotron-3.5-Super-VL-120B, flash-next + vision) | ≤ 0.43 | 0.24 | no upgrade |
 | **Hy4-flash Q2_K_L** (Tencent 220B MoE, 2026-12-02, t100), all routes | passes 4 of 20 (well/lamp from the spec, well from the SVG, stall in Blender) | 0.5-0.6 | **the best LLM on average**: 0.48 picture+spec, 0.64 SVG, 0.58 Blender (others ~0.25 in Blender); 3×24 GB, ~28 tok/s |
 | **Inkling-2-Mini on Strata, reasoning effort low** (2026-12-03, t106), text routes | **passes 8 of 16** (well/stall/lamp from the spec, well/stall from the SVG, well twice and the Spitfire in Blender) | Blender from the spec **passes** | **the best local LLM: spec 0.98, SVG 0.69, Blender 0.55** — on ONE 4090 at ~96 tok/s; the same model on llama.cpp with reasoning off gets 2/12 (out of budget) |
+| Qwen4-35B-A3B on Strata v0.2.27 (t123) | 4 of 16 (spec 0.30, SVG 0.55, Blender 0.58) | — | faster, not better than on llama.cpp |
 | **Qwen4-35B-A3B** (2026-12-04, t113, llama.cpp, one 4090) | 6 of 16 text tasks pass (spec 2, SVG 1, Blender 3); from the picture 0.33 | — | second-best local LLM: spec 0.64, SVG 0.62, Blender 0.51 at ~115 tok/s on stock llama.cpp |
 | Inkling-2-Mini-3D-Coder (a Three.js-scene LoRA, t98/t101) | 0/20 | — | reasons in plain text until out of budget, even at 24k: unusable |
 | **TRELLIS.2-4B** (Microsoft, MIT; a dedicated image-to-3D model) | **0.84-0.85 on all three** | **0.82 top / 0.61 side** | best by far on shape; colours darker (0.28-0.47); a mesh, not code |
