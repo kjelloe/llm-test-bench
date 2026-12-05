@@ -346,6 +346,6 @@ qwen4:35b-a3b  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_ta
 qwen4:35b-a3b-q8  Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
 # KV-cache check (t118): the same Q4_K_M with q8_0 KV instead of f16 (halves the lane's KV per slot if precision holds).
 qwen4:35b-a3b-kvq8  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=q8_0,cache_type_v=q8_0,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
-# ggml-org's RE-UPLOAD (2026-12-04 09:27/13:45; n-gram table at IQ4_NL, MTP split out) in allmodels/qwen4-new/: Q4_K_M 32.9 GB and imatrix Q2_K 27.9 GB (t120).
+# ggml-org's RE-UPLOAD (2026-12-04 09:27/13:45; n-gram table at IQ4_NL, MTP split out) in allmodels/qwen4-new/: Q4_K_M 32.9 GB and imatrix Q2_K 27.9 GB (t120). Q2_K profile t123: default 38/39, gamedev 0.69, fastengine 0.46, Rust 0.64 at ~120 tok/s.
 qwen4:35b-a3b-new  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
 qwen4:35b-a3b-q2k  qwen4-new/Qwen4-35B-A3B-Q2_K-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
