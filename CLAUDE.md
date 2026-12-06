@@ -2576,8 +2576,10 @@ time includes queueing.
 - **GLM-4.7 smoke (`output/or-smoke.json`, reasoning on, 8k budget, DeepInfra): spot 8/10 for $0.10**, 49.6k reasoning tokens;
   passes python_hashmap, node_csv_parser, expr_eval, node_para_core; csv_nordic_property and node_paratrooper ran out of the
   8k budget while reasoning (NO_BLOCKS), so hosted reasoning models need `--num-predict 24000`.
-- **or-cmp1** (running from 2026-12-06 11:00): Kimi K2.6, GLM-5.1, DeepSeek-V4-Pro on spot + gamedev + fastengine, reasoning on
-  (the model file's `thinking`), 24k budget, hosts DeepInfra then Chutes, no fallback.
+- **or-cmp1** (from 2026-12-06 04:10): Kimi K2.6, GLM-5.1, DeepSeek-V4-Pro on spot + gamedev + fastengine, reasoning on
+  (the model file's `thinking`), 24k budget, hosts DeepInfra then Chutes, no fallback. **Hosted answers are slow: Kimi K2.6
+  averaged ~11 min per task** (long reasoning at host speed), so one model's 59 tasks take ~11 h; the models now run as parallel
+  processes (`--checkpoint-dir output/ckpt-<run>`), which is safe for hosted runs (no local GPU). Spend: ~$0.09 per task for Kimi.
 
 #### What NOT to do
 
