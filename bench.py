@@ -147,7 +147,7 @@ def run_one(
         # Task overrides only ever raise the limit (slow context tasks), never undercut --model-timeout.
         effective_timeout = max(model_timeout, task.model_timeout) if task.model_timeout else model_timeout
         # MLX infers on another machine (or on Apple unified memory): local NVIDIA telemetry would describe the wrong host
-        local_gpu = backend != "mlx"
+        local_gpu = backend not in ("mlx", "openrouter")
         vram_pre = get_gpu_snapshot() if local_gpu else None   # before prompt eval — weights loaded, no KV cache yet
         stop_poll = threading.Event()
         poll_thread, snap_holder = launch_peak_poller(stop_poll) if local_gpu else (_finished_thread(), [])
@@ -326,10 +326,11 @@ def main() -> None:
     )
     parser.add_argument(
         "--backend", default=os.environ.get("BENCH_BACKEND", "ollama"),
-        choices=["ollama", "llama-server", "vllm", "mlx", "openai-ext"],
+        choices=["ollama", "llama-server", "vllm", "mlx", "openai-ext", "openrouter"],
         help="Inference backend (default: ollama; env: BENCH_BACKEND). mlx = an already-running mlx-lm server "
              "(--mlx-url), never started or stopped by the harness; openai-ext = an already-running OpenAI-compatible "
-             "server on this machine's GPUs, e.g. Strata (--ext-url)",
+             "server on this machine's GPUs, e.g. Strata (--ext-url); openrouter = hosted models through OpenRouter "
+             "(OPENROUTER_API_KEY in the environment or .env; several model IDs per run)",
     )
     parser.add_argument(
         "--mlx-url", default=os.environ.get("BENCH_MLX_URL"), metavar="URL",
@@ -348,6 +349,20 @@ def main() -> None:
         "--ext-label", default=os.environ.get("BENCH_EXT_LABEL"), metavar="TEXT",
         help="Engine and version serving --ext-url, recorded as the server, e.g. 'strata 0.1.48 abc1234' "
              "(env: BENCH_EXT_LABEL; required for --backend openai-ext)",
+    )
+    parser.add_argument(
+        "--or-url", default=os.environ.get("BENCH_OR_URL", "https://openrouter.ai/api"), metavar="URL",
+        help="OpenRouter base URL without /v1 (--backend openrouter; env: BENCH_OR_URL)",
+    )
+    parser.add_argument(
+        "--or-provider", default=os.environ.get("BENCH_OR_PROVIDER"), metavar="JSON",
+        help="OpenRouter provider preferences, sent as the request's `provider`, e.g. "
+             "'{\"order\":[\"DeepInfra\"],\"allow_fallbacks\":false}' to pin a host (env: BENCH_OR_PROVIDER)",
+    )
+    parser.add_argument(
+        "--or-reasoning-effort", default=os.environ.get("BENCH_OR_REASONING_EFFORT"), choices=["low", "medium", "high"],
+        help="Reasoning on at this effort for every OpenRouter model (else reasoning follows --think / the model "
+             "file's thinking flag)",
     )
     parser.add_argument(
         "--mlx-host-info", default=os.environ.get("BENCH_MLX_HOST_INFO"), metavar="PATH",
@@ -584,6 +599,49 @@ def main() -> None:
         # results keep the harness's model name; requests carry the id the server serves
         _chat_fn = functools.partial(openai_ext_client.chat_as, ext_served)
 
+    elif args.backend == "openrouter":
+        from lib import openai_ext_client
+        from lib import openrouter_catalog as orc
+
+        or_key = orc.api_key()
+        if not or_key:
+            parser.error("--backend openrouter needs OPENROUTER_API_KEY (environment or the repo's .env); "
+                         "OPENAI_API_KEY is never used")
+        or_provider = None
+        if args.or_provider:
+            try:
+                or_provider = json.loads(args.or_provider)
+            except json.JSONDecodeError as exc:
+                parser.error(f"--or-provider is not JSON: {exc}")
+        if args.model_file:
+            from lib.model_config import load_model_file
+            model_configs = {c.ollama_name: c for c in load_model_file(args.model_file)}
+        or_models: dict[str, dict] = {}
+        for mid in args.models:
+            try:
+                entry = orc.resolve(args.or_url, mid)
+            except orc.CatalogError as exc:
+                parser.error(str(exc))
+            info = orc.reasoning_info(entry)
+            if args.or_reasoning_effort and info["supported_efforts"] and args.or_reasoning_effort not in info["supported_efforts"]:
+                parser.error(f"{mid!r} does not support reasoning effort {args.or_reasoning_effort!r} "
+                             f"(supported: {info['supported_efforts']})")
+            cfg = model_configs.get(mid)
+            thinking = bool(args.think or (cfg and cfg.is_thinking) or args.or_reasoning_effort)
+            if info["mandatory"] and not thinking:
+                print(f"  [openrouter] WARNING: {mid!r} always reasons (reasoning.mandatory); enabled:false is ignored")
+            or_models[mid] = {"resolved_id": entry.get("id"), "context_length": entry.get("context_length"),
+                              "pricing": entry.get("pricing"), "reasoning": info,
+                              "reasoning_forced": info["mandatory"] and not thinking,
+                              "reasoning_request": ({"enabled": True, "effort": args.or_reasoning_effort}
+                                                    if args.or_reasoning_effort else {"enabled": thinking})}
+
+        def _chat_fn(model: str, **kw):
+            extra = {"reasoning": or_models[model]["reasoning_request"]}
+            if or_provider is not None:
+                extra["provider"] = or_provider
+            return openai_ext_client.chat(model=model, api_key=or_key, extra_body=extra, **kw)
+
     else:
         from lib.ollama_client import chat as _chat_fn
         from lib.ollama_client import unload_model as _unload_fn
@@ -644,6 +702,19 @@ def main() -> None:
     )
     if args.backend == "mlx":
         hw["inference_host"] = mlx_inference_host
+    if args.backend == "openrouter":
+        hw["server_name"], hw["llama_server_version"] = "openrouter", None
+        hw["inference_host"] = {"service": "openrouter", "endpoint": args.or_url, "provider_prefs": or_provider,
+                                "reasoning_effort": args.or_reasoning_effort, "models": or_models}
+        pinned = (or_provider or {}).get("order") if isinstance(or_provider, dict) else None
+        if pinned:   # what the pinned hosts serve (quantization, tier): the same slug can be fp4 on one host, fp8 on another
+            for mid, info in or_models.items():
+                try:
+                    info["pinned_endpoints"] = [
+                        {k: e.get(k) for k in ("provider_name", "tag", "quantization", "service_tier", "context_length")}
+                        for e in orc.endpoints(args.or_url, mid) if e.get("provider_name") in pinned]
+                except orc.CatalogError as exc:
+                    info["pinned_endpoints"] = f"unavailable: {exc}"
     if args.backend == "openai-ext":
         # same machine, same GPUs: keep the local snapshot; the engine is whatever the operator declared
         hw["server_name"], _, hw["llama_server_version"] = args.ext_label.partition(" ")
@@ -654,7 +725,7 @@ def main() -> None:
     total_vram_gb: float = sum(
         g.get("vram_total_mb", 0) for g in (hw.get("gpu") or [])
     ) / 1024.0 + 0.1
-    if args.backend == "mlx":
+    if args.backend in ("mlx", "openrouter"):
         total_vram_gb = 0   # the local GPUs do not run the model; unified memory is not VRAM, max_ctx gates instead
 
     pairs = [(m, tk) for m in args.models for tk in tasks_to_run]
@@ -830,6 +901,20 @@ def main() -> None:
                     continue
                 client_url = args.ext_url
 
+            elif args.backend == "openrouter":
+                cfg = model_configs.get(model)
+                limit = (cfg.max_ctx if cfg and cfg.max_ctx else None) or or_models[model]["context_length"]
+                if limit and effective_ctx > limit:
+                    print(f"[{i}/{total}] model={model!r}  task={task.id!r} ... SKIP(SKIPPED_CTX) "
+                          f"need ctx={effective_ctx}, model max={limit}")
+                    _r = _skip_record("SKIPPED_CTX", f"task needs ctx={effective_ctx}; OpenRouter context is {limit}")
+                    results.append(_r)
+                    if checkpoint_dir_path is not None:
+                        _ckpt_buf.append(_r)
+                        _write_model_checkpoint(checkpoint_dir_path, model, _ckpt_buf)
+                    continue
+                client_url = args.or_url
+
             else:
                 # Ollama: restart on model switch only
                 if model != current_model:
@@ -930,6 +1015,10 @@ def main() -> None:
             print(f"\nResults written to {args.out}")
             print_comparison_table(results, task_difficulties=task_difficulties, model_timeout=args.model_timeout, hardware=hw)
             print_summary(results)
+            if args.backend == "openrouter":
+                for m in args.models:
+                    cost = sum((r.get("backend_notes") or {}).get("cost_usd") or 0 for r in results if r["model"] == m)
+                    print(f"  [openrouter] {m}: ${cost:.4f}")
 
 
 if __name__ == "__main__":

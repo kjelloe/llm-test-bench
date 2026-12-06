@@ -49,6 +49,9 @@ class StandIn:
         self.reply = (200, _completion())
         self.delay = 0.0
         self.requests: list[dict] = []
+        self.headers: list[dict] = []
+        self.replies: list[tuple] = []   # replies served first, in order (then `reply`)
+        self.catalog: dict[str, dict] = {}   # OpenRouter-style GET /v1/model/<id> -> {"data": entry}; missing -> 404
         self.models = ["mlx-community/Qwen3-8B-4bit", "/Users/t/models/local-coder"]
         outer = self
 
@@ -67,6 +70,13 @@ class StandIn:
             def do_GET(self):
                 if self.path == "/health":
                     self._send(200, {"status": "ok"})
+                elif self.path.startswith("/v1/model/"):
+                    mid = self.path[len("/v1/model/"):]
+                    base = mid.split(":")[0] if mid.split(":")[-1] in ("nitro", "floor", "exacto") else mid
+                    if base in outer.catalog:
+                        self._send(200, {"data": outer.catalog[base]})
+                    else:
+                        self._send(404, {"error": {"message": "not found"}})
                 elif self.path.startswith("/v1/models"):
                     self._send(200, {"object": "list", "data": [{"id": m} for m in outer.models]})
                 else:
@@ -74,8 +84,9 @@ class StandIn:
 
             def do_POST(self):
                 outer.requests.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                outer.headers.append(dict(self.headers))
                 time.sleep(outer.delay)
-                self._send(*outer.reply)
+                self._send(*(outer.replies.pop(0) if outer.replies else outer.reply))
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"

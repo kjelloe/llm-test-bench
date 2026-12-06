@@ -18,6 +18,9 @@ import urllib.request
 from lib.mlx_client import _get_json, _parse_body
 from lib.ollama_client import OllamaError, OllamaResponse
 
+RETRY_STATUS = (429, 502, 503)
+RETRY_WAITS_S = (2, 8, 30)   # a hosted API (--backend openrouter): rate limits and overloaded hosts are retried, nothing else
+
 
 def server_info(base_url: str, timeout: int = 10) -> dict:
     """Model listing of a running server; raises OllamaError if it does not answer."""
@@ -62,6 +65,8 @@ def chat(
     thinking_budget: int | None = None,
     num_thread: int | None = None,
     keep_alive: str | int | None = None,
+    api_key: str | None = None,
+    extra_body: dict | None = None,
 ) -> OllamaResponse:
     payload = {
         "model": model,
@@ -73,6 +78,8 @@ def chat(
         "stream": False,
         "chat_template_kwargs": {"enable_thinking": think},
     }
+    if extra_body:
+        payload.update(extra_body)
     unsupported = ["num_ctx"]   # the server's own context size applies
     if num_thread:
         unsupported.append("num_thread")
@@ -84,18 +91,13 @@ def chat(
         "unsupported": unsupported,
         "decode_timing": "unavailable",
     }
-    req = urllib.request.Request(
-        base_url.rstrip("/") + "/v1/chat/completions",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
     t_start = time.monotonic()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read()
-    except urllib.error.HTTPError as exc:
-        raise OllamaError(f"HTTP {exc.code}: {exc.read().decode(errors='replace')[:200]}") from exc
+        raw = _post(base_url.rstrip("/") + "/v1/chat/completions", json.dumps(payload).encode(), headers, timeout,
+                    retry=bool(api_key))
     except urllib.error.URLError as exc:
         if isinstance(exc.reason, (TimeoutError, socket.timeout)):
             raise OllamaError(f"Timed out after {timeout}s") from exc
@@ -109,11 +111,46 @@ def chat(
         body = json.loads(raw)
     except json.JSONDecodeError as exc:
         raise OllamaError(f"malformed JSON response: {raw[:200]!r}") from exc
+    if isinstance(body, dict) and body.get("error") and not body.get("choices"):
+        err = body["error"]
+        raise OllamaError(f"API error: {err.get('message') if isinstance(err, dict) else err}"[:300])
+    _hosted_notes(body, notes)
     resp = _parse_body(body, elapsed_ns, notes)
     _apply_timings(resp, body)
     if not think and (resp.thinking or notes.get("content_from_reasoning")):
         notes["reasoning_despite_off"] = True
     return resp
+
+
+def _post(url: str, data: bytes, headers: dict, timeout: int, retry: bool) -> bytes:
+    """POST and return the body; with `retry`, HTTP 429/502/503 are retried after 2, 8 and 30 s, other errors raise at once."""
+    waits = list(RETRY_WAITS_S) if retry else []
+    while True:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers, method="POST"),
+                                        timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode(errors="replace")[:200]
+            if exc.code in RETRY_STATUS and waits:
+                time.sleep(waits.pop(0))
+                continue
+            raise OllamaError(f"HTTP {exc.code}: {detail}") from exc
+
+
+def _hosted_notes(body: object, notes: dict) -> None:
+    """What a hosted API says about the request (OpenRouter): which host served it, at what tier, cost and reasoning tokens."""
+    if not isinstance(body, dict):
+        return
+    for key, note in (("provider", "provider"), ("service_tier", "service_tier")):
+        if body.get(key):
+            notes[note] = body[key]
+    usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
+    if usage.get("cost") is not None:
+        notes["cost_usd"] = float(usage["cost"])
+    rt = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+    if rt is not None:
+        notes["reasoning_tokens"] = int(rt)
 
 
 def chat_as(served: str, **kwargs) -> OllamaResponse:

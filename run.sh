@@ -62,12 +62,13 @@ set -- "${_PASSTHROUGH[@]+"${_PASSTHROUGH[@]}"}"
 
 # --backend mlx: the model runs in an mlx-lm server elsewhere (often a Mac), so this machine's NVIDIA checks (power
 # limits, clock lock, hwmonitor's GPU watchdog) say nothing about it and are skipped.
+# --backend openrouter: the same, a hosted API.
 _MLX=0
-[[ "${BENCH_BACKEND:-}" == "mlx" ]] && _MLX=1
+[[ "${BENCH_BACKEND:-}" == "mlx" || "${BENCH_BACKEND:-}" == "openrouter" ]] && _MLX=1
 _prev=""
 for _arg in "$@"; do
-    [[ "$_arg" == "--backend=mlx" || ( "$_prev" == "--backend" && "$_arg" == "mlx" ) ]] && _MLX=1
-    [[ "$_prev" == "--backend" && "$_arg" != "mlx" ]] && _MLX=0
+    [[ "$_arg" == "--backend=mlx" || "$_arg" == "--backend=openrouter" || ( "$_prev" == "--backend" && ( "$_arg" == "mlx" || "$_arg" == "openrouter" ) ) ]] && _MLX=1
+    [[ "$_prev" == "--backend" && "$_arg" != "mlx" && "$_arg" != "openrouter" ]] && _MLX=0
     _prev="$_arg"
 done
 

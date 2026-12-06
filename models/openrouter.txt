@@ -1,0 +1,11 @@
+# Hosted models through OpenRouter (--backend openrouter; OPENROUTER_API_KEY in the environment or .env). The gguf field is "-":
+# nothing is loaded here. `thinking` turns reasoning on (`reasoning: {enabled: true}`); max_ctx only if lower than the catalog's.
+# Prices (input / output per M tokens) from the live listing on 2026-12-06; the hosts behind a slug serve fp4 or other quants
+# (./or-models.sh --endpoints <id>), so pin one with --or-provider for comparison runs. Avoid ~.../latest aliases (they move).
+moonshotai/kimi-k2.6  -  thinking   # $0.95 / $4.00
+moonshotai/kimi-k2.7-code  -  thinking   # $0.63 / $3.50
+z-ai/glm-4.7  -  thinking   # $0.40 / $1.75
+z-ai/glm-5.1  -  thinking   # $1.40 / $4.40
+deepseek/deepseek-v4-pro  -  thinking   # $0.89 / $1.51
+minimax/minimax-m3  -  thinking   # $0.30 / $1.20
+qwen/qwen3-coder   # $0.30 / $1.00, non-reasoning

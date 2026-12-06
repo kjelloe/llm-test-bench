@@ -3,7 +3,7 @@
 > **⚠ Title/intro updated 2026-09-17** — this doc originally framed the whole project around
 > Ollama; the harness has since grown two more backends (`llama-server` — now the default/
 > primary choice for serious runs, 2-4× faster than Ollama; `vllm` — for AWQ/GPTQ/FP8/GGUF-
-> plugin formats) via `--backend {ollama,llama-server,vllm,mlx,openai-ext}`. The body of "Type 1" below was
+> plugin formats) via `--backend {ollama,llama-server,vllm,mlx,openai-ext,openrouter}`. The body of "Type 1" below was
 > already kept current for all three; only this framing paragraph and the title lagged.
 
 #### Problem
@@ -56,6 +56,15 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
   - `--model-file PATH` (path to a `models/*.txt` file for GGUF/param lookup; required when `--backend llama-server`; env var `BENCH_MODEL_FILE` as fallback)
   - `--backend mlx` (2026-11-04): `--mlx-url` (env `BENCH_MLX_URL`, required) names an `mlx_lm.server` the harness does not own: it is never started, stopped or asked to load a model (requests name `default_model`); exactly one model per run; `--model-file` optional (`models/*.mlx`: field 2 = served local dir or `-`, params `max_ctx`, `thinking`, `revision`); `--mlx-host-info` (env `BENCH_MLX_HOST_INFO`) = JSON from `mlx-host-info.sh`. Records: no GPU snapshots, `tok_per_s` 0 and `prompt_eval_duration_ms`/`eval_duration_ms` null (no timings from mlx-lm), `backend_notes` = `effective` request settings, `unsupported` controls, `decode_timing: unavailable`, and when they occur `cached_prompt_tokens`, `usage: missing`, `content_from_reasoning`, `reasoning_despite_off`. `hardware.inference_host` = endpoint, `same_machine_as_tests`, `declared_model`/`declared_revision`, `model_listed` (in /v1/models), `server_health`, `host`; `hardware.order_independent` = true only if every reported `cached_prompt_tokens` is 0 (null if none reported). Local VRAM checks (`min_vram_gb`) do not apply; `max_ctx` gates. `run.sh` skips power/clock checks and hwmonitor; `lib/load_check.py` skips its CPU check where there is no `/proc` (macOS). `statistics.sh` describes an MLX file by its inference host (`_inference_view`): gpu column = the chip with "(MLX, unified memory)", VRAM empty, RAM/platform/engine from the Mac.
   - `--backend openai-ext` (2026-11-11): an OpenAI-compatible server on this machine that the harness does not own (Strata engines). `--ext-url` (env `BENCH_EXT_URL`) and `--ext-label "engine version"` (env `BENCH_EXT_LABEL`, recorded as `hardware.server_name` + `llama_server_version`) are required; `--ext-model` (env `BENCH_EXT_MODEL`) when `/v1/models` lists several; exactly one model per run; `--model-file` optional (field 2 `-`, `max_ctx` gates context tasks). Requests are greedy with `chat_template_kwargs.enable_thinking` = `--think`; `tok_per_s` and prefill come only from a llama.cpp-style `timings` object (else 0 and `decode_timing: unavailable`); `hardware.order_independent` from `cached_prompt_tokens` as for MLX; `ext_endpoint`/`ext_served_model` recorded; local GPU snapshots and hwmonitor stay on. `strata-run.sh` wraps it: `<niko-config.json> -- <run.sh args>` (`STRATA_DIR`, `STRATA_ENGINE` for a fork such as edge0) or `--ro99 <strata-server args> -- <run.sh args>`; it refuses when port 8090 (`STRATA_PORT`) already answers, waits up to `STRATA_LOAD_TIMEOUT` s for readiness and stops the server on any exit.
+  - `--backend openrouter` (2026-12-06): hosted models through OpenRouter (`--or-url`, default `https://openrouter.ai/api`).
+    The key is `OPENROUTER_API_KEY` from the environment or the repo's git-ignored `.env` (never `OPENAI_API_KEY`). Several
+    model IDs per run, each resolved at startup with `GET /v1/model/{id}` (routing variants `:nitro`/`:floor`/`:exacto` kept
+    verbatim in results; `:batch`, `:online`, `:thinking` rejected; 404 fails). Reasoning goes in the request's `reasoning`
+    (`{enabled: --think or the model file's thinking}`, or `--or-reasoning-effort low|medium|high`); `--or-provider JSON` pins
+    hosts. Records carry `backend_notes.provider`, `service_tier`, `cost_usd`, `reasoning_tokens`; the hardware record is
+    `inference_host.service = openrouter` (catalog context, pricing, reasoning info, pinned endpoints' quantization). 429/502/503
+    are retried (2, 8, 30 s). Local GPU checks are skipped, as for mlx. No decode timing (tok/s 0). `or-models.sh` lists the
+    catalog and a model's hosts. Models: `models/openrouter.txt`.
   - `--ollama-url` (default: `http://localhost:11434`; ignored when `--backend llama-server`)
   - `--num-ctx` (default: 8192; overridden by `DEFAULT_CTX` env var if set — see §4a)
   - `--temperature` (default: 0.0)

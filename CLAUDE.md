@@ -397,6 +397,8 @@ i2t-svg-stage.sh    img2three two-stage path, stage 1: Unlimited-SVG (baidu, 0.5
                     the _viasvg / _viasvg_bpy tasks (temperature 0.3 drawings / 0.6 photo: greedy loops) (2026-12-01)
 i2t-agent.sh        img2three Tier 2: the img2threejs skill run by Claude Code against a local vision model (llama.cpp master2 + mmproj,
                     128k), in ~/i2t-runs/, scored with the same scorer; needs .venv-i2t (Python Playwright 1.62.0) (2026-11-30)
+or-models.sh        OpenRouter catalog for --backend openrouter: models with context/$/reasoning/seed, or --endpoints <id> (hosts, quant)
+                    (lib/openrouter_catalog.py; key OPENROUTER_API_KEY in the env or .env; models/openrouter.txt) (2026-12-06)
 strata-run.sh       Benchmark one model on a Strata engine through --backend openai-ext: start its server (Niko1221/Strata (Strata >= 0.2.2x: terminal/serve/server.py, STRATA_PYTHON for a checkout without a venv)
                     or a fork from a JSON config, STRATA_DIR/STRATA_ENGINE; ro99/strata with --ro99 <strata-server args>, WSL libcuda
                     first on LD_LIBRARY_PATH), wait until it serves, run ./run.sh, stop it on any exit (2026-11-11, tests/test_strata_run.py)
@@ -503,6 +505,8 @@ tests/
   test_scout_trending.py      scout_hf's trending pass: HF trending query, dropping off trending is not GONE
   test_mlx_client.py          MLX client against a stand-in mlx-lm server (fields, errors, timeouts, missing usage, cache
                               hits, reasoning while off) + bench.py --backend mlx end to end (grades python_safe_div)
+  test_openrouter.py          --backend openrouter: key/extra_body, provider/cost notes, error bodies, 429 retry, model
+                              resolution (variants, 404, :batch, effort), bench end to end with two models (stand-in only)
   test_openai_ext_client.py   openai-ext client against the MLX stand-in server (served-model id, timings, reasoning while off)
                               + bench.py --backend openai-ext end to end
   test_strata_run.py          strata-run.sh against stand-in Niko/ro99 servers (and the 0.2.2x layout: terminal/serve, STRATA_PYTHON): run.sh gets the endpoint and label (STRATA_ENGINE for
