@@ -99,3 +99,20 @@ qwen3.8-27b:nvfp4-next-fp8kv-noauto-128k  -  tp=2,dtype=auto,max_model_len=13107
 # -mtp: llm-service-provider's quiet window C, 2026-12-01. Starts, draft accepted ~90%, but the pool drops 22% and
 # 3 host-shaped agents ran 8% slower; not in service. Kept so the comparison can be rerun.
 qwen3.8-27b:nvfp4-next-fp8kv-noauto-128k-mtp  -  tp=2,dtype=auto,max_model_len=131072,language_model_only,max_num_seqs=4,enable_prefix_caching,attention_backend=FLASHINFER,kv_cache_dtype=fp8,kernel_config={"enable_flashinfer_autotune":false},speculative_config.method=mtp,speculative_config.num_speculative_tokens=1  hf:QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4
+
+# ── Qwen4-35B-A3B, NVFP4 W4A4 experts (added 2026-12-06, NOT yet run on the 5060 Ti box) ─────────────────────────────
+# On this rig's llama.cpp/Strata runs Qwen4-35B-A3B is the best one-GPU model (default set 38/39, gamedev 0.72-0.78, 130-340
+# tok/s; with reasoning on 0.88 on gamedev). RadixArk's NVFP4 build (Blackwell-validated, ModelOpt): routed experts NVFP4 W4A4,
+# the rest BF16/FP8; 42.5 GiB = 23.4 GiB GPU weights (~11.7 GiB per card at tp=2) + a 19.1 GiB FP8 n-gram (PLE/Engram) table
+# that vLLM keeps OFF the GPUs with --engram-config (cpu_offload: in RAM, needs VLLM_WSL2_ENABLE_PIN_MEMORY=1 under WSL;
+# disk_offload: rows read from NVMe). Needs a vLLM with Qwen4 support (upstream main from 2026-12-03 on, or the
+# vllm/vllm-openai:qwen4 image); trust_remote_code for its processor. language_model_only: skip the vision tower. Hybrid
+# attention (3 DeltaNet : 1 sparse attention) keeps KV small. Run:
+#   VLLM_WSL2_ENABLE_PIN_MEMORY=1 VLLM_BIN=~/vllm-env-next/bin/vllm ./run.sh --backend vllm --model-file models/2x16gb.vllm \
+#     --models qwen4:35b-a3b-nvfp4 --task-group spot
+# Serving (llm-service-provider) may add --enable-auto-tool-choice --tool-call-parser qwen4 and MTP speculation
+# (--speculative-config '{"method":"mtp","num_speculative_tokens":3}'); keep MTP out of benchmark runs (determinism).
+qwen4:35b-a3b-nvfp4  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=65536,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config.indexer_kv_dtype=fp8,engram_config={"cpu_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
+qwen4:35b-a3b-nvfp4-128k  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=131072,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config.indexer_kv_dtype=fp8,engram_config={"cpu_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
+# n-gram table on NVMe instead of RAM (if pinned memory misbehaves under WSL):
+qwen4:35b-a3b-nvfp4-disk  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=65536,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config.indexer_kv_dtype=fp8,engram_config={"disk_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4

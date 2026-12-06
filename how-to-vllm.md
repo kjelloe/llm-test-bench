@@ -239,6 +239,39 @@ is ever wanted on this hardware, the realistic path is llama.cpp's CPU-MoE-offlo
 (§6's "stream ngrams off ssd and offload experts to cpu" recipe), not vLLM. That path has since
 been confirmed on one RTX 5060 Ti: 37/38 eligible tasks at 18.1 tok/s (see §6).
 
+## 6d. Qwen4-35B-A3B NVFP4 on both cards (added 2026-12-06, not yet run on this box)
+
+Why: on the 4090 rig Qwen4-35B-A3B is the best one-GPU model of everything tested (default set 38/39, gamedev 0.72-0.78 with
+reasoning off, 0.88 with reasoning on, 130-340 tok/s; it passes `node_paratrooper` and the `python_hashmap` canary). It is a
+35B MoE with 3B active, so it should decode several times faster than the 27B dense Qwen3.8 now on this box.
+
+Build: `RadixArk/Qwen4-35B-A3B-NVFP4` (ModelOpt; routed experts NVFP4 W4A4 = the Blackwell FP4 tensor-core path; validated on
+Blackwell). 42.5 GiB = 23.4 GiB GPU weights (~11.7 GiB per card at tp=2) + a 19.1 GiB FP8 n-gram (PLE/"Engram") table.
+**The table must stay off the GPUs**: `--engram-config '{"cpu_offload": true}'` (RAM; under WSL set
+`VLLM_WSL2_ENABLE_PIN_MEMORY=1`) or `'{"disk_offload": true}'` (rows read from NVMe; slower prefill). Same recipe for 2× 3090 is
+documented by `Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE` (INT4 W4A16; Ampere path, use NVFP4 on Blackwell).
+
+vLLM: needs Qwen4 support (upstream main from 2026-12-03, or the `vllm/vllm-openai:qwen4` image); the 0.30.1rc build used
+for Qwen3.8 is too old. Serve:
+
+```bash
+VLLM_WSL2_ENABLE_PIN_MEMORY=1 CUDA_HOME=/usr/local/cuda-13.0 vllm serve RadixArk/Qwen4-35B-A3B-NVFP4 \
+  --tensor-parallel-size 2 --quantization modelopt_mixed --trust-remote-code --language-model-only \
+  --engram-config '{"cpu_offload": true}' --kv-cache-dtype fp8 --attention-config.indexer_kv_dtype fp8 \
+  --max-model-len 65536 --max-num-seqs 4 --gpu-memory-utilization 0.90 --enable-prefix-caching \
+  --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 \
+  --default-chat-template-kwargs '{"enable_thinking": false}'
+```
+
+- Reasoning off by default; on per request for long C#/engine work (`chat_template_kwargs: {"enable_thinking": true}`), where
+  it lifted gamedev from 0.78 to 0.88 here. Give reasoning requests a large `max_tokens` (32k).
+- MTP speculation (`--speculative-config '{"method":"mtp","num_speculative_tokens":3}'`) is a likely serving speed-up; keep it
+  out of benchmark runs (it changes greedy outputs).
+- Benchmark entries: `qwen4:35b-a3b-nvfp4` (64k), `-128k`, `-disk` in `models/2x16gb.vllm`. First run: the spot set, then
+  `--task-group gamedev fastengine` to compare with the 4090 numbers in the December report.
+- If it does not fit or vLLM fights it: llama.cpp master on ONE 5060 Ti with the Q2_K GGUF (`ggml-org/Qwen4-35B-A3B-GGUF`,
+  27.9 GB, `--fit`: the n-gram table stays in RAM) — default 38/39, gamedev 0.69 at ~120 tok/s on a 4090.
+
 ## 7. Once there are results
 
 Cascade findings back into `CLAUDE.md` (replace the "not yet vLLM-tested" caveat on the
