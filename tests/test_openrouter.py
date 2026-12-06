@@ -131,3 +131,11 @@ def test_bench_rejects_unavailable_model_and_unsupported_effort(server, tmp_path
                                  "--tasks", "python_safe_div").stderr
     assert "does not support reasoning effort" in _bench(tmp_path, "--or-url", server.url, "--models", "moonshotai/kimi-k2.6",
                                                          "--or-reasoning-effort", "low", "--tasks", "python_safe_div").stderr
+
+
+def test_statistics_and_header_name_the_hosted_service():
+    from lib.hw_snapshot import hw_summary
+    from lib.statistics import _inference_view
+    hw = {"inference_host": {"service": "openrouter", "provider_prefs": {"order": ["DeepInfra"]}}, "gpu": [{"name": "RTX 4090"}]}
+    assert _inference_view(hw)["server_name"] == "openrouter" and _inference_view(hw)["gpu"] == []
+    assert "OpenRouter" in hw_summary(hw) and "MLX" not in hw_summary(hw)

@@ -68,6 +68,9 @@ def load_file(path: Path) -> tuple[list[dict], dict | None]:
 def _inference_view(hw: dict) -> dict:
     """MLX runs infer on another machine (a Mac): describe that one, not the GPUs of the machine that graded the tasks.
     Unified memory is reported as RAM, never as VRAM; unrecorded facts stay empty."""
+    if hw["inference_host"].get("service") == "openrouter":
+        return {"gpu": [], "accelerator": "hosted (OpenRouter)", "cpu": "", "ram_total_gb": "", "platform": "",
+                "llama_server_version": "", "server_name": "openrouter", "order_independent": None}
     host = hw["inference_host"].get("host") or {}
     chip = host.get("chip") or "Apple Silicon (not recorded)"
     return {

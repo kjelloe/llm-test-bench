@@ -68,6 +68,9 @@ def _mlx_summary(hw: dict) -> str:
     """MLX runs: the model runs on the inference host (often a Mac); this machine only prepares and grades the tasks,
     so its GPUs are not named. Apple memory is unified RAM, never called VRAM."""
     inf = hw["inference_host"]
+    if inf.get("service") == "openrouter":
+        prefs = inf.get("provider_prefs")
+        return f"inference: hosted (OpenRouter{f', providers {prefs}' if prefs else ''})  |  tests: this machine"
     host = inf.get("host") or {}
     where = "this machine" if inf.get("same_machine_as_tests") else inf.get("endpoint", "?")
     if host:

@@ -186,6 +186,7 @@ of `./statistics.sh --detail`.
 | [vLLM](https://github.com/vllm-project/vllm) | `--backend vllm` | Tensor-parallel multi-GPU, AWQ/GPTQ/FP8, continuous batching |
 | [MLX](https://github.com/ml-explore/mlx-lm) (Apple Silicon) | `--backend mlx` | A Mac doing the inference: an `mlx_lm.server` already running, this harness (Linux or the Mac) preparing and grading the tasks |
 | Any OpenAI-compatible server on this machine (e.g. [Strata](https://github.com/Niko1221/Strata)) | `--backend openai-ext` | Engines the harness cannot start itself; `./strata-run.sh` starts a Strata server, runs `run.sh` against it and stops it (Niko1221/Strata and its forks via a JSON config, ro99/strata via `--ro99`) |
+| Hosted models through [OpenRouter](https://openrouter.ai) (Kimi, GLM, DeepSeek, MiniMax, ...) | `--backend openrouter` | Models too big for local hardware, as a reference on the same tasks. Key in `OPENROUTER_API_KEY` (env or a git-ignored `.env`); `./or-models.sh` lists models and hosts, `--or-provider` pins a host; costs are recorded per task. Sends task content to third-party hosts |
 
 **llama-server** needs `LLAMA_MODELS_DIR` pointed at your GGUF directory and a `models/*.txt` entry
 mapping each model name to a GGUF filename plus optional params:

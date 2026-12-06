@@ -48,6 +48,7 @@ lib/                      Python support modules (imported by bench.py and shell
   vllm_client.py          VLLMManager (spawn/restart/stop vllm serve process) + chat() for OpenAI-compatible /v1/chat/completions; mirrors LlamaServerManager interface exactly
   mlx_client.py           chat() for an external mlx_lm.server (Apple Silicon; never started/stopped/loaded by the harness), server_info()/model_listed() for /health + /v1/models; stdlib only
   openai_ext_client.py    chat() for an OpenAI-compatible server on this machine the harness does not own (Strata); server_info()/served_model() for /v1/models, chat_as() names the served model; tok/s only from llama.cpp-style timings; stdlib only
+  openrouter_catalog.py   --backend openrouter: API key (env or .env, never OPENAI_API_KEY), model resolution (GET /v1/model/{id}; routing variants kept, :batch/:online/:thinking rejected), catalog/endpoint listing for or-models.sh; chat goes through openai_ext_client.chat(api_key=, extra_body=) with 429/502/503 retries and provider/cost/reasoning-token notes
   model_config.py         Parses models/*.txt 3-field format (ollama-name gguf-file params) into ModelConfig dataclasses
   parsing.py              BEGIN_FILE/END_FILE parser, allow-list validation
   reporting.py            Comparison table (paginated), failure detail, JSON writer
