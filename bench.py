@@ -902,6 +902,14 @@ def main() -> None:
                 client_url = args.ext_url
 
             elif args.backend == "openrouter":
+                if task.private:
+                    print(f"[{i}/{total}] model={model!r}  task={task.id!r} ... SKIP(SKIPPED_ENV) private repo source")
+                    _r = _skip_record("SKIPPED_ENV", "task holds the user's private repo source; not sent to a hosted backend")
+                    results.append(_r)
+                    if checkpoint_dir_path is not None:
+                        _ckpt_buf.append(_r)
+                        _write_model_checkpoint(checkpoint_dir_path, model, _ckpt_buf)
+                    continue
                 cfg = model_configs.get(model)
                 limit = (cfg.max_ctx if cfg and cfg.max_ctx else None) or or_models[model]["context_length"]
                 if limit and effective_ctx > limit:

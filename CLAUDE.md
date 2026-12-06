@@ -584,6 +584,10 @@ Task groups (--task-group):
   img2three_bpy     8 tasks: the model writes a Blender script (model.py build(), docs/bpy-api.txt generated from Blender 5.3),
             exported to glTF and scored the same way; Blender at ~/opt/blender (BLENDER), OPT-IN. Results t94/t96: no better than
             Three.js on average (0.25), crashes 12 -> 8 with the API excerpt; flash-next's Spitfire 0.90 (the best of the study)
+  ctxcode   24 tasks (2026-12-06): cs_port_movement / cs_port_helm / cs_coord_bam / node_para_combat unchanged inside real repo
+            source (CarrierDominion JS, task_data/_shared/ctxpad, make_pad.reference.py) at ~64k / 128k / 200k-token prompts,
+            _end (padding first) and _deep (the task's files first); same tests and references; private=True keeps them off
+            hosted backends; OPT-IN. For coding at depth and KV-type sweeps (t127)
 ```
 
 #### Pre-flight: check for an active external-facing serving instance
