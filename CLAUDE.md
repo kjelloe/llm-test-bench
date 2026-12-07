@@ -207,10 +207,16 @@ layer split, no KV streaming): spot 9/10 at 210 tok/s, context 8k-256k 6/6 (256k
 (`qwen4-strata-2gpu-p4.json`) every step passes (bench 91 s sequential / 54 s parallel, game-dev 4/4 in 344 s, 5 soak rounds) —
 a working long-context lane, a bit slower than one GPU at 64k. **ctxcode (t127, coding inside 64k-200k of real repo source): 
 coding holds to 200k** — llama.cpp f16 KV 23/24, q4_0 23/24, q8_0 19/24 (no trend: single-answer noise); Strata fp16 23/24, q4_0
-23/24, k8v4 21/24; `_deep` (the needed files 200k back) no harder than `_end`. **Strata int8 KV crashes the GPU on the two-GPU
-split at 128k+** ("unspecified launch failure", 6 of 12 answers each with and without reasoning; fp16/q4_0 on the same split
-never crash; one GPU with int8 + KV streaming is the tested lane config) — use `--kv fp16` or `q4_0` for a long-context
-2-GPU lane. k8v4 aborted twice at 200k (host memory). |
+23/24, k8v4 21/24; `_deep` (the needed files 200k back) no harder than `_end`. **Strata on the two-GPU split
+faults the GPU in its speculative `verify` step** ("unspecified launch failure"): int8 KV 6 of 12 answers at 128k+ (t127), but
+**fp16 too: 4 crashes at 64k-200k in t128** (none in t127's fp16 run) — a Strata bug in the `--spec 2` path on a layer split
+that int8 triggers more often, not an int8 problem alone; k8v4 aborted twice at 200k (host memory). One GPU (int8 + KV
+streaming) has not faulted. **llama.cpp q8_0's 19/24 is deterministic, not noise**: reversed order (t128) fails the same five
+(cs_port_movement / cs_coord_bam at 64k and 200k) that f16 and q4_0 pass — knife-edge answers q8_0 tips. **t128:** Strata fp16
+with reasoning on ctxcode 22/22 of the answers that finished; **`ctxcode_hard`** (bases Qwen4 passes ~half the time): llama.cpp
+f16 0.69 at normal context → 0.68 inside 64k-200k (no effect); Strata 2-GPU fp16 0.86 → 0.72 and 0.75 → 0.57 in two runs (a
+~0.15 drop: a hint, 4 bases only), `_end` below `_deep` there. The 2-GPU 4×128k lane with fp16 KV: 40/40 soak rounds and
+game-dev pass, but ~97 s a round (one-GPU lane 43 s). |
 | gpt-oss:120b, reasoning effort **high** (`gpt-oss:120b-high`) | 3×24GB | — | — | — | — | — | — | 65 | t124 (2026-12-06), gamedev + fastengine at a 32k budget: **40 of 49 answers run out of budget while reasoning** (gamedev 0.06, 1/28; fastengine 0.19), so effort high needs far more than 32k on these tasks. **At 64k on the 11 gamedev tasks medium fails (t125): 2/11, 6 still out of budget** — effort high is a dead end here. Medium (the lane's default, 0.86 / 0.75) stays its setting. |
 | dsv41-flash-coding (nace-ai, DSV4.1-Flash-1017 with 200 of 384 experts kept for code, IQ1_S 71.8 GB + its 110.6 GB IQ4_NL Engram via `ple=`) | 3×24GB `--fit`, llama.cpp master `~/GIT/llama.cpp-master2` | **19/19** | 3/4 | 4/4 | FAIL (39/40) | 3/3 within its 32k cap | 5/5 | 20.3 | **Default set 2026-11-27: 34/36 eligible** (`output/t71-dsv41coding-spot.json` + `-rest-1..3`; spot 9/10): fails python_config_loader and node_paratrooper (39/40); 64k+ SKIPPED_CTX by its max_ctx. **Rust 2/10, partial 0.59** (`t71-dsv41coding-rust`; compiles, wrong answers). Better than ISTA's pruned Coder (17/19 coding, 8/10 spot) at a similar size class, and the main file loads only together with its Engram table (`per_layer_token_embd.weight`). WSL memory: 67 GB RSS + the Engram in page cache took the VM to 1 GB free and 10 GB swap during the run — the host lagged. Not promoted; both files deleted 2026-11-28. |
 | kolibri-1.1 (Aleph Alpha, 75B MoE / 3.44B active, Apache-2.0; Q4_K_M 45.5 GB) | 3×24GB `--fit` (49.5 GB VRAM), llama.cpp PR #32891 (`~/GIT/llama.cpp-kolibri`) | **19/19** | 3/4 | 3/4 (entities FAIL) | FAIL | 3/3 within its 32k cap | 4/5 | 53.4 | **Default set 2026-11-25: 32/36 eligible** (`output/t68-kolibri-spot.json` + `-rest`): fails python_fastapi_endpoint, node_para_entities, node_paratrooper, multihop_chain_5; spot 9/10. **Rust 0/10, partial 0.37** (`t68-kolibri-rust`): every answer compiles and runs but fails most tests (rs_pick_sea 0/7, rs_wgsl_lambert 1/20) — perfect Python/JS coding, no Rust. Honours `enable_thinking: false`. Not promoted; GGUF and PR worktree deleted 2026-11-26. |
@@ -2603,6 +2609,9 @@ time includes queueing.
   | DeepSeek-V4-Pro (DeepInfra, fp8) | 10/10 | 0.81 (22) | 0.98 | 0.78 (11) | 0.89 (8) | **0.71 (5/9)** | 0/16 (14 past 48k) | $12.71 |
   | GLM-5.1 (Chutes, fp8) | 9/10 | 0.79 (21) | 0.75 | **0.91 (13)** | 0.86 (8) | 0.56 (4/9) | 0/16 (24k; 48k re-run unpaid) | $9.47 |
   | Kimi K2.6 (DeepInfra/Chutes, fp4/int4) | 9/10 | 0.62 (16) | 0.75 | 0.52 (6) | 0.30 (3) | 0.34 (2/9) | 0/15 (24k) | $14.11 |
+  | DeepSeek-V4-Pro, repeat at 48k (t: 2026-12-07) | — | 0.74 (19) | 0.98 | 0.72 (7) | — | — | — | $3.41 |
+  | GLM-5.1, repeat at 48k (partial: fastengine 8 of 16 so far, 8/8 pass) | — | 0.70 (19) | 0.75 | — | — | — | — | — |
+  | MiniMax-M3 (DeepInfra/Parasail, fp8; 48k) | — | 0.56 (14) | 0.70 | 0.51 (6) | partial | — | — | ~$2 |
   | GLM-4.7 (DeepInfra, fp4; 48k from the start) | 8/10 (8k) | 0.45 (11) | 0.72 | 0.51 (6) | 0.56 (5) | — | — | $3.06 |
   | *Qwen4-35B-A3B, Strata, reasoning 32k, one 4090* | 10/10 | 0.88 (3 runs) | — | 0.72 | 0.77 (2 runs) | 4-5/9 | 0.70 (9/16) | local |
 
