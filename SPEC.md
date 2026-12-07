@@ -115,7 +115,7 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
 - See `hwmonitor/SPEC.md` for full CLI reference and threshold table.
 
 3) Task Suite (`tasks.py` + `task_data/`)
-- Built-in tasks (190 total, difficulty L1–L6; 39 run by default; the 32 `gamedev`, 21 `gamedev_diag`, 17 `fastengine` and 18 `fastengine_diag`, 9 `fastengine_gl`, 10 `rust`, 8 `img2three`, 4 `img2three_viasvg` and 8 `img2three_bpy` tasks, and the 24 `ctxcode` tasks, are opt-in):
+- Built-in tasks (214 total, difficulty L1–L6; 39 run by default; the 32 `gamedev`, 21 `gamedev_diag`, 17 `fastengine` and 18 `fastengine_diag`, 9 `fastengine_gl`, 10 `rust`, 8 `img2three`, 4 `img2three_viasvg` and 8 `img2three_bpy` tasks, and the 24 `ctxcode` and 24 `ctxcode_hard` tasks, are opt-in):
 
   **fastengine tasks (17, opt-in, 2026-10-12/16) — `--task-group fastengine`:** C# for the second build engine
   (fastengine: plain .NET 10 on Raylib-cs, a three.js-shaped scene graph, a canvas/CSS HUD), from its
@@ -253,7 +253,7 @@ accessor-inlining patch, and systematic file-by-file elimination of the rest of 
   `make_pad.reference.py`): total prompts of ~64k, 128k and 200k tokens (Qwen4 tokenizer, 3.44 chars/token), `num_ctx`
   131072 / 196608 / 262144. `_end`: padding first, the task's own context files last; `_deep`: the task's context files first,
   then the padding. The padding is copied into the workdir by `Task.shared_files`; `Task.private` keeps these tasks off hosted
-  backends (`--backend openrouter` records SKIPPED_ENV). Purpose: coding quality and KV-cache precision at depth.
+  backends (`--backend openrouter` records SKIPPED_ENV). Purpose: coding quality and KV-cache precision at depth. **`ctxcode_hard`** (24, 2026-12-07): the same construction on four bases Qwen4 passes about half the time (`cs_port_heightmap`, `crossplay_statehash_parity`, `cs_tick_interp`, `node_seat_reconnect`), padding without files named like the task's own; read by partial credit against the bases at normal length. Prompt sizes are Qwen4 tokens by llama.cpp's count; Strata counts the "128k" prompts as 134-136k, so a 131,072-token window refuses them.
 - Each task must:
   - fail baseline tests deterministically (verified before the model call)
   - specify an editable allow-list (one file by default; two for cross-module tasks)

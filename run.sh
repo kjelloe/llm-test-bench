@@ -14,11 +14,11 @@ if [[ "${BENCH_NO_LOG:-0}" -eq 0 ]]; then
         _n="${_f##*/run-}"; _n="${_n%.log}"
         [[ "$_n" =~ ^[0-9]+$ ]] && [[ "10#$_n" -gt "$_log_num" ]] && _log_num=$(( 10#$_n )) || true
     done
-    _log_num=$(( _log_num + 1 ))
-    _LOG_FILE="$_LOG_DIR/run-$(printf '%02d' "$_log_num").log"
+    # parallel runs (hosted models) start in the same second: claim the number with noclobber, swap the symlink atomically
+    while _log_num=$(( _log_num + 1 )); _LOG_FILE="$_LOG_DIR/run-$(printf '%02d' "$_log_num").log"; ! ( set -C; : > "$_LOG_FILE" ) 2>/dev/null; do :; done
     exec > >(tee "$_LOG_FILE") 2>&1
     ls -t "$_LOG_DIR"/run-[0-9]*.log 2>/dev/null | tail -n +11 | xargs -r rm -f
-    ln -sf "$(basename "$_LOG_FILE")" "$_LOG_DIR/run-latest.log"
+    ln -s "$(basename "$_LOG_FILE")" "$_LOG_DIR/.run-latest.$$" && mv -fT "$_LOG_DIR/.run-latest.$$" "$_LOG_DIR/run-latest.log"
 fi
 
 _RUN_START=$(date +%s)

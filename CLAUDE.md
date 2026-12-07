@@ -216,7 +216,14 @@ streaming) has not faulted. **llama.cpp q8_0's 19/24 is deterministic, not noise
 with reasoning on ctxcode 22/22 of the answers that finished; **`ctxcode_hard`** (bases Qwen4 passes ~half the time): llama.cpp
 f16 0.69 at normal context → 0.68 inside 64k-200k (no effect); Strata 2-GPU fp16 0.86 → 0.72 and 0.75 → 0.57 in two runs (a
 ~0.15 drop: a hint, 4 bases only), `_end` below `_deep` there. The 2-GPU 4×128k lane with fp16 KV: 40/40 soak rounds and
-game-dev pass, but ~97 s a round (one-GPU lane 43 s). |
+game-dev pass, but ~97 s a round (one-GPU lane 43 s). **t129 (2026-12-07):** a 4th reasoning run on gamedev/fastengine
+(0.88 / 0.64) → **4-run means 0.88 / 0.70** (runs 0.91/0.90/0.82/0.88, 0.77/0.71/0.67/0.64); one GPU (the lane config, int8 +
+KV streaming): ctxcode 64k 8/8, ctxcode_hard 0.83 at normal length → 0.71 at 64k (the 128k tasks are 134-136k Strata tokens,
+over that config's 131,072 window: not run); llama.cpp f16 ctxcode_hard reversed: 0.69 → 0.66 / 0.66 / 0.71 (64k/128k/200k) —
+**llama.cpp shows no depth effect in two runs, Strata drops ~0.12-0.15 in three**; llama.cpp with reasoning on ctxcode 22/24
+(off 23/24: reasoning adds nothing for these). Strata's `--spec` cannot go below 2 for a native Qwen4 pack, so the split's
+verify fault cannot be tested away. **Reasoning effort:** Qwen4's template takes `reasoning_effort` xhigh/high/low/off and
+defaults to high, so every "reasoning on" Qwen4 run here was high; t130 tests low. |
 | gpt-oss:120b, reasoning effort **high** (`gpt-oss:120b-high`) | 3×24GB | — | — | — | — | — | — | 65 | t124 (2026-12-06), gamedev + fastengine at a 32k budget: **40 of 49 answers run out of budget while reasoning** (gamedev 0.06, 1/28; fastengine 0.19), so effort high needs far more than 32k on these tasks. **At 64k on the 11 gamedev tasks medium fails (t125): 2/11, 6 still out of budget** — effort high is a dead end here. Medium (the lane's default, 0.86 / 0.75) stays its setting. |
 | dsv41-flash-coding (nace-ai, DSV4.1-Flash-1017 with 200 of 384 experts kept for code, IQ1_S 71.8 GB + its 110.6 GB IQ4_NL Engram via `ple=`) | 3×24GB `--fit`, llama.cpp master `~/GIT/llama.cpp-master2` | **19/19** | 3/4 | 4/4 | FAIL (39/40) | 3/3 within its 32k cap | 5/5 | 20.3 | **Default set 2026-11-27: 34/36 eligible** (`output/t71-dsv41coding-spot.json` + `-rest-1..3`; spot 9/10): fails python_config_loader and node_paratrooper (39/40); 64k+ SKIPPED_CTX by its max_ctx. **Rust 2/10, partial 0.59** (`t71-dsv41coding-rust`; compiles, wrong answers). Better than ISTA's pruned Coder (17/19 coding, 8/10 spot) at a similar size class, and the main file loads only together with its Engram table (`per_layer_token_embd.weight`). WSL memory: 67 GB RSS + the Engram in page cache took the VM to 1 GB free and 10 GB swap during the run — the host lagged. Not promoted; both files deleted 2026-11-28. |
 | kolibri-1.1 (Aleph Alpha, 75B MoE / 3.44B active, Apache-2.0; Q4_K_M 45.5 GB) | 3×24GB `--fit` (49.5 GB VRAM), llama.cpp PR #32891 (`~/GIT/llama.cpp-kolibri`) | **19/19** | 3/4 | 3/4 (entities FAIL) | FAIL | 3/3 within its 32k cap | 4/5 | 53.4 | **Default set 2026-11-25: 32/36 eligible** (`output/t68-kolibri-spot.json` + `-rest`): fails python_fastapi_endpoint, node_para_entities, node_paratrooper, multihop_chain_5; spot 9/10. **Rust 0/10, partial 0.37** (`t68-kolibri-rust`): every answer compiles and runs but fails most tests (rs_pick_sea 0/7, rs_wgsl_lambert 1/20) — perfect Python/JS coding, no Rust. Honours `enable_thinking: false`. Not promoted; GGUF and PR worktree deleted 2026-11-26. |
@@ -402,7 +409,7 @@ gamedev and ~0.1 on image code; Hy4 Q2_K_L diag 37/39, GL 1/9; nobody passes mor
 ```
 bench.py            CLI runner
 install.sh          Interactive dependency installer
-run.sh              Venv setup + bench.py wrapper; sources .gpu-mode; bootstraps a missing venv pip via ensurepip before installing requirements.txt (Debian/Ubuntu boxes without python3-pip otherwise hit a confusing externally-managed-environment error, see the Debian pip finding below; added 2026-09-24, test_run_sh_pip_bootstrap.py); auto-starts hwmonitor in background (--no-hwmonitor to skip); logs to logs/run-NN.log (run-latest.log symlink); BENCH_NO_LOG=1 prevents double-logging from compare.sh; in multi-GPU mode with 3+ GPUs, aborts before launching if power limits look unsafe for MAX_PSU_WATT (default 1200, override to match your PSU) — SKIP_POWER_CHECK=1 bypasses (added 2026-08-29 after a hard-crash incident, see hw-upgrade-july-2026.md)
+run.sh              Venv setup + bench.py wrapper; parallel starts claim distinct logs/run-NN.log (noclobber) and swap run-latest.log atomically (2026-12-07, tests/test_run_sh_log_race.py: two hosted runs started in one second used to kill the second); sources .gpu-mode; bootstraps a missing venv pip via ensurepip before installing requirements.txt (Debian/Ubuntu boxes without python3-pip otherwise hit a confusing externally-managed-environment error, see the Debian pip finding below; added 2026-09-24, test_run_sh_pip_bootstrap.py); auto-starts hwmonitor in background (--no-hwmonitor to skip); logs to logs/run-NN.log (run-latest.log symlink); BENCH_NO_LOG=1 prevents double-logging from compare.sh; in multi-GPU mode with 3+ GPUs, aborts before launching if power limits look unsafe for MAX_PSU_WATT (default 1200, override to match your PSU) — SKIP_POWER_CHECK=1 bypasses (added 2026-08-29 after a hard-crash incident, see hw-upgrade-july-2026.md)
 lanes-window.sh     Run a GPU command in a quiet window of llm-service-provider's lane (it holds every GPU): waits for
                     `llmctl idle 30` (no helper request for 30 min), stops the backend, runs, starts it again on any exit
                     (2026-10-26, tests/test_lanes_window.py)
@@ -2609,11 +2616,12 @@ time includes queueing.
   | DeepSeek-V4-Pro (DeepInfra, fp8) | 10/10 | 0.81 (22) | 0.98 | 0.78 (11) | 0.89 (8) | **0.71 (5/9)** | 0/16 (14 past 48k) | $12.71 |
   | GLM-5.1 (Chutes, fp8) | 9/10 | 0.79 (21) | 0.75 | **0.91 (13)** | 0.86 (8) | 0.56 (4/9) | 0/16 (24k; 48k re-run unpaid) | $9.47 |
   | Kimi K2.6 (DeepInfra/Chutes, fp4/int4) | 9/10 | 0.62 (16) | 0.75 | 0.52 (6) | 0.30 (3) | 0.34 (2/9) | 0/15 (24k) | $14.11 |
-  | DeepSeek-V4-Pro, repeat at 48k (t: 2026-12-07) | — | 0.74 (19) | 0.98 | 0.72 (7) | — | — | — | $3.41 |
-  | GLM-5.1, repeat at 48k (partial: fastengine 8 of 16 so far, 8/8 pass) | — | 0.70 (19) | 0.75 | — | — | — | — | — |
-  | MiniMax-M3 (DeepInfra/Parasail, fp8; 48k) | — | 0.56 (14) | 0.70 | 0.51 (6) | partial | — | — | ~$2 |
+  | DeepSeek-V4-Pro, repeat at 48k (2026-12-07) | — | 0.74 (19) | 0.98 | 0.72 (7) | 0.89 (8) | — | — | $4.13 |
+  | GLM-5.1, repeat at 48k | — | 0.70 (19) | 0.75 | 0.84 (12) | running | — | — | $2.51 |
+  | **Means of two runs** | | **DeepSeek 0.77, GLM-5.1 0.75** | | **GLM-5.1 0.87, DeepSeek 0.75** | DeepSeek 0.89 | | | |
+  | MiniMax-M3 (DeepInfra/Parasail, fp8; 48k) | — | 0.56 (14) | 0.70 | 0.51 (6) | 0.74 (7) | — | — | $1.86 |
   | GLM-4.7 (DeepInfra, fp4; 48k from the start) | 8/10 (8k) | 0.45 (11) | 0.72 | 0.51 (6) | 0.56 (5) | — | — | $3.06 |
-  | *Qwen4-35B-A3B, Strata, reasoning 32k, one 4090* | 10/10 | 0.88 (3 runs) | — | 0.72 | 0.77 (2 runs) | 4-5/9 | 0.70 (9/16) | local |
+  | *Qwen4-35B-A3B, Strata, reasoning 32k, one 4090* | 10/10 | 0.88 (4 runs) | — | 0.70 (4 runs) | 0.77 (2 runs) | 4-5/9 | 0.70 (9/16) | local |
 
   **GLM-5.1's fastengine 0.91 and DeepSeek's GL 5/9 are the best scores of any model on those sets**; Qwen4 on Strata stays
   ahead on gamedev and image code. Out-of-budget answers are the hosted models' weak point: 20-46 per model even after the 48k
