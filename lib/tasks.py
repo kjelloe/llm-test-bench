@@ -3022,6 +3022,9 @@ BUILTIN_TASKS: list[Task] = [
 # "deep": the task's context files first and the padding after them, so the code the answer depends on sits ~the whole
 # context back. Grading is the base task's. Holds the user's private repo source: kept off hosted backends (private=True).
 CTXCODE_BASES = ("cs_port_movement", "cs_port_helm", "cs_coord_bam", "node_para_combat")
+# ctxcode_hard (2026-12-07): bases Qwen4 passes only about half the time at normal context, so depth can show an effect in partial
+# credit; their padding leaves out CarrierDominion files named like the task's own (heightmap.js, noise.js, ...: no second copy).
+CTXCODE_HARD_BASES = ("cs_port_heightmap", "crossplay_statehash_parity", "cs_tick_interp", "node_seat_reconnect")
 CTXCODE_SIZES = {64: 131072, 128: 196608, 200: 262144}   # prompt size (k tokens) -> num_ctx (room for a 32k+ answer)
 CTXPAD_DIR = "_shared/ctxpad"
 CHARS_PER_TOKEN = 3.44   # Qwen4's tokenizer on this repo's code prompts (median of 68 gamedev prompts, t113/t122)
@@ -3032,11 +3035,15 @@ def _ctxpad_manifest() -> list[tuple[str, int]]:
     return [(p, int(n)) for p, n in (r.split("\t") for r in rows if r)]
 
 
-def _ctxcode_task(base: Task, size_k: int, placement: str, manifest: list[tuple[str, int]]) -> Task:
+def _ctxcode_task(base: Task, size_k: int, placement: str, manifest: list[tuple[str, int]],
+                  skip_same_names: bool = False) -> Task:
     base_chars = len(build_prompt(base, TASK_DATA_DIR / base.subdir))
     want = int(size_k * 1000 * CHARS_PER_TOKEN) - base_chars
+    own_names = {Path(c).name for c in base.context_files} if skip_same_names else set()
     pad, total = [], 0
     for path, chars in manifest:
+        if Path(path).name in own_names:
+            continue
         if total >= want:
             break
         pad.append(f"repo/CarrierDominion/{path}")
@@ -3056,15 +3063,16 @@ def _ctxcode_task(base: Task, size_k: int, placement: str, manifest: list[tuple[
     )
 
 
-def _ctxcode_tasks(by_id: dict[str, Task]) -> list[Task]:
+def _ctxcode_tasks(by_id: dict[str, Task], bases: tuple[str, ...], skip_same_names: bool = False) -> list[Task]:
     if not (TASK_DATA_DIR / CTXPAD_DIR / "MANIFEST.txt").exists():
         return []
     manifest = _ctxpad_manifest()
-    return [_ctxcode_task(by_id[b], k, pl, manifest) for b in CTXCODE_BASES for k in CTXCODE_SIZES for pl in ("end", "deep")]
+    return [_ctxcode_task(by_id[b], k, pl, manifest, skip_same_names) for b in bases for k in CTXCODE_SIZES for pl in ("end", "deep")]
 
 
-CTXCODE_TASKS = _ctxcode_tasks({t.id: t for t in BUILTIN_TASKS})
-BUILTIN_TASKS += CTXCODE_TASKS
+CTXCODE_TASKS = _ctxcode_tasks({t.id: t for t in BUILTIN_TASKS}, CTXCODE_BASES)
+CTXCODE_HARD_TASKS = _ctxcode_tasks({t.id: t for t in BUILTIN_TASKS}, CTXCODE_HARD_BASES, skip_same_names=True)
+BUILTIN_TASKS += CTXCODE_TASKS + CTXCODE_HARD_TASKS
 TASK_MAP: dict[str, Task] = {t.id: t for t in BUILTIN_TASKS}
 
 # Predefined task groups for --task-group.  Each list preserves BUILTIN_TASKS order.
@@ -3120,12 +3128,13 @@ TASK_GROUPS: dict[str, list[str]] = {
     "img2three_viasvg": [t.id for t in IMG2THREE_VIASVG_TASKS],
     "img2three_bpy": [t.id for t in IMG2THREE_BPY_TASKS],
     "ctxcode": [t.id for t in CTXCODE_TASKS],
+    "ctxcode_hard": [t.id for t in CTXCODE_HARD_TASKS],
     "fastengine_gl": ["fe_gl_screenshot", "fe_gl_canvas_fill", "fe_gl_premultiplied", "fe_gl_mirror_target", "fe_gl_shader_port", "fe_gl_lambert", "fe_gl_shadow", "fe_gl_instanced", "fe_gl_nested"],
     "fastengine": ["fe_three_geometry", "fe_ttf_metrics", "fe_solo_server", "fe_css_color", "fe_view_math", "fe_socket_urls", "fe_flex_wrap", "fe_bash_package", "fe_render_order", "fe_object3d", "fe_ico_writer", "fe_i18n", "fe_session_rules", "fe_output_color", "fe_bash_stamp", "fe_bash_job", "fe_test_css_color"],
 }
 
 # Groups left out of a run with no --tasks/--task-group (and so out of compare.sh's default
 # totals and Skill levels) until their difficulty levels are validated across models.
-OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three", "img2three_viasvg", "img2three_bpy", "ctxcode")
+OPT_IN_GROUPS: tuple[str, ...] = ("gamedev", "gamedev_diag", "fastengine", "fastengine_diag", "fastengine_gl", "rust", "img2three", "img2three_viasvg", "img2three_bpy", "ctxcode", "ctxcode_hard")
 _OPT_IN_IDS = {tid for g in OPT_IN_GROUPS for tid in TASK_GROUPS[g]}
 DEFAULT_TASKS: list[Task] = [t for t in BUILTIN_TASKS if t.id not in _OPT_IN_IDS]
