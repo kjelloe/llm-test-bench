@@ -263,6 +263,11 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 CUDA_HOME=/usr/local/cuda-13.0 vllm serve RadixArk
   --default-chat-template-kwargs '{"enable_thinking": false}'
 ```
 
+- **Measured by the ally (2026-12-07, vLLM main 2026-12-06, 2× 5060 Ti tp=2):** weights take 11.9 GiB a card, leaving 1.2-1.5 GiB
+  for KV; one 131k sequence at fp8 KV = 0.81 GiB a card; NVFP4 KV (Triton on SM12x) gives a 306,900-token pool at 131,072.
+  **Pass `--disable-extensible-kv-cache`**: the default extensible cache reserves 1.76 GiB for warmup and leaves no KV on 16 GB
+  cards. The indexer dtype goes in as JSON (`--attention-config '{"indexer_kv_dtype":"fp8"}'`); fp8 there passes python_hashmap
+  and recall at 120k. "4 × 128k at fp8" does NOT fit on these cards; one or two long sequences do (NVFP4 KV: ~2 × 128k).
 - Reasoning off by default; on per request for long C#/engine work (`chat_template_kwargs: {"enable_thinking": true}`), where
   it lifted gamedev from 0.78 to 0.88 here. Give reasoning requests a large `max_tokens` (32k).
 - MTP speculation (`--speculative-config '{"method":"mtp","num_speculative_tokens":3}'`) is a likely serving speed-up; keep it

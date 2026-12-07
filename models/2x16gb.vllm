@@ -110,9 +110,12 @@ qwen3.8-27b:nvfp4-next-fp8kv-noauto-128k-mtp  -  tp=2,dtype=auto,max_model_len=1
 # attention (3 DeltaNet : 1 sparse attention) keeps KV small. Run:
 #   VLLM_WSL2_ENABLE_PIN_MEMORY=1 VLLM_BIN=~/vllm-env-next/bin/vllm ./run.sh --backend vllm --model-file models/2x16gb.vllm \
 #     --models qwen4:35b-a3b-nvfp4 --task-group spot
+# Ally's numbers (2026-12-07, vLLM main 2026-12-06): 11.9 GiB weights a card at tp=2 leaves 1.2-1.5 GiB for KV; one 131k sequence at
+# fp8 = 0.81 GiB a card; NVFP4 KV (Triton on SM12x) gives a 306,900-token pool at 131,072. vLLM's default extensible KV cache reserves
+# 1.76 GiB for warmup and leaves nothing on 16 GB cards: disable_extensible_kv_cache is required. indexer fp8 passes hashmap + 120k recall.
 # Serving (llm-service-provider) may add --enable-auto-tool-choice --tool-call-parser qwen4 and MTP speculation
 # (--speculative-config '{"method":"mtp","num_speculative_tokens":3}'); keep MTP out of benchmark runs (determinism).
-qwen4:35b-a3b-nvfp4  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=65536,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config.indexer_kv_dtype=fp8,engram_config={"cpu_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
-qwen4:35b-a3b-nvfp4-128k  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=131072,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config.indexer_kv_dtype=fp8,engram_config={"cpu_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
+qwen4:35b-a3b-nvfp4  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=65536,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config={"indexer_kv_dtype":"fp8"},disable_extensible_kv_cache,engram_config={"cpu_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
+qwen4:35b-a3b-nvfp4-128k  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=131072,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config={"indexer_kv_dtype":"fp8"},disable_extensible_kv_cache,engram_config={"cpu_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
 # n-gram table on NVMe instead of RAM (if pinned memory misbehaves under WSL):
-qwen4:35b-a3b-nvfp4-disk  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=65536,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config.indexer_kv_dtype=fp8,engram_config={"disk_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
+qwen4:35b-a3b-nvfp4-disk  -  tp=2,dtype=auto,quantization=modelopt_mixed,trust_remote_code,language_model_only,max_model_len=65536,max_num_seqs=4,gpu_mem_util=0.90,enable_prefix_caching,kv_cache_dtype=fp8,attention_config={"indexer_kv_dtype":"fp8"},disable_extensible_kv_cache,engram_config={"disk_offload":true},reasoning_parser=qwen4  hf:RadixArk/Qwen4-35B-A3B-NVFP4
