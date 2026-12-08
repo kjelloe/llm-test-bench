@@ -36,6 +36,13 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
   model changed (`qwen4-capabilities.md` is the text to point them to); the gateway's automatic reasoning-on rule for C# requests
   (`qwen4-lane-plan.md` step 3b) is not built — allies ask for reasoning themselves.
 
+## Lane fixes 2026-12-08/09 (a client's bug report)
+
+Structured output on Strata is validated, not constrained; the schema check was off (missing `jsonschema`) — the lane now runs on
+its own venv with it (restart when the lane is quiet), the gateway re-asks schema misses and returns 422 instead of 502, and
+`qwen4-strata` is a lane alias. Clients still validate. Constrained decoding would need a Strata feature: a possible upstream ask,
+the user's call.
+
 ## Later (not queued)
 
 - A fourth Qwen4 reasoning run is done (means of four); a fifth only if a decision hangs on ±0.03.
