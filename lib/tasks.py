@@ -47,6 +47,17 @@ def missing_requirements(task: Task) -> list[str]:
     return missing + [f for f in task.needs_files if not (TASK_DATA_DIR / task.subdir / f).exists()]
 
 
+MIN_TMP_FREE_GB = 2.0   # below this the workdir copy, `dotnet restore` (MSBuild temp) and cargo fail with "No space left on device"
+
+
+def tmp_space_short(min_gb: float = MIN_TMP_FREE_GB) -> str | None:
+    """A note when the temp dir (TMPDIR; /tmp is a RAM disk on WSL) is nearly full, else None: such a task is an
+    infrastructure skip, not a model failure (2026-12-08: another job filled /tmp and every C# task failed at MSBuild)."""
+    tmp = tempfile.gettempdir()
+    free_gb = shutil.disk_usage(tmp).free / 2**30
+    return f"only {free_gb:.1f} GB free in {tmp} (need {min_gb:g}); set TMPDIR to a disk with room" if free_gb < min_gb else None
+
+
 def blender_path() -> Path:
     """Blender for the img2three _bpy tasks: BLENDER, else the portable install at ~/opt/blender (not on PATH)."""
     return Path(os.environ.get("BLENDER", Path.home() / "opt" / "blender" / "blender"))

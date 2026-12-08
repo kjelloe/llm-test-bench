@@ -15,7 +15,7 @@ from lib.hw_snapshot import get_hw_snapshot
 from lib.ollama_client import OllamaError
 from lib.parsing import parse_file_blocks, validate_edits
 from lib.reporting import print_comparison_table, print_summary, write_results
-from lib.tasks import BUILTIN_TASKS, DEFAULT_TASKS, TASK_MAP, TASK_GROUPS, Task, build_prompt, export_task, image_parts, missing_requirements, prepare_workdir, run_setup, run_tests, run_tests_scored
+from lib.tasks import BUILTIN_TASKS, DEFAULT_TASKS, TASK_MAP, TASK_GROUPS, Task, build_prompt, export_task, image_parts, missing_requirements, prepare_workdir, run_setup, run_tests, run_tests_scored, tmp_space_short
 
 
 def _safe_model_name(model: str) -> str:
@@ -822,6 +822,8 @@ def main() -> None:
                 continue
 
             missing = missing_requirements(task)
+            if not missing and (short := tmp_space_short()):
+                missing = [short]
             if not missing and task.images and not has_vision(args, model_configs.get(model)):
                 missing = ["image input (mmproj= in the model file, or --vision)"]
             if missing:

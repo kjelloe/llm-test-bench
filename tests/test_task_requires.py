@@ -43,3 +43,13 @@ def test_a_model_has_vision_with_an_mmproj_or_the_flag():
     assert not has_vision(llama, ModelConfig("m", "m.gguf", {}))
     assert has_vision(SimpleNamespace(backend="openai-ext", vision=True), None)
     assert not has_vision(SimpleNamespace(backend="openai-ext", vision=False), None)
+
+
+def test_short_temp_space_is_reported(monkeypatch, tmp_path):
+    import shutil as _sh
+    from lib import tasks
+    monkeypatch.setattr(tasks.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(_sh, "disk_usage", lambda p: _sh._ntuple_diskusage(10, 9, int(0.5 * 2**30)))
+    assert "0.5 GB free" in tasks.tmp_space_short()
+    monkeypatch.setattr(_sh, "disk_usage", lambda p: _sh._ntuple_diskusage(10, 0, 50 * 2**30))
+    assert tasks.tmp_space_short() is None
