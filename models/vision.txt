@@ -11,7 +11,7 @@ inkling-2-mini-vision  Inkling-2-Mini-UD-Q4_K_M.gguf  ngl=999,no_mmap,cache_type
 # 3×24 GB, llama.cpp master (I2T: LLAMA_SERVER_BIN=~/GIT/llama.cpp-msgfix/build/bin/llama-server, master2 + the Anthropic
 # tool-result fix; the bench itself uses /v1/chat/completions, so master2 works too). Added 2026-12-01.
 # GGUF deleted from the rig 2026-12-02 (disk, for Xing4.1); ./fetch-hf.sh restores it from the hf: repo below.
-qwen3.8-flash-next-coder-vision  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,mmproj=mmproj-Qwen3.8-Flash-Next-BF16.gguf  hf:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF
+qwen3.8-flash-next-coder-vision  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,mmproj=mmproj-Qwen3.8-Flash-Next-BF16.gguf  hf:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF  # mmproj deleted 2026-12-08 (model off the disk; scores kept)
 # NVIDIA Nemotron-3.5-Super-VL-120B-A12B (2026-10-12; hybrid Mamba MoE, 12B active; licence openmdw-1.1), unsloth UD-Q3_K_XL 65.8 GB
 # DELETED 2026-12-02 (t91: vision mean 0.23, no upgrade): nemotron-3.5-super-vl  NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-Q3_K_XL-00001-of-00003.gguf  fit=on,fit_target=512,flash_attn,batch_size=2048,ubatch_size=2048,max_ctx=131072,mmproj=mmproj-Nemotron-3.5-Super-VL-120B-A12B-BF16.gguf  hf:unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
 # Scout 2026-12-02 (llama.cpp master2):
