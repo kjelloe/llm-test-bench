@@ -28,9 +28,9 @@
 
 # ── Confirmed 24 GB — fit fully on 16 GB at same quant ───────────────────────
 # MULTIHOP: chain_5 PASS (109 tok/s), cross_5 PASS (84 tok/s). Full 5/5 multihop.
-gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF
+gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # MULTIHOP: chain_5 PASS (54 tok/s), cross_5 FAIL → "oncall-emea-w-crit" (wrong criticality). 4/5 multihop.
-qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-14B-Instruct-GGUF
+qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-14B-Instruct-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # jashepp Ornith-1.5-9B — CONFIRMED 2026-08-28, single RTX 4090 (24 GB, quality data portable —
 # speed is not): 17/19 coding at 79.3 tok/s avg — fastest confirmed model in this tier by a wide

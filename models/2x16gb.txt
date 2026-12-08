@@ -53,7 +53,7 @@
 qwen3.5:27b  Qwen_Qwen3.5-27B-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=q8_0,cache_type_v=q8_0,flash_attn,batch_size=512,ubatch_size=128,thinking,max_ctx=131072  hf:bartowski/Qwen_Qwen3.5-27B-GGUF
 # f16 KV is mandatory here (precision canary). ~17 GB of weights plus f16 KV is why max_ctx is 65536
 # and not 131072: dense 27B f16 KV runs ~3.75 GB at 32k, so 64k already costs ~7.5 GB of the 32.
-qwen3.6:27b  Qwen_Qwen3.6-27B-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:bartowski/Qwen_Qwen3.6-27B-GGUF
+qwen3.6:27b  Qwen_Qwen3.6-27B-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:bartowski/Qwen_Qwen3.6-27B-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # The strongest coder in the repo (19/19). Its own GGUF metadata caps context at 32768 whatever you
 # ask for — confirmed at 24, 48 and 72 GB, so it is not a VRAM limit and 32 GB will not change it.
 qwen2.5-coder:32b-q4  Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=q8_0,cache_type_v=q8_0,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-32B-Instruct-GGUF
@@ -62,11 +62,11 @@ devstral-small-2  Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf  ngl=999,no_mma
 #
 # ── MoE, the fast end (all fit with large context at 32 GB) ───────────────────
 # QAT Q4_0: no Ampere+ requirement, 18/19 coding, 4/4 web, completes the L6 stepped chain at 32k ctx.
-gemma4:26b-qat  gemma-4-26B-A4B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:lmstudio-community/gemma-4-26B-A4B-it-QAT-GGUF
-glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF
+gemma4:26b-qat  gemma-4-26B-A4B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:lmstudio-community/gemma-4-26B-A4B-it-QAT-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
+glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # Coder fine-tune that also passes web 4/4 (unusual for one) and 6/6 context to 256k on ONE 24 GB
 # card; fails node_para_entities. 16.5 GB.
-tiel-coder:35b  Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF
+tiel-coder:35b  Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf  ngl=999,no_mmap,tensor_split=1|1,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 #
 # ── The big one: 180B MoE paged from NVMe, now with two cards ─────────────────
 # Same 104 GB file as qwen3.8-flash-next-16gb in candidates.txt, which scored 37/38 eligible at

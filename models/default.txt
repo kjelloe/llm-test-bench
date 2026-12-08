@@ -45,21 +45,21 @@ noctrex-qwen3.6:35b  Qwen3.6-35B-A3B-MTP-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_t
 # SURPRISE: passes node_para_entities (L5) + node_para_combat (L6) while failing both L5 coding tasks.
 # REGRESSION (llama-server 10094): python_config_loader FAIL — CONFIRMED 2026-07-23 re-run. Was PASS on 10093 and prior.
 # ⚠ hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF went GONE per the 2026-09-07 scout — file already downloaded and safe locally (allmodels/GLM-4.7-Flash-MXFP4_MOE.gguf), no longer fetchable fresh if ever lost.
-glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF
+glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # ~197 tok/s — semi-thinking; results variable on complex tasks (non-deterministic reasoning length)
-gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF
+gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # ~147 tok/s — MoE thinking; known ceiling: python_hashmap + python_tokenizer TESTS_STILL_FAIL
 # GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3.5:35b  Qwen_Qwen3.5-35B-A3B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking  hf:bartowski/Qwen_Qwen3.5-35B-A3B-GGUF
 
 # *83 tok/s — dense 14B Q4_K_M; lightweight baseline; 27/37 Skill L2; passes both L5 coding tasks
-qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-14B-Instruct-GGUF
+qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-14B-Instruct-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # *44 tok/s — 35/37, Skill L5; best single-GPU quality on 10094 binary; no Ampere+ requirement
 # f16 KV REQUIRED — q8_0 KV causes python_hashmap FAIL (_EMPTY omission at precision boundary)
-qwen3.6:27b  Qwen_Qwen3.6-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:bartowski/Qwen_Qwen3.6-27B-GGUF
+qwen3.6:27b  Qwen_Qwen3.6-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:bartowski/Qwen_Qwen3.6-27B-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # ~45 tok/s — Gated DeltaNet hybrid 27B; PERFECT 19/19 coding + 4/4 web + 4/4 L6-stepped +
 # node_paratrooper (L6-full, the only model confirmed to pass it — see CLAUDE.md for the full
@@ -71,7 +71,7 @@ qwen3.8:27b  Qwen3.8-27B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_typ
 # ~36 tok/s — dense 31B MXFP4 Q8_0-Imatrix ~16.4 GB; 19/19 coding PERFECT + 4/4 web PERFECT
 # Only single-24GB model passing python_fastapi_endpoint (field_validator + .strip()). Skill L4.
 # Fails node_para_entities (L5 step 3) + node_paratrooper. max_ctx=32768 (f16 KV + dense 31B).
-equinox:31b  Equinox-31B-MXFP4_Q8_0-Imatrix.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:jashepp/Equinox-31B-i1-MXFP4-GGUF
+equinox:31b  Equinox-31B-MXFP4_Q8_0-Imatrix.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:jashepp/Equinox-31B-i1-MXFP4-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # ~17 tok/s single-GPU (CPU offload) — hybrid RAM+GPU; thinking model; quality reference for complex tasks
 # For fully GPU-resident 3×24 GB run (~55 tok/s), use models/3x24gb.txt instead.

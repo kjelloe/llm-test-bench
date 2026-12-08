@@ -72,8 +72,8 @@ noctrex-qwen3.6:35b  Qwen3.6-35B-A3B-MTP-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_t
 # MULTIHOP: chain_5 FAIL → "45" (sibling confusion); cross_5 FAIL → "oncall-emea-w-crit" (wrong criticality). 3/5 multihop.
 #   RL fine-tune introduces same retrieval errors as coder fine-tunes despite Qwen3.6 base (which passes both via noctrex).
 quest:35b  QUEST-35B-RL-MTP-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:noctrex/QUEST-35B-RL-MXFP4_MOE-GGUF
-gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF
-qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-14B-Instruct-GGUF
+gpt-oss:20b  gpt-oss-20b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=131072  hf:unsloth/gpt-oss-20b-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
+qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:bartowski/Qwen2.5-Coder-14B-Instruct-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # qwen3-30b:2507: Q4_K_M A3B MoE (~17 GB); CONFIRMED 2026-07-03 37-task full run: 32/37 at ~163 tok/s.
 # July 2026 re-instruction fine-tune of Qwen3-30B-A3B-Instruct. Skill L4.
 # Passes: all L1–L4 coding, python_dijkstra (L5), all web (except fastapi_endpoint), node_para_core/turret/combat, context_8k–64k, multihop 3/3.
@@ -111,7 +111,7 @@ qwen3-coder:30b  Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache
 #   unchanged), but ~103-117 tok/s here vs the ~129.3 tok/s baseline above, despite a commit in
 #   that range (c350a40bb) specifically targeting this model's flash-attention shape. One data
 #   point; worth rechecking whether it's this specific commit range or general binary drift.
-gemma4:26b-qat  gemma-4-26B-A4B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:lmstudio-community/gemma-4-26B-A4B-it-QAT-GGUF
+gemma4:26b-qat  gemma-4-26B-A4B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:lmstudio-community/gemma-4-26B-A4B-it-QAT-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # glm4.7-flash: MXFP4 MOE (~16 GB); CONFIRMED 2026-06-26 full 33-task run: 29/33, 110.9 tok/s avg.
 # Passes ALL L1–L4 tasks (on prior binary). Fails python_dijkstra (L5), python_hashmap (L5), node_paratrooper (L6-full), context_256k (capability gap — wrong answer after 476s, not OOM).
 # REGRESSION (llama-server 10094): python_config_loader FAIL — CONFIRMED 2026-07-23. Was PASS on prior binary.
@@ -123,7 +123,7 @@ gemma4:26b-qat  gemma-4-26B-A4B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f
 # MULTIHOP: chain_5 PASS (60 tok/s); cross_5 FAIL → "oncall-emea-c-crit" (wrong REGION, not just criticality). 4/5 multihop.
 #   glm4.7-flash uniquely fails cross_5 with wrong region (EMEA-CENTRAL) rather than wrong criticality — different attribute confusion than other models.
 # ⚠ hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF went GONE per the 2026-09-07 scout — file already downloaded and safe locally (allmodels/GLM-4.7-Flash-MXFP4_MOE.gguf), no longer fetchable fresh if ever lost.
-glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF
+glm4.7-flash  GLM-4.7-Flash-MXFP4_MOE.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:noctrex/GLM-4.7-Flash-MXFP4_MOE-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # GGUF deleted from the rig 2026-12-02 (disk); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3.5:35b  Qwen_Qwen3.5-35B-A3B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,thinking  hf:bartowski/Qwen_Qwen3.5-35B-A3B-GGUF
 # MULTIHOP: chain_5 FAIL → "30" (top-down scan); cross_5 PASS (93 tok/s). 4/5 multihop (confirms retrieval error is NOT thinking-model specific).
@@ -143,7 +143,7 @@ qwen2.5-coder:32b-q4  Qwen2.5-Coder-32B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,ca
 # max_ctx=32768: context_64k/128k/256k and multihop/distractor → SKIPPED_CTX. For 64k+ use 2×24 GB.
 # f16 KV (unknown architecture — safe default). 4090 power spikes to 350W TDP (normal for dense 31B fully GPU-resident).
 # MULTIHOP: chain_5 PASS (28 tok/s); cross_5 PASS (27 tok/s). 5/5 multihop (confirmed 2026-08-15). Dense architecture universally handles both tasks.
-equinox:31b  Equinox-31B-MXFP4_Q8_0-Imatrix.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:jashepp/Equinox-31B-i1-MXFP4-GGUF
+equinox:31b  Equinox-31B-MXFP4_Q8_0-Imatrix.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=32768  hf:jashepp/Equinox-31B-i1-MXFP4-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 # gemma4:31b-qat: Dense 31B QAT (lmstudio-community, Q4_0, 16.4 GB, single RTX 4090). No Ampere+ requirement.
 # CONFIRMED 2026-07-24: 18/19 coding + 4/4 web PERFECT + 3/4 l6 stepped at ~40-42 tok/s.
 # Coding FAIL: node_csv_parser (L3, ESM 'export function parseCSV' syntax conflict — consistent gap).
@@ -275,7 +275,7 @@ ornith:1.5-35b  Ornith-1.5-35B-A3B-MXFP4_MOE_Q8_0-Imatrix.gguf  ngl=999,no_mmap,
 # PASS, entities FAILS cleanly at ctx=32768 — not a stepped-chain completer). CONFIRMED context:
 # 6/6 PASS 8k-256k, including 256k on a single GPU (86-104 tok/s). Multihop: 3/5 (forward/
 # reverse/distractor PASS; chain_5 and cross_5 FAIL — same profile as ornith:1.5-35b).
-tiel-coder:35b  Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF
+tiel-coder:35b  Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128  hf:peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF  # off the disk 2026-12-08 (scores kept; fetch-hf.sh restores)
 
 # Ornith-1.0-35B (ornith-ai) — new sibling of ornith:1.5-35b, found via scout 2026-09-23.
 # CONFIRMED 2026-09-25, single RTX 3090 (24 GB): 8/10 spot check at 131.3 tok/s. FAILS:
