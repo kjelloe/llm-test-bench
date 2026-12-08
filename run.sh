@@ -21,6 +21,9 @@ if [[ "${BENCH_NO_LOG:-0}" -eq 0 ]]; then
     ln -s "$(basename "$_LOG_FILE")" "$_LOG_DIR/.run-latest.$$" && mv -fT "$_LOG_DIR/.run-latest.$$" "$_LOG_DIR/run-latest.log"
 fi
 
+# temp files on the main disk: /tmp under WSL is a RAM disk other jobs fill (2026-12-08: a full /tmp failed every C# task)
+if [[ -z "${TMPDIR:-}" ]]; then export TMPDIR="$HOME/.cache/bench-tmp"; mkdir -p "$TMPDIR"; fi
+
 _RUN_START=$(date +%s)
 echo "Started: $(date '+%Y-%m-%d %H:%M:%S')"
 
