@@ -29,8 +29,9 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 ## The lane (switched 2026-12-08)
 
 - The helper lane is now **Qwen4-35B-A3B on Strata v0.2.27, one GPU (GPU0), 4 slots × 64k, int8 KV, reasoning off unless the client
-  asks** (`llm-service-provider`: `presets/strata.json`, `config/gateway.ini` active = strata, `[effort]` defaults removed). It comes
-  up whenever no benchmark step runs; rollback to gpt-oss:120b: `bin/llmctl backend llama` after restoring `[effort]` (comments say how).
+  asks**, as llm-service-provider's profile **`rig-qwen4`** (selected by the gitignored `config/profile`; the repo default stays
+  gpt-oss on llama.cpp). It comes up whenever no benchmark step runs; rollback to gpt-oss:120b: empty `config/profile`, then
+  `bin/llmctl restart all`.
 - Still to do: verify it through the gateway once it is up (`bin/llmctl smoke`, `bin/llmctl selftest`); tell the allies the lane
   model changed (`qwen4-capabilities.md` is the text to point them to); the gateway's automatic reasoning-on rule for C# requests
   (`qwen4-lane-plan.md` step 3b) is not built — allies ask for reasoning themselves.
