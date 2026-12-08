@@ -2617,8 +2617,9 @@ time includes queueing.
   | GLM-5.1 (Chutes, fp8) | 9/10 | 0.79 (21) | 0.75 | **0.91 (13)** | 0.86 (8) | 0.56 (4/9) | 0/16 (24k; 48k re-run unpaid) | $9.47 |
   | Kimi K2.6 (DeepInfra/Chutes, fp4/int4) | 9/10 | 0.62 (16) | 0.75 | 0.52 (6) | 0.30 (3) | 0.34 (2/9) | 0/15 (24k) | $14.11 |
   | DeepSeek-V4-Pro, repeat at 48k (2026-12-07) | — | 0.74 (19) | 0.98 | 0.72 (7) | 0.89 (8) | — | — | $4.13 |
-  | GLM-5.1, repeat at 48k | — | 0.70 (19) | 0.75 | 0.84 (12) | running | — | — | $2.51 |
-  | **Means of two runs** | | **DeepSeek 0.77, GLM-5.1 0.75** | | **GLM-5.1 0.87, DeepSeek 0.75** | DeepSeek 0.89 | | | |
+  | GLM-5.1, repeat at 48k | — | 0.70 (19) | 0.75 | 0.84 (12) | 0.86 (8) | — | — | $3.3 |
+  | **Means of two runs** | | **DeepSeek 0.77, GLM-5.1 0.75** | | **GLM-5.1 0.87, DeepSeek 0.75** | DeepSeek 0.89, GLM-5.1 0.86 | | | |
+  | **Kimi K2.7-code** (CoreWeave, int4; 48k, 2026-12-07) | — | 0.78 (21) | 0.97 | 0.68 (10) | — | — | — | $3.11 |
   | MiniMax-M3 (DeepInfra/Parasail, fp8; 48k) | — | 0.56 (14) | 0.70 | 0.51 (6) | 0.74 (7) | — | — | $1.86 |
   | GLM-4.7 (DeepInfra, fp4; 48k from the start) | 8/10 (8k) | 0.45 (11) | 0.72 | 0.51 (6) | 0.56 (5) | — | — | $3.06 |
   | *Qwen4-35B-A3B, Strata, reasoning 32k, one 4090* | 10/10 | 0.88 (4 runs) | — | 0.70 (4 runs) | 0.77 (2 runs) | 4-5/9 | 0.70 (9/16) | local |
@@ -2627,8 +2628,10 @@ time includes queueing.
   ahead on gamedev and image code. Out-of-budget answers are the hosted models' weak point: 20-46 per model even after the 48k
   re-run (GLM-4.7 46 of 59 at 48k), and the image tasks (long Three.js/Blender files) run past 48k almost always. **Hosted
   answers are not repeatable**: the accidental second GLM-5.1 / DeepSeek pass (or-cmp1.json) gave 0 of 59 identical answers,
-  10-15 pass flips, gamedev ±0.06 — read single hosted runs within that. Total spend $39.09 of $40 (the 48k image re-runs for
-  GLM-5.1 and Kimi, MiniMax-M3 and Kimi K2.7-code were not run: no credit; the HTTP 402 records are in `output/stale/`).
+  10-15 pass flips, gamedev ±0.06 — read single hosted runs within that. First $40 spent by 2026-12-07 02:17 (the
+  HTTP 402 records are in `output/stale/`); a second $25 (user, 2026-12-07) went only on comparisons with Qwen4: the GLM-5.1 /
+  DeepSeek repeats, MiniMax-M3, Rust repeats and Kimi K2.7-code (~$11; ~$14 left, no hosted runs planned). The 48k image re-runs
+  for GLM-5.1 and Kimi were skipped on purpose: image answers ran past 48k for every hosted model.
 
 #### What NOT to do
 
