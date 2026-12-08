@@ -100,5 +100,7 @@ qwen3.8:27b-byteshape  Qwen3.8-27B-IQ4_XS-3.84bpw.gguf  ngl=999,no_mmap,cache_ty
 # gemma4:31b-qat: 35/36 default, gamedev 0.73, the single-GPU C# leader.
 gemma4:31b-qat  gemma-4-31B-it-QAT-Q4_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:lmstudio-community/gemma-4-31B-it-QAT-GGUF
 # qwen4:35b-a3b (2026-12-04, t113 on one 24 GB 4090): default 38/39 incl. 256k, gamedev 0.72, Rust 0.77, ~130 tok/s; Q4_K_M 36 GB with
-# --fit keeps the n-gram table in RAM, so 32 GB holds more of it (untested on a 32 GB card). Needs llama.cpp master3.
+# --fit keeps the n-gram table in RAM, so 32 GB holds more of it (untested on a 32 GB card). Needs llama.cpp master3. For reasoning
+# work prefer unsloth UD-Q4_K_XL (24gb.txt qwen4:35b-a3b-ud: gamedev 0.92 with --think 32k on llama.cpp, t131).
 qwen4:35b-a3b  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
+qwen4:35b-a3b-ud  qwen4-unsloth/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:unsloth/Qwen4-35B-A3B-GGUF

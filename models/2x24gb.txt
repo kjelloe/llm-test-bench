@@ -418,3 +418,6 @@ llama3.3:70b  Llama-3.3-70B-Instruct-Q4_K_S.gguf  ngl=999,no_mmap,tensor_split=1
 # GPUs, 36), 33 GB VRAM; only node_paratrooper fails. Full set only run on 3×24 GB (38/39).
 # GGUF deleted from the rig 2026-12-02 (disk, for Xing4.1); ./fetch-hf.sh restores it from the hf: repo below.
 qwen3.8-flash-next-coder  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  fit=on,fit_target=512,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=1024,ubatch_size=512,thinking  hf:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF
+
+# ---- Qwen4-35B-A3B (2026-12-08): fits ONE 24 GB card; a split adds nothing (3 GPUs: 65 vs 111-130 tok/s, t121). Use the 24gb.txt
+# entries (unsloth UD-Q4_K_XL for reasoning work). On this rig it is the helper lane (Strata, GPU0) since 2026-12-08.

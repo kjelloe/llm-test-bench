@@ -15,3 +15,5 @@ qwen4-strata-balanced  -  max_ctx=65536  hf:strata-engine/Qwen4-35B-A3B-Strata  
 #   200k 23/24, context to 256k), -k8v4.json (aborted twice at 200k); lane: qwen4-strata-2gpu-p4.json (int8, tested <128k), -p4-fp16.json.
 # qwen4-strata-low.json (2026-12-07): reasoning_effort low (Strata's qwen4 dialect), for t130. qwen4-strata-128k.json's 131,072 window refuses the
 # ctxcode "128k" prompts (134-136k Strata tokens): use a 196,608+ window for those.
+# qwen4-strata-low (t130, 2026-12-08): effort low = high on Strata (gamedev 0.86, fastengine 0.70, same tokens). The lane's own config lives in
+# llm-service-provider profiles/rig-qwen4/strata.json (model_name must not be a Strata catalog name; reasoning_effort none, not off).
