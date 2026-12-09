@@ -40,7 +40,8 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 
 Structured output on Strata is validated, not constrained; the schema check was off (missing `jsonschema`) — the lane now runs on
 its own venv with it (restart when the lane is quiet), the gateway re-asks schema misses and returns 422 instead of 502, and
-`qwen4-strata` is a lane alias. Clients still validate. Constrained decoding would need a Strata feature: a possible upstream ask,
+`qwen4-strata` is a lane alias; since 2026-12-09 (second report) a failed check's 422 carries the last reply, and a request can
+opt out (`"strict": false` / `X-AW-Structured: passthrough`). Clients still validate. Constrained decoding would need a Strata feature: a possible upstream ask,
 the user's call.
 
 ## Later (not queued)
