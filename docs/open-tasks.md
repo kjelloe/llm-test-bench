@@ -44,6 +44,23 @@ its own venv with it (restart when the lane is quiet), the gateway re-asks schem
 opt out (`"strict": false` / `X-AW-Structured: passthrough`). Clients still validate. Constrained decoding would need a Strata feature: a possible upstream ask,
 the user's call.
 
+## Queued
+
+- **t132 (2026-12-09, waits for a quiet PC):** Strata v0.2.29 vs v0.2.27 with Qwen4 on GPU1 (RTX 3090; the lane keeps GPU0): spot ×2
+  (2nd reversed: repeatability), gamedev + fastengine once each. v0.2.29 built in its own worktree `~/GIT/Strata-0229`. Decides
+  whether the lane moves to v0.2.29 (user's call).
+
+## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
+
+1. Ternary-Bonsai-2.5-27B `Q2_0` (prism-ml, 7.7 GB, stock llama.cpp) and MiniCPM5-15B-A2.5B (openbmb, Q4_K_M 9.1 GB): spot, then the
+   default set if they pass — the 8 GB and 12 GB tier picks. ~1 h each on a 3090 + ~17 GB of downloads.
+2. ISTA-DASLab Qwen4-35B-A3B GSQ-RCO IQ3_S (16.6 GB + the n-gram file Q8_0 21.8 GB, in RAM) vs our Q2_K on spot, gamedev, ctxcode —
+   the 16 GB-tier Qwen4. ~2 h + 38 GB.
+3. Strata's two-GPU verify crash on the two 3090s with `--conversation-cache-mib 0`, then with the cache on: the evidence the
+   upstream draft (`docs/strata-2gpu-verify-crash.md`) lacks. ~1.5 h, GPU0 untouched.
+4. Hosted ceiling: one frontier model on gamedev (~$10-20, sends task content out) — needs the user's go-ahead at the time.
+5. A 4th/5th Qwen4 reasoning run, only if a decision hangs on ±0.03.
+
 ## Later (not queued)
 
 - A fourth Qwen4 reasoning run is done (means of four); a fifth only if a decision hangs on ±0.03.
