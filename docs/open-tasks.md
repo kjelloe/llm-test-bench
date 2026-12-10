@@ -64,6 +64,9 @@ the user's call.
 5. A 4th/5th Qwen4 reasoning run, only if a decision hangs on ±0.03.
 6. Re-check Strata's two-GPU verify crash on **v0.2.29** first (two 3090s, ~1 h, no lane impact); if it is gone, the long-context
    two-GPU option is usable and nothing needs reporting (replaces item 3's order: v0.2.29 first, then the cache on/off test).
+8. Qwen4 with more active experts: our GGUF on llama.cpp with `--override-kv qwen4exp.expert_used_count=int:12/16` on a 3090 (spot +
+   gamedev): does quality rise (A10B beat A3B before) and at what speed? No download. (Prompted by Veloxy-Qwen4-35B-A9B, 12-10.)
+9. Nanbeige4.3-3B (looped 3B agentic, GGUF ~2 GB): spot, with item 1's small-tier candidates.
 7. Remove the v0.2.27 worktree `~/GIT/Strata-main` after about a week on v0.2.29 (it is the lane's rollback until then).
 
 ## Later (not queued)
