@@ -46,7 +46,7 @@ the user's call.
 
 ## Queued
 
-- **t132 (2026-12-09, waits for a quiet PC):** Strata v0.2.29 vs v0.2.27 with Qwen4 on GPU1 (RTX 3090; the lane keeps GPU0): spot ×2
+- **t132 (2026-12-09, waits for "nothing besides the lane": load < 8 for 10 min and both 3090s free — the lane alone keeps load ~5.5):** Strata v0.2.29 vs v0.2.27 with Qwen4 on GPU1 (RTX 3090; the lane keeps GPU0): spot ×2
   (2nd reversed: repeatability), gamedev + fastengine once each. v0.2.29 built in its own worktree `~/GIT/Strata-0229`. Decides
   whether the lane moves to v0.2.29 (user's call).
 
