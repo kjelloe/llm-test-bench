@@ -58,6 +58,9 @@ Logs: `~/GIT/Strata-data/bench/qwen4-strata-2gpu-256k.log` (int8, faults at line
 
 ## Suggested next checks (not run yet)
 
+0. Re-check on v0.2.29 first (the lane moved to it 2026-12-10; ~430 Qwen4 engine commits since v0.2.27): the fault may already be fixed
+   there, and an upstream report should name the current version.
+
 1. Same two-GPU fp16 config with **`--conversation-cache-mib 0`** (no parked conversations) on the 128k/200k tasks: if the faults stop, the
    park/restore path on a layer split is the trigger.
 2. `--conversation-cache-swap-block-mib` / `--prompt-cache 0` variants, if 1 is inconclusive.
