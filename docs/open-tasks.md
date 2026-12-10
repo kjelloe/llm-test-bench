@@ -47,7 +47,8 @@ the user's call.
 ## Queued
 
 - **t132 done 2026-12-10:** Strata v0.2.29 is 1.3-2.2× faster than v0.2.27 for Qwen4 on a 3090 at equal quality (within noise).
-  Next step if wanted: the lane config on v0.2.29 on GPU1 (selftest, 4-slot soak), then switch the lane (short restart; user's call).
+  **Done 2026-12-10:** t133 (the lane setup on v0.2.29 on GPU1) passed everything; the GPU0 lane runs v0.2.29 since 13:45 (smoke 15/15,
+  selftest OK). Rollback: Strata-main (v0.2.27) in the profile.
 
 ## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
 

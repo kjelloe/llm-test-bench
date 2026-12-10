@@ -638,7 +638,7 @@ traffic being served through the tunnel. Coordinate before launching a benchmark
 via `llmctl stop backend` there would interrupt a live remote pipeline, so don't do that
 unilaterally — check with whoever/whatever depends on it first).
 
-**Since 2026-12-08 the rig's lane is Qwen4-35B-A3B on Strata, GPU0 only** (llm-service-provider profile `rig-qwen4`, selected by
+**Since 2026-12-08 the rig's lane is Qwen4-35B-A3B on Strata (v0.2.29 since 2026-12-10, t133), GPU0 only** (llm-service-provider profile `rig-qwen4`, selected by
 its gitignored `config/profile`; 4 slots × 64k, int8 KV, reasoning off unless asked; `qwen4-lane-plan.md`, `qwen4-capabilities.md`).
 **GPU1 and GPU2 (the 3090s) are free while it serves:** a single-GPU benchmark there (`--single-gpu 1` / `2`, or a Strata config with
 `gpu: [1]`) needs no lane window; anything on GPU0 or across GPUs still goes through `./lanes-window.sh`. **The lane must stay up
