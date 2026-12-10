@@ -46,6 +46,9 @@ the user's call.
 
 ## Queued
 
+- **t134 (2026-12-10):** the lane's quality on Strata v0.2.29 on the 4090: spot + gamedev + fastengine, reasoning off and on
+  (32k), in lane windows of ~1 h (`lanes-window.sh`).
+
 - **t132 done 2026-12-10:** Strata v0.2.29 is 1.3-2.2× faster than v0.2.27 for Qwen4 on a 3090 at equal quality (within noise).
   **Done 2026-12-10:** t133 (the lane setup on v0.2.29 on GPU1) passed everything; the GPU0 lane runs v0.2.29 since 13:45 (smoke 15/15,
   selftest OK). Rollback: Strata-main (v0.2.27) in the profile.
@@ -60,6 +63,9 @@ the user's call.
    upstream draft (`docs/strata-2gpu-verify-crash.md`) lacks. ~1.5 h, GPU0 untouched.
 4. Hosted ceiling: one frontier model on gamedev (~$10-20, sends task content out) — needs the user's go-ahead at the time.
 5. A 4th/5th Qwen4 reasoning run, only if a decision hangs on ±0.03.
+6. Re-check Strata's two-GPU verify crash on **v0.2.29** first (two 3090s, ~1 h, no lane impact); if it is gone, the long-context
+   two-GPU option is usable and nothing needs reporting (replaces item 3's order: v0.2.29 first, then the cache on/off test).
+7. Remove the v0.2.27 worktree `~/GIT/Strata-main` after about a week on v0.2.29 (it is the lane's rollback until then).
 
 ## Later (not queued)
 
