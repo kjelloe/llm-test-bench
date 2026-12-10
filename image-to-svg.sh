@@ -2,7 +2,7 @@
 # Trace any picture as an editable SVG with Unlimited-SVG (baidu, MIT; 0.5B active, one GPU, seconds per picture).
 #   ./image-to-svg.sh <picture.png|jpg> <out.svg> [--photo]
 # --photo: temperature 0.6 (photos); default 0.3 (drawings, flat art). Greedy decoding loops on most pictures (its README).
-# Needs a free GPU (I2T_GPU, default 0) — on this rig wrap it in ./lanes-window.sh while the lane is up — and llama.cpp with
+# Needs a free GPU (I2T_GPU, default 1: the helper lane holds GPU0 on this rig, the two 3090s are free) and llama.cpp with
 # the DeepSeek-OCR path (I2T_LLAMA_SERVER, default ~/GIT/llama.cpp-master2). Models in allmodels/ (Unlimited-SVG-Q8_0.gguf +
 # mmproj-Unlimited-SVG-F16.gguf). Up to three seeds if an answer hits the token cap. Prints a JSON line with tokens and seconds.
 set -euo pipefail
@@ -11,7 +11,10 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 IN=$(realpath "$1") OUT=$2 TEMP=0.3
 [ "${3:-}" = --photo ] && TEMP=0.6
 BIN=${I2T_LLAMA_SERVER:-$HOME/GIT/llama.cpp-master2/build/bin/llama-server}
-MD=$HERE/allmodels PORT=${I2T_PORT:-8096} GPU=${I2T_GPU:-0}
+MD=$HERE/allmodels PORT=${I2T_PORT:-8097} GPU=${I2T_GPU:-1}
+# The helper lane holds GPU0 (since 2026-12-08); a GPU that already holds a model would run out of memory: refuse with a hint.
+used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -i "$GPU" 2>/dev/null || echo 0)
+[ "${used:-0}" -lt 2000 ] || { echo "GPU $GPU already uses ${used} MiB (the lane, or a benchmark): pick another with I2T_GPU=1 or 2" >&2; exit 3; }
 SC=$HERE/task_data/_shared/ThreeScorer
 if curl -s -o /dev/null "http://127.0.0.1:$PORT/health"; then echo "ERROR port $PORT is taken" >&2; exit 1; fi
 TMP=$(mktemp -d)

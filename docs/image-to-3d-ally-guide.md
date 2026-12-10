@@ -5,16 +5,22 @@ Background and numbers: `docs/image-to-3d-findings.md`. All paths are on the 3-G
 
 ## Before you start: the GPU
 
-Both steps that need a model (tracing, TRELLIS.2) need a free GPU, and on this rig the helper lane (gpt-oss:120b) normally holds
-all three. **Do not stop the lane yourself** (other agents use it). Either ask the operator for a window, or wrap the command so it
-waits for a quiet lane and restarts it afterwards:
+Both steps that need a model (tracing, TRELLIS.2) need a GPU of their own. **Since 2026-12-08 the helper lane (Qwen4-35B-A3B)
+holds only GPU0, so the two RTX 3090s (GPU1, GPU2) are free for these tools: no lane window needed.** Both scripts default to
+GPU1 (`I2T_GPU=1`) and refuse a GPU that already holds a model; use `I2T_GPU=2` if GPU1 is busy (a benchmark, or another agent).
+**Never use GPU0 and never stop the lane** (other agents use it).
 
 ```bash
-cd ~/GIT/llm-test-bench && ./lanes-window.sh -- ./image-to-svg.sh /path/picture.png /path/out.svg
+cd ~/GIT/llm-test-bench && ./image-to-svg.sh /path/picture.png /path/out.svg          # GPU1, port 8097
+I2T_GPU=2 ./image-to-mesh.sh /path/picture.png /path/out.glb                           # GPU2
 ```
 
-`lanes-window.sh` waits until no helper request has arrived for 30 minutes, stops the lane, runs the command, and starts the
-lane again even on failure. Tracing takes seconds, TRELLIS.2 about a minute, so batch your pictures into one window.
+`image-to-svg.sh` starts its own small llama-server on port 8097 (`I2T_PORT` to change it if two agents trace at once). Tracing
+takes seconds, TRELLIS.2 about a minute.
+
+**The lane cannot read pictures** (it runs without its vision encoder: a request with an image gets HTTP 400). So do not send
+the picture to `local-strong`; send text: your own description of the picture (shapes, sizes, colours, parts — the best-scoring
+route in our tests) or the traced SVG, and ask for Three.js or Blender code.
 
 ## Route B: picture → SVG → code you write (editable, procedural)
 
@@ -73,7 +79,7 @@ or in a viewer yourself.
 When you need a believable 3D object fast and do not need code:
 
 ```bash
-./lanes-window.sh -- ./image-to-mesh.sh picture.png out.glb       # ~1-2 min; I2T_SEED to vary
+./image-to-mesh.sh picture.png out.glb       # ~1-2 min on GPU1; I2T_SEED to vary
 ```
 
 Expect: the right shape (0.84-0.85 silhouette on our test drawings, a recognisable Spitfire from one photo), textures darker than
