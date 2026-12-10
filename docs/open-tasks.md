@@ -28,7 +28,7 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 
 ## The lane (switched 2026-12-08)
 
-- The helper lane is now **Qwen4-35B-A3B on Strata v0.2.27, one GPU (GPU0), 4 slots × 64k, int8 KV, reasoning off unless the client
+- The helper lane is now **Qwen4-35B-A3B on Strata (v0.2.29 since 2026-12-10), one GPU (GPU0), 4 slots × 64k, int8 KV, reasoning off unless the client
   asks**, as llm-service-provider's profile **`rig-qwen4`** (selected by the gitignored `config/profile`; the repo default stays
   gpt-oss on llama.cpp). It comes up whenever no benchmark step runs; rollback to gpt-oss:120b: empty `config/profile`, then
   `bin/llmctl restart all`.
