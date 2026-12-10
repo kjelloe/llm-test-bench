@@ -17,3 +17,5 @@ qwen4-strata-balanced  -  max_ctx=65536  hf:strata-engine/Qwen4-35B-A3B-Strata  
 # ctxcode "128k" prompts (134-136k Strata tokens): use a 196,608+ window for those.
 # qwen4-strata-low (t130, 2026-12-08): effort low = high on Strata (gamedev 0.86, fastengine 0.70, same tokens). The lane's own config lives in
 # llm-service-provider profiles/rig-qwen4/strata.json (model_name must not be a Strata catalog name; reasoning_effort none, not off).
+# t132 (2026-12-10, RTX 3090): Strata v0.2.29 (~/GIT/Strata-0229, build only `--target strata`) runs Qwen4 1.3-2.2x faster than v0.2.27
+# (spot 237 vs 110 tok/s, gamedev+fastengine 184 vs 146) at equal quality; configs qwen4-strata-0229-gpu1.json / -0227-gpu1.json.
