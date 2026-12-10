@@ -857,6 +857,23 @@ without `.venv/bin` on PATH it falls back to bare `python3`, which is the same p
 interpreter from failure mode (1). `run.sh` always sources the venv first, so this never affects
 real benchmark runs — it only bites ad hoc `pytest` invocations that skip activation.
 
+**What the test suite needs from outside this repo** (checked 2026-12-10). Only the venv is required: on a fresh clone the suite
+passes, and every test below skips itself when its dependency is missing, except the two package caches at the end.
+
+| Dependency | Used by | Without it |
+|---|---|---|
+| `~/GIT/CarrierDominion` | `test_ctxcode.py`: regenerating the ctxcode padding byte for byte (the padding itself is committed) | skipped |
+| `~/GIT/bj-engine` | `test_rust_tasks.py`: regenerating Rust fixtures from bj-engine's code | skipped |
+| `~/GIT/boombrawl/node_modules/playwright-core` | `test_unity_shim_sync.py`, `test_rust_tasks.py`: re-rendering fixtures in Chromium (CSS colour/flex, three.js output colour, audio ramps) | skipped |
+| `~/GIT/imagemodels` (copied in by `setup-img2three.sh`) | `test_img2three.py`: the image-to-3D references and one well model built there | skipped |
+| `~/opt/blender` (or `BLENDER`) | `test_img2three.py`: the Blender-script tasks | skipped |
+| `dotnet` (.NET 9 + 10), `node`, `cargo`, `xvfb-run` + Mesa, `git` on PATH | the C#, Node, Rust and OpenGL task tests | skipped |
+| **`~/.cargo` crate cache** (incl. wgpu 30) + a Vulkan device (lavapipe) | the Rust tasks build with `cargo test --offline` | **fails** with cargo installed but the cache empty: fill it once (`cargo fetch` in a rust task) |
+| **NuGet** (internet or a filled `~/.nuget`) | the C# tasks' `dotnet restore` (xunit, Newtonsoft.Json) | **fails** offline with an empty cache |
+
+Not dependencies: `test_export_task.py` only pins a file format that llm-service-provider's `selftest.sh` also reads; the
+llama-server, Strata, MLX and OpenRouter client tests run against stand-in servers inside the tests (no real engine, no network).
+
 #### Deliverables Expectations
 
 When asked to implement features:
