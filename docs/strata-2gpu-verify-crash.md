@@ -64,6 +64,11 @@ model servers were loading on the 3090s and RAM was nearly exhausted. So: rarer 
 pressure. An upstream report now needs that single-GPU case (log `~/.local/state/llm-service-provider/strata-engine.log`, line
 ~2715268) more than the split one.
 
+**Second lane fault 2026-12-11 04:36:22** (v0.2.29, one 4090): the engine aborted (SIGABRT) with a thread stuck in the WSL GPU
+driver call (`dxgvmb_send_sync`), ~1 min after the two-3090 Strata test server shut down. Both lane faults came while other GPU
+processes on the 3090s were loading or unloading: under WSL all GPUs share one paravirtual driver channel (dxgkrnl), so GPU work on
+the 3090s can disturb the 4090's process. v0.2.27 served two days without a fault, but with no test traffic beside it.
+
 0. Re-check on v0.2.29 first (the lane moved to it 2026-12-10; ~430 Qwen4 engine commits since v0.2.27): the fault may already be fixed
    there, and an upstream report should name the current version.
 
