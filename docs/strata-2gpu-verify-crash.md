@@ -69,6 +69,9 @@ driver call (`dxgvmb_send_sync`), ~1 min after the two-3090 Strata test server s
 processes on the 3090s were loading or unloading: under WSL all GPUs share one paravirtual driver channel (dxgkrnl), so GPU work on
 the 3090s can disturb the 4090's process. v0.2.27 served two days without a fault, but with no test traffic beside it.
 
+**Third lane fault 2026-12-11 22:25** (SIGABRT), ~25 min into another session's GPU1 video renders (gem-x). Three of three lane
+faults with a 3090 in use, none in ~17 h with the 3090s idle.
+
 0. Re-check on v0.2.29 first (the lane moved to it 2026-12-10; ~430 Qwen4 engine commits since v0.2.27): the fault may already be fixed
    there, and an upstream report should name the current version.
 

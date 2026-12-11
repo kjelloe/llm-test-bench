@@ -62,6 +62,14 @@ the user's call.
   (maydo 10). A fault with nothing beside it → roll back to v0.2.27 (`STRATA_DIR` in profile rig-qwen4 host.env + strata.json, then
   `bin/llmctl restart backend`).
 
+- **Watch result so far (12-11 23:40):** a third fault at 22:25 during another session's gem-x renders on GPU1. All three faults
+  with a 3090 in use. The user decides: keep v0.2.29 with quiet 3090s, or a day on v0.2.27 with the same traffic.
+- **The lane is local only:** the gateway listens on 127.0.0.1:8080 and the tunnel is paused (`./tunnel.sh off`). A user on another
+  machine reported "host unreachable" on 12-11: open the tunnel (`./tunnel.sh on`) or a LAN listener for one IP, on the user's word.
+- **Battery runner LAN route (12-11):** sshd also on 192.168.0.183:2022 for the ally at 192.168.0.103 (keys' `from=`, Hyper-V firewall
+  rule `aw-tests-lan`; `~/GIT/batteryrunner/PLAN.md` decision 7). Their connection times out: this box gets no ARP answer from
+  192.168.0.103 (WiFi client isolation or another subnet); waiting on the ally's network details.
+
 ## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
 
 1. Ternary-Bonsai-2.5-27B `Q2_0` (prism-ml, 7.7 GB, stock llama.cpp) and MiniCPM5-15B-A2.5B (openbmb, Q4_K_M 9.1 GB): spot, then the
