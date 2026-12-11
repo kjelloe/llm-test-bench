@@ -56,6 +56,12 @@ the user's call.
   **Done 2026-12-10:** t133 (the lane setup on v0.2.29 on GPU1) passed everything; the GPU0 lane runs v0.2.29 since 13:45 (smoke 15/15,
   selftest OK). Rollback: Strata-main (v0.2.27) in the profile.
 
+## Now: lane watch (2026-12-11 04:40 → 12-12 04:40)
+
+- **The 3090s stay idle for 24 h** while the lane (v0.2.29, GPU0) is watched for faults. No fault → resume 3090 tests one at a time
+  (maydo 10). A fault with nothing beside it → roll back to v0.2.27 (`STRATA_DIR` in profile rig-qwen4 host.env + strata.json, then
+  `bin/llmctl restart backend`).
+
 ## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
 
 1. Ternary-Bonsai-2.5-27B `Q2_0` (prism-ml, 7.7 GB, stock llama.cpp) and MiniCPM5-15B-A2.5B (openbmb, Q4_K_M 9.1 GB): spot, then the
@@ -71,6 +77,12 @@ the user's call.
 8. Qwen4 with more active experts: our GGUF on llama.cpp with `--override-kv qwen4exp.expert_used_count=int:12/16` on a 3090 (spot +
    gamedev): does quality rise (A10B beat A3B before) and at what speed? No download. (Prompted by Veloxy-Qwen4-35B-A9B, 12-10.)
 9. Nanbeige4.3-3B (looped 3B agentic, GGUF ~2 GB): spot, with item 1's small-tier candidates.
+10. After the lane watch: 3090 tests one at a time (one model server loading beside the lane, ~25 GB RAM free), and check whether lane
+    faults line up with test starts and stops — that decides whether tests beside the lane are safe under WSL at all.
+11. Bonsai-2.5-27B on gamedev + fastengine (vs gemma4:12b-qat), then Nanbeige4.3-3B (item 9) and the ISTA Qwen4 GSQ-RCO (item 2).
+12. Strata upstream report: the draft now centres on the single-GPU lane faults (01:38 verify fault, 04:36 SIGABRT in dxgvmb); send
+    only on the user's word.
+13. Waiting on others, unchanged: the porting session on the lane, the vLLM ally's ctxcode score, the NAS move.
 7. Remove the v0.2.27 worktree `~/GIT/Strata-main` after about a week on v0.2.29 (it is the lane's rollback until then).
 
 ## Later (not queued)
