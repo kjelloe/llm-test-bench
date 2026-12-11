@@ -91,6 +91,10 @@ the user's call.
 12. Strata upstream report: the draft now centres on the single-GPU lane faults (01:38 verify fault, 04:36 SIGABRT in dxgvmb); send
     only on the user's word.
 13. Waiting on others, unchanged: the porting session on the lane, the vLLM ally's ctxcode score, the NAS move.
+14. Swift-Qwen4-35B-A3B GSQ-RCO IQ3_S (ukisai, 58 GB with the n-gram shard) and AtomicChat's Qwen4 Pi-LoRA step 070 vs our Qwen4 on
+    spot + gamedev (one 3090 each, one at a time beside the lane). REAP-Qwen4-27B-A3B Q4_K_M (31 GB) only if a 16-24 GB Qwen4 is wanted.
+15. llama.cpp master past master3 (qwen4exp QSA row lists `d521ac526c`, PLE conv): a new worktree, Qwen4 3-task speed check + ctxcode
+    on a 3090 vs master3.
 7. Remove the v0.2.27 worktree `~/GIT/Strata-main` after about a week on v0.2.29 (it is the lane's rollback until then).
 
 ## Later (not queued)
