@@ -46,7 +46,7 @@ the user's call.
 
 ## Queued
 
-- **t135 (2026-12-11, the two 3090s, lane untouched):** GPU1 = maydo 8 (Qwen4 with 8/12/16 experts per token, spot + gamedev);
+- **t135 done 2026-12-11** (results in the plan doc; caused a lane outage, see there):  GPU1 = maydo 8 (Qwen4 with 8/12/16 experts per token, spot + gamedev);
   GPU2 = maydo 1 (Bonsai-2.5-27B Q2_0, MiniCPM5-15B-A2.5B: spot, default set if >= 8/10); then both 3090s = maydo 6 (Strata v0.2.29
   two-GPU verify crash, int8 KV, ctxcode 128k/200k, conversation cache on and off).
 

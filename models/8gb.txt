@@ -68,4 +68,6 @@ nemotron-3.5-bolt:e4b  NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf  ngl=999,no_
 
 # ---- prism-ml Ternary-Bonsai-2.5-27B (2026-12-11, scout 12-09): Qwen3.8-27B (hybrid attention) in ternary weights, "strongest agentic
 # model under 10 GB". The Q2_0 file runs on stock llama.cpp (master3); PTQ1_0 (6.0 GB) needs PrismML's fork. f16 KV as for its base.
+# t135 (2026-12-11, a 3090): default set 34/37 eligible at 52 tok/s (fails python_hashmap, node_paratrooper, multihop_chain_5) = gemma4:12b-qat's
+# score at 7.7 GB: an 8 GB-tier co-pick. Gamedev/fastengine not run yet.
 bonsai-2.5:27b-q2  Ternary-Bonsai-2.5-27B-Q2_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:prism-ml/Ternary-Bonsai-2.5-27B-GGUF

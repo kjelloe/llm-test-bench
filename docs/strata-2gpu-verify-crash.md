@@ -58,6 +58,12 @@ Logs: `~/GIT/Strata-data/bench/qwen4-strata-2gpu-256k.log` (int8, faults at line
 
 ## Suggested next checks (not run yet)
 
+**Update 2026-12-11:** on **v0.2.29, two identical 3090s, int8 KV, ctxcode 128k/200k: 16/16, no fault** (t135). But the same verify
+fault hit the **single-GPU lane** (v0.2.29, 4090) once at 2026-12-11 01:38 — its first in ~2.5 days of serving — while three other
+model servers were loading on the 3090s and RAM was nearly exhausted. So: rarer on v0.2.29, not tied to a split, possibly to memory
+pressure. An upstream report now needs that single-GPU case (log `~/.local/state/llm-service-provider/strata-engine.log`, line
+~2715268) more than the split one.
+
 0. Re-check on v0.2.29 first (the lane moved to it 2026-12-10; ~430 Qwen4 engine commits since v0.2.27): the fault may already be fixed
    there, and an upstream report should name the current version.
 
