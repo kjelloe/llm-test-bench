@@ -69,3 +69,6 @@ qwen3.8-27b-gsqrco-iq3xxs  Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf  ngl=999,no_mmap,cac
 # on 12 GB expect far lower speed (experts read from RAM each token). Needs llama.cpp master past 74e7f44650. q8_0 KV and 64k to fit.
 # qwen4:35b-a3b-q2k  qwen4-new/Qwen4-35B-A3B-Q2_K-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=q8_0,cache_type_v=q8_0,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=65536  hf:ggml-org/Qwen4-35B-A3B-GGUF
 
+
+# ---- openbmb MiniCPM5-15B-A2.5B (2026-12-11, scout 12-09): MoE, 2.5B active, built for on-device agents; arch in llama.cpp master3.
+minicpm5:15b-a2.5b  MiniCPM5-15B-A2.5B-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=q8_0,cache_type_v=q8_0,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:openbmb/MiniCPM5-15B-A2.5B-GGUF
