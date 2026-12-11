@@ -10,6 +10,8 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 - **vLLM ally (2× RTX 5060 Ti): ctxcode 64k/128k on their NVFP4-KV lane.** They said they will send the score; ours to compare:
   llama.cpp f16 15/16, q4_0 15/16, q8_0 14/16, Strata fp16 16/16 and q4_0 16/16 on that subset. Their KV numbers are in
   `how-to-vllm.md` §6d.
+- **vLLM ally: rebuild from main for the SM120 Qwen4 kernels** (#72560, #73348, #65527; message sent 2026-12-12): waiting on
+  their before/after throughput, TTFT and ctxcode numbers.
 - **NAS: archive Hy4-flash Q2_K_L (+ mmproj) and copy the three files gone upstream** (Qwen3.8-27B-Q4_K_M original, ornith-1.0-35b,
   byteshape IQ4_XS; these stay on this disk too). Commands are in the 2026-12-08 session; the NAS is not mounted yet.
 - **bj-engine's project: `~/GIT/bj-engine` holds 545 GB**, likely Rust build output. Theirs to clean; ask its ally.
