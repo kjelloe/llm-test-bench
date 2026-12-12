@@ -64,6 +64,8 @@ the user's call.
   (maydo 10). A fault with nothing beside it → roll back to v0.2.27 (`STRATA_DIR` in profile rig-qwen4 host.env + strata.json, then
   `bin/llmctl restart backend`).
 
+- **Watch result (12-11 04:40 → 12-12 04:40): one fault (22:25), one watcher restart, a 3090 in use in 5 of 288 five-minute
+  intervals (the gem-x renders), and the fault fell inside that window; clean otherwise, incl. the last 6 h.**
 - **Watch result so far (12-11 23:40):** a third fault at 22:25 during another session's gem-x renders on GPU1. All three faults
   with a 3090 in use. The user decides: keep v0.2.29 with quiet 3090s, or a day on v0.2.27 with the same traffic.
 - **The lane is local only:** the gateway listens on 127.0.0.1:8080 and the tunnel is paused (`./tunnel.sh off`). A user on another
