@@ -277,6 +277,14 @@ VLLM_WSL2_ENABLE_PIN_MEMORY=1 CUDA_HOME=/usr/local/cuda-13.0 vllm serve RadixArk
 - If it does not fit or vLLM fights it: llama.cpp master on ONE 5060 Ti with the Q2_K GGUF (`ggml-org/Qwen4-35B-A3B-GGUF`,
   27.9 GB, `--fit`: the n-gram table stays in RAM) — default 38/39, gamedev 0.69 at ~120 tok/s on a 4090.
 
+**Window F (the ally, 2026-12-12): main `fde35c463` (with SM120 #72560, #73348, #65527) vs the lane's `cf1f2823a`**, same lane
+flags (NVFP4 KV, fp8 indexer KV, `--disable-extensible-kv-cache`, 0.90, max-num-seqs 8): KV pool 306,900 → 308,498-313,294 tokens;
+1 stream 89.1 → 89.0 tok/s; 6 agents × 6 turns (22-32k prompts) 71 → 69 s; 3 agents at 42-65k 63 → 62 s, at 67-89k 78 → 76 s;
+8 agents 153/155 → 147 s; 120k cold prefill 24.8 → 24.3 s; recall, python_hashmap and ctxcode 64k 8/8 on both. Small but consistent
+gains; **kept**. The new build runs FlashInfer autotune at start and allocates the engram table outside /dev/shm (host RAM 39 → 26 GiB).
+**Two builds side by side: set `FLASHINFER_WORKSPACE_BASE` per venv** — a shared `~/.cache/flashinfer` makes each first start
+invalidate the other's CuTe-DSL modules (~12 min recompile).
+
 ## 7. Once there are results
 
 Cascade findings back into `CLAUDE.md` (replace the "not yet vLLM-tested" caveat on the
