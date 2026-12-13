@@ -183,6 +183,21 @@ Against this rig (llama.cpp, temperature 0, no speculative decoding):
 
 ---
 
+#### 2.6 AMD Strix Halo (external box, measured by a friend of the user, 2026-12-13)
+
+GMKtec EVO-X2: Ryzen AI Max+ 395, Radeon 8060S iGPU (gfx1151, RDNA 3.5), 128 GB LPDDR5X unified memory (BIOS default: 64 GB
+reserved for the GPU), Ubuntu 26.04 (kernel 7.0, Mesa 26.2.4, Ubuntu's ROCm 7.1.1), llama.cpp bc0ef001b. Qwen4-35B-A3B
+unsloth UD-Q4_K_XL, `llama-bench -ngl 999 -fa 1 -p 2048 -n 256`:
+
+| Backend | pp2048 tok/s | tg256 tok/s |
+|---|---|---|
+| **Vulkan (RADV, KHR_coopmat)** | **1,419** | **50.5** |
+| ROCm 7.1.1 (HIP, rocWMMA FA) | 1,166 | 47.0 |
+
+Vulkan wins both, and it sees the memory as unified while ROCm 7.1.1 saw only the 64 GB BIOS carve-out. For comparison, the
+same model on one RTX 4090: ~130 tok/s on llama.cpp, ~300 on Strata. Served through llm-service-provider's `strixhalo` profile
+(smoke and Claude Code selftest pass); setup in `~/GIT/llm-service-provider/profiles/strixhalo/README.md`.
+
 ### 3. Recommended vLLM Runtime Defaults
 
 > **[PARTIALLY VALIDATED]** — baseline params confirmed on AWQ (tp=1/tp=2) and GGUF (tp=1)
