@@ -73,6 +73,10 @@ the user's call.
   rule `aw-tests-lan`; `~/GIT/batteryrunner/PLAN.md` decision 7). Their connection times out: this box gets no ARP answer from
   192.168.0.103 (WiFi client isolation or another subnet); waiting on the ally's network details.
 
+- **t136 queued for the night 2026-12-14 00:10-07:00 (GPU1 only, hard stop 07:00):** Strata v0.2.30 build, its lane setup on GPU1
+  (4 × 256k behind a test gateway, `~/GIT/Strata-data/usability-t136/`), `--kv-resident` vs fully resident KV on ctxcode_hard
+  128k/200k, then Swift-Qwen4 Q4_K_XL with reasoning high 32k on gamedev + fastengine (vs t131). Maydo 16 and 17's Swift half.
+
 ## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
 
 1. Ternary-Bonsai-2.5-27B `Q2_0` (prism-ml, 7.7 GB, stock llama.cpp) and MiniCPM5-15B-A2.5B (openbmb, Q4_K_M 9.1 GB): spot, then the
