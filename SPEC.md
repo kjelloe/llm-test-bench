@@ -132,11 +132,11 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
   wherever possible (three r162 under Node or rendered in Chromium, the game's i18n.js). The tasks target net10.0, as
   fastengine itself does since 2026-10-14.
   **fastengine diagnosis (18, opt-in) — `--task-group fastengine_diag`:** `fdiag_*`, same format as
-  `gamedev_diag`. Details: CLAUDE.md "fastengine task group".
+  `gamedev_diag`. Details: `docs/claude/task-groups.md` "fastengine task group".
 
   **Levels of the gamedev and fastengine tasks were re-set on 2026-10-14 from the leaders' pass rate** (≥80% L2, 50-79% L3,
   20-49% L4, <20% L5); three canaries keep L2 although nobody passes them: `cs_coord_convert`, `fe_i18n`, `fe_bash_package`.
-  `tests/test_task_levels_doc.py` keeps the levels written here and in CLAUDE.md's task tables equal to `lib/tasks.py`.
+  `tests/test_task_levels_doc.py` keeps the levels written here and in the task tables of `docs/claude/task-groups.md` equal to `lib/tasks.py`.
 
   **Rust tasks (10, opt-in, 2026-11-14) — `--task-group rust`:** from bj-engine (the fleet's Rust/Bevy native clients) and
   the incidents its coding ally reported. Each task is a small standard-library-only crate graded by `cargo test --offline --
@@ -198,7 +198,7 @@ Each dimension runs as a separate benchmark with its own task suite, scripts, mo
 
   **Game-dev diagnosis (21, opt-in; 4 harder ones added 2026-10-12) — `--task-group gamedev_diag`:** one multiple-choice question per
   task (`diag_*`, L1–L5); the model writes the letter of the best answer to `answers/<id>.txt`, graded
-  against a salted hash. Rules, sources and traps for both groups: CLAUDE.md "Game-dev task group".
+  against a salted hash. Rules, sources and traps for both groups: `docs/claude/task-groups.md` "Game-dev task group".
 
   **Web tasks (4) — select with `--task-group web`:**
   - `python_config_loader` (L2) — `load_config()` in `config.py` reads five environment variables with typed defaults; bugs: no whitespace-stripping on values (causing `int()` errors), and empty-string env values don't fall back to defaults. Fix so `APP_PORT='  9000  '` and `APP_NAME=''` behave correctly. `pytest`

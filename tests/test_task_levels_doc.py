@@ -1,4 +1,5 @@
-"""The task levels written in SPEC.md and in CLAUDE.md's task tables must match lib/tasks.py (re-levelled 2026-10-14)."""
+"""The task levels written in SPEC.md and in the task tables (docs/claude/task-groups.md, moved from CLAUDE.md 2026-12-13) must match
+lib/tasks.py (re-levelled 2026-10-14)."""
 import re
 from pathlib import Path
 
@@ -17,7 +18,8 @@ def test_spec_levels_match_tasks():
     assert _mismatches(re.findall(r"`([a-z0-9_]+)` \(L(\d)", text)) == []
 
 
-def test_claude_md_task_table_levels_match_tasks():
-    rows = re.findall(r"^\| `([a-z0-9_]+)`(?: \[[^\]]+\])?(?: \([^)]*\))? \| (\d) \|", (ROOT / "CLAUDE.md").read_text(), re.M)
+def test_task_table_levels_match_tasks():
+    text = (ROOT / "CLAUDE.md").read_text() + (ROOT / "docs/claude/task-groups.md").read_text()
+    rows = re.findall(r"^\| `([a-z0-9_]+)`(?: \[[^\]]+\])?(?: \([^)]*\))? \| (\d) \|", text, re.M)
     assert rows, "task tables not found"
     assert _mismatches(rows) == []

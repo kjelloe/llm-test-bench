@@ -5,8 +5,8 @@ Neither vLLM core nor the `vllm-gguf-plugin` require Blackwell — that was conf
 source (`CMakeLists.txt` lists 8.6/8.9 as fully supported, and a plugin fix titled "remove
 Blackwell bf16 restriction" turned out to be *unlocking* Blackwell to match a path Ampere/Hopper
 already had, not gating anything to it). So the new RTX 50xx box isn't required infrastructure —
-it's just where the vLLM experiment is now actually running. Full background: `CLAUDE.md`'s
-"vLLM backend constraints" section (`~/GIT/llm-test-bench/CLAUDE.md`) and `next-runs.md`.
+it's just where the vLLM experiment is now actually running. Full background: the
+"vLLM backend constraints" notes (`~/GIT/llm-test-bench/docs/claude/vllm-notes.md`) and `next-runs.md`.
 
 ## 1. Setup checklist
 
@@ -54,7 +54,7 @@ it's just where the vLLM experiment is now actually running. Full background: `C
 
 ## 2. Models to download
 
-Same two picks already recommended in `CLAUDE.md`, chosen for architecture-confidence (Qwen 2.5
+Same two picks already recommended in `docs/claude/vllm-notes.md`, chosen for architecture-confidence (Qwen 2.5
 is explicitly in the plugin's own "Tested model coverage" table) rather than raw benchmark score —
 a model that won't load is worth nothing, and most of this repo's actual highest-scoring
 small/mid models are MXFP4 format, which doesn't appear in that table at all (real, untested
@@ -148,7 +148,7 @@ map to two real, confirmed-in-source llama.cpp mechanisms rather than folk wisdo
    instead of the whole table being read at load time. Requires mmap enabled (this repo's
    `qwen3.8-flash-next` config already satisfies that — no `no_mmap` set).
 2. "Offload experts to CPU" is this repo's own already-documented `-ngl 999 --n-cpu-moe N
-   --no-repack` technique (see `CLAUDE.md`'s CPU-MoE paging note).
+   --no-repack` technique (see the CPU-MoE paging note in `docs/claude/model-results.md`).
 
 **Recipe to try** (skip `--fit`, restrict to the GPUs you actually have):
 ```bash
@@ -287,6 +287,6 @@ invalidate the other's CuTe-DSL modules (~12 min recompile).
 
 ## 7. Once there are results
 
-Cascade findings back into `CLAUDE.md` (replace the "not yet vLLM-tested" caveat on the
+Cascade findings back into `docs/claude/vllm-notes.md` (replace the "not yet vLLM-tested" caveat on the
 recommendation), `next-runs.md`, and memory — same pattern used for every other finding in this
 project.
