@@ -73,9 +73,14 @@ the user's call.
   rule `aw-tests-lan`; `~/GIT/batteryrunner/PLAN.md` decision 7). Their connection times out: this box gets no ARP answer from
   192.168.0.103 (WiFi client isolation or another subnet); waiting on the ally's network details.
 
-- **t136 queued for the night 2026-12-14 00:10-07:00 (GPU1 only, hard stop 07:00):** Strata v0.2.30 build, its lane setup on GPU1
-  (4 × 256k behind a test gateway, `~/GIT/Strata-data/usability-t136/`), `--kv-resident` vs fully resident KV on ctxcode_hard
-  128k/200k, then Swift-Qwen4 Q4_K_XL with reasoning high 32k on gamedev + fastengine (vs t131). Maydo 16 and 17's Swift half.
+- **t136 (2026-12-14):** Strata v0.2.30 built (`~/GIT/Strata-0230`, engine 0.1.79; v0.2.31 of 12-14 keeps that NVIDIA engine,
+  so no separate build). **Swift-Qwen4 Q4_K_XL, reasoning 32k: gamedev 0.70, fastengine 0.52 vs unsloth UD-Q4_K_XL (t131)
+  0.84 / 0.62 on the same 49 tasks: rejected** (`output/t136-swift-think32k-*.json`). The v0.2.30 lane setup (4 × 256k, GPU1)
+  and the kv-resident A/B did not run: a 256k Strata test server beside the 256k lane (40-50 GB) filled the 80 GB WSL VM and the
+  whole PC hung intermittently (Windows starved; Linux still showed 37 GB available). Stopped at 00:27, 17:55 and 21:02. The
+  4-slot lane-setup test is dropped (the lane has served 256k for a day). **Re-queued for the night 2026-12-14/15**: from 00:10
+  once the lane is idle 15 min (by 05:00), `lanes-window.sh` stops the lane, the one-slot A/B runs alone on GPU1 with model-file
+  cache eviction each minute and a 15 GB RAM guard, end 07:00, lane restarted after. Maydo 16; 17's Swift half done.
 
 ## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
 
