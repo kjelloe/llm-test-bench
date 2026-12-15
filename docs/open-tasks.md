@@ -81,6 +81,10 @@ the user's call.
   4-slot lane-setup test is dropped (the lane has served 256k for a day). **Re-queued for the night 2026-12-14/15**: from 00:10
   once the lane is idle 15 min (by 05:00), `lanes-window.sh` stops the lane, the one-slot A/B runs alone on GPU1 with model-file
   cache eviction each minute and a 15 GB RAM guard, end 07:00, lane restarted after. Maydo 16; 17's Swift half done.
+  **Ran 2026-12-15 00:35-02:35, lane down, RAM fine: `--kv-resident 32768` vs fully resident KV on ctxcode_hard (16 tasks,
+  128k/200k, one slot, GPU1): partial 0.77 vs 0.76, 8 vs 10 full passes; every difference is on cs_tick_interp (a noisy task) plus
+  one crossplay 200k answer, both directions — no systematic answer change from kv-resident on NVIDIA. The lane keeps it.**
+  Lane back up 02:36. `output/t136-st0230-hard-256k{,-nokvres}.json`.
 
 ## Maydo (logged 2026-12-09, not queued; GPU1/GPU2 need no lane window)
 
