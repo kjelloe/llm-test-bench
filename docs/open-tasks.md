@@ -111,11 +111,17 @@ the user's call.
     spot + gamedev (one 3090 each, one at a time beside the lane). REAP-Qwen4-27B-A3B Q4_K_M (31 GB) only if a 16-24 GB Qwen4 is wanted.
 15. llama.cpp master past master3 (qwen4exp QSA row lists `d521ac526c`, PLE conv): a new worktree, Qwen4 3-task speed check + ctxcode
     on a 3090 vs master3.
-16. **Strata v0.2.30 for the lane**, its verify-path changes vs the fault (build `--target strata` in a new worktree; lane setup
-    test on a 3090 as t133). Beside it: the lane's `--kv-resident 32768` vs fully resident KV on ctxcode_hard 128k/200k (v0.2.30
-    notes say kv-resident changes answers on Intel). Both run on a 3090: mind the lane-fault pattern (one job, lane quiet).
+16. **Strata v0.2.32 for the lane** (replaces v0.2.30; 2026-12-15, engine 0.1.81): on NVIDIA every Qwen4 build now runs on the
+    main `strata` engine (`strata-q4-lite` is gone from the NVIDIA package; our lane binary is a `-DSTRATA_GEOMETRY=q4_lite` build:
+    check how the main engine is built from source and whether it takes our UD-Q4_K_XL pack and trunk unchanged). Its notes: main
+    engine 2-8% behind q4-lite in prompt time with 3-4 chats on 24 GB, writing about equal. Lane setup test **with the lane down**
+    (256k beside the lane hangs the PC), on GPU0 if possible. kv-resident A/B done (t136: no answer change).
 17. QUASAR-QAT Qwen4 Q4_K_M (21.5 GB) vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
-    for 24 GB cards and the Strix Halo; and Swift-Qwen4 (IQ3_S) with reasoning on (tokens and gamedev vs Qwen4's 0.88-0.92).
+    for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+18. **New 2026-12-15/16:** SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M
+    36.1 GB, IQ2_XS 23.1 GB) and ISTA-DASLab's K-quant GSQ-RCO Qwen4 builds (Q4_K_S: same top answer 97.1%, KL 0.021 vs unsloth
+    UD-Q4_K_XL 97.7% / 0.015; Strata v0.2.32 4090: Q4_K_S 8,094 tok/s reading 16k, 406 writing with MTP) — spot + gamedev on GPU1
+    with a short window, one at a time.
 7. Remove the v0.2.27 worktree `~/GIT/Strata-main` after about a week on v0.2.29 (it is the lane's rollback until then).
 
 ## Later (not queued)
