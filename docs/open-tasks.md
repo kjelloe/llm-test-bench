@@ -111,14 +111,18 @@ the user's call.
     spot + gamedev (one 3090 each, one at a time beside the lane). REAP-Qwen4-27B-A3B Q4_K_M (31 GB) only if a 16-24 GB Qwen4 is wanted.
 15. llama.cpp master past master3 (qwen4exp QSA row lists `d521ac526c`, PLE conv): a new worktree, Qwen4 3-task speed check + ctxcode
     on a 3090 vs master3.
-16. **Strata v0.2.32 for the lane** (replaces v0.2.30; 2026-12-15, engine 0.1.81): on NVIDIA every Qwen4 build now runs on the
+16. **DONE 2026-12-17 (t137): v0.2.32 lane setup on GPU0 (lane stopped) passed** — smoke 12/12, bench 6/6 seq 90 s / par 64 s
+    (t133 on v0.2.29 GPU1: 243 / 148 s), game-dev 3/4 (node_room_authority), structured 10/10, alias 200, soak 10/10 at 60-80 s;
+    built with the same q4_lite recipe (`~/GIT/Strata-0232`, `strata 0.1.81`; the package's main `strata` is a q4_lite build).
+    **Open: switch the lane to v0.2.32** (host.env + strata.json exe/cwd; rollback v0.2.29), then delete `~/GIT/Strata-main` (user:
+    once a newer version is settled). Was: **Strata v0.2.32 for the lane** (replaces v0.2.30; 2026-12-15, engine 0.1.81): on NVIDIA every Qwen4 build now runs on the
     main `strata` engine (`strata-q4-lite` is gone from the NVIDIA package; our lane binary is a `-DSTRATA_GEOMETRY=q4_lite` build:
     check how the main engine is built from source and whether it takes our UD-Q4_K_XL pack and trunk unchanged). Its notes: main
     engine 2-8% behind q4-lite in prompt time with 3-4 chats on 24 GB, writing about equal. Lane setup test **with the lane down**
     (256k beside the lane hangs the PC), on GPU0 if possible. kv-resident A/B done (t136: no answer change).
 17. QUASAR-QAT Qwen4 Q4_K_M (21.5 GB) vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
-18. **New 2026-12-15/16:** SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M
+18. **SelfForge done (t137): IQ2_XS spot 3/10, gamedev 0.08 (0/32): rejected.** ISTA K-quants still open. Was: SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M
     36.1 GB, IQ2_XS 23.1 GB) and ISTA-DASLab's K-quant GSQ-RCO Qwen4 builds (Q4_K_S: same top answer 97.1%, KL 0.021 vs unsloth
     UD-Q4_K_XL 97.7% / 0.015; Strata v0.2.32 4090: Q4_K_S 8,094 tok/s reading 16k, 406 writing with MTP) — spot + gamedev on GPU1
     with a short window, one at a time.
