@@ -44,7 +44,7 @@ Current picks (December 2026):
 
 | Tier | Pick | Why |
 |---|---|---|
-| Lane (GPU0) | **Qwen4-35B-A3B on Strata v0.2.29**, 4 × 256k, int8 KV | spot 9-10/10 at ~300 tok/s; gamedev 0.88 / fastengine 0.70-0.80 with reasoning (≈ gpt-oss:120b) |
+| Lane (GPU0) | **Qwen4-35B-A3B on Strata v0.2.32** (since 12-17), 4 × 256k, int8 KV | spot 9-10/10 at ~300 tok/s; gamedev 0.88 / fastengine 0.70-0.80 with reasoning (≈ gpt-oss:120b) |
 | 8 GB | gemma4:12b-qat (6.5 GB), bonsai-2.5:27b-q2 (7.7 GB) | default set 34/37 each |
 | 16 GB | qwen3.8-27b-gsqrco (11 GB); qwen4:35b-a3b-q2k (n-gram table in RAM) | default 35/36; 38/39 |
 | 24 GB, llama.cpp | **qwen4:35b-a3b** (Q4_K_M or unsloth UD-Q4_K_XL) | default 38/39 incl. node_paratrooper and 256k on one 4090, ~130 tok/s; gamedev 0.72 off, 0.92 with reasoning (UD file) |
@@ -313,7 +313,7 @@ traffic being served through the tunnel. Coordinate before launching a benchmark
 via `llmctl stop backend` there would interrupt a live remote pipeline, so don't do that
 unilaterally — check with whoever/whatever depends on it first).
 
-**Since 2026-12-08 the rig's lane is Qwen4-35B-A3B on Strata (v0.2.29 since 2026-12-10, t133), GPU0 only** (llm-service-provider profile `rig-qwen4`, selected by
+**Since 2026-12-08 the rig's lane is Qwen4-35B-A3B on Strata (v0.2.29 since 2026-12-10, t133; **v0.2.32 since 2026-12-17, t137**), GPU0 only** (llm-service-provider profile `rig-qwen4`, selected by
 its gitignored `config/profile`; 4 slots × 256k since 2026-12-13 (was 64k; KV past 32k per slot in ~10 GB pinned RAM), `--vram-reserve-mib 2048` since 12-17 (the
 Windows desktop runs on the 4090 and stuttered at 512), int8 KV, reasoning off unless asked; `qwen4-lane-plan.md`, `qwen4-capabilities.md`).
 **GPU1 and GPU2 (the 3090s) are free while it serves:** a single-GPU benchmark there (`--single-gpu 1` / `2`, or a Strata config with

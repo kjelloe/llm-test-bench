@@ -29,7 +29,7 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 
 ## The lane (switched 2026-12-08)
 
-- The helper lane is now **Qwen4-35B-A3B on Strata (v0.2.29 since 2026-12-10), one GPU (GPU0), 4 slots × 256k (since 2026-12-13; was 64k), int8 KV, reasoning off unless the client
+- The helper lane is now **Qwen4-35B-A3B on Strata (v0.2.32 since 2026-12-17; v0.2.29 12-10 → 12-17, the rollback), one GPU (GPU0), 4 slots × 256k (since 2026-12-13; was 64k), int8 KV, reasoning off unless the client
   asks**, as llm-service-provider's profile **`rig-qwen4`** (selected by the gitignored `config/profile`; the repo default stays
   gpt-oss on llama.cpp). It comes up whenever no benchmark step runs; rollback to gpt-oss:120b: empty `config/profile`, then
   `bin/llmctl restart all`.
@@ -70,8 +70,13 @@ the user's call.
 - **The lane is local only:** the gateway listens on 127.0.0.1:8080 and the tunnel is paused (`./tunnel.sh off`). A user on another
   machine reported "host unreachable" on 12-11: open the tunnel (`./tunnel.sh on`) or a LAN listener for one IP, on the user's word.
 - **Battery runner LAN route (12-11):** sshd also on 192.168.0.183:2022 for the ally at 192.168.0.103 (keys' `from=`, Hyper-V firewall
-  rule `aw-tests-lan`; `~/GIT/batteryrunner/PLAN.md` decision 7). Their connection times out: this box gets no ARP answer from
-  192.168.0.103 (WiFi client isolation or another subnet); waiting on the ally's network details.
+  rule `aw-tests-lan`; `~/GIT/batteryrunner/PLAN.md` decision 7). **Working since 2026-12-17** (the ally fixed its side; logins from .103,
+  probes every ~10 min). The dev PC reported 4 outages; sshd was up throughout (since 12-11, 0 restarts, no errors), so the
+  connections never reached it (WSL mirrored networking: Hyper-V vSwitch NIC changes 12-16 15:46 and 12-17 21:15; the PC hangs of
+  12-14). Since 12-17 22:18: `aw-portwatch.service` (root, Restart=always; `/usr/local/sbin/aw-portwatch.sh`, source in
+  `~/GIT/batteryrunner/bin/`) checks the SSH banner on both addresses every 30 s and after 2 misses logs the state and restarts
+  ssh.socket + ssh.service (`journalctl -u aw-portwatch`); ssh.service has `Restart=always` (drop-in `restart-always.conf`).
+  Waiting on the dev's outage times.
 
 - **t136 (2026-12-14):** Strata v0.2.30 built (`~/GIT/Strata-0230`, engine 0.1.79; v0.2.31 of 12-14 keeps that NVIDIA engine,
   so no separate build). **Swift-Qwen4 Q4_K_XL, reasoning 32k: gamedev 0.70, fastengine 0.52 vs unsloth UD-Q4_K_XL (t131)
@@ -114,15 +119,15 @@ the user's call.
 16. **DONE 2026-12-17 (t137): v0.2.32 lane setup on GPU0 (lane stopped) passed** — smoke 12/12, bench 6/6 seq 90 s / par 64 s
     (t133 on v0.2.29 GPU1: 243 / 148 s), game-dev 3/4 (node_room_authority), structured 10/10, alias 200, soak 10/10 at 60-80 s;
     built with the same q4_lite recipe (`~/GIT/Strata-0232`, `strata 0.1.81`; the package's main `strata` is a q4_lite build).
-    **Open: switch the lane to v0.2.32** (host.env + strata.json exe/cwd; rollback v0.2.29), then delete `~/GIT/Strata-main` (user:
-    once a newer version is settled). Was: **Strata v0.2.32 for the lane** (replaces v0.2.30; 2026-12-15, engine 0.1.81): on NVIDIA every Qwen4 build now runs on the
+    **Lane switched to v0.2.32 on 2026-12-17 21:20** (host.env + strata.json exe/cwd; rollback v0.2.29). Delete `~/GIT/Strata-main`
+    once v0.2.32 has settled (user; about a week without faults). Was: **Strata v0.2.32 for the lane** (replaces v0.2.30; 2026-12-15, engine 0.1.81): on NVIDIA every Qwen4 build now runs on the
     main `strata` engine (`strata-q4-lite` is gone from the NVIDIA package; our lane binary is a `-DSTRATA_GEOMETRY=q4_lite` build:
     check how the main engine is built from source and whether it takes our UD-Q4_K_XL pack and trunk unchanged). Its notes: main
     engine 2-8% behind q4-lite in prompt time with 3-4 chats on 24 GB, writing about equal. Lane setup test **with the lane down**
     (256k beside the lane hangs the PC), on GPU0 if possible. kv-resident A/B done (t136: no answer change).
-17. QUASAR-QAT Qwen4 Q4_K_M (21.5 GB) vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
+17. **t138 queued 2026-12-17 (starts after 30 quiet minutes, GPU1):** QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
-18. **SelfForge done (t137): IQ2_XS spot 3/10, gamedev 0.08 (0/32): rejected.** ISTA K-quants still open. Was: SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M
+18. **SelfForge done (t137): IQ2_XS spot 3/10, gamedev 0.08 (0/32): rejected, file deleted 12-17.** ISTA K-quants still open. Was: SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M
     36.1 GB, IQ2_XS 23.1 GB) and ISTA-DASLab's K-quant GSQ-RCO Qwen4 builds (Q4_K_S: same top answer 97.1%, KL 0.021 vs unsloth
     UD-Q4_K_XL 97.7% / 0.015; Strata v0.2.32 4090: Q4_K_S 8,094 tok/s reading 16k, 406 writing with MTP) — spot + gamedev on GPU1
     with a short window, one at a time.
