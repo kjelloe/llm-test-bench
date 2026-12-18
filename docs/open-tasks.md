@@ -135,7 +135,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
-19. **New 2026-12-18:** Nail-Qwen4-35B-A3B (unsloth UD quants with a "Sharp" agentic chat template; same weights, so try the
+19. **t139 queued for the night 2026-12-18/19 (GPU1, 00:10-07:30):** loyal-6gb on the default set (patched llama.cpp
+    `~/GIT/llama.cpp-loyal` = 1f1e6cb26 + LoyalAI's TQ1_0/Hadamard patch), then the Sharp-template A/B on Qwen4 UD-Q4_K_XL via
+    Claude Code selftest (`~/GIT/Strata-data/usability-t139/`, 4 arms: stock/sharp × reasoning off/high). Note: Sharp maps
+    `medium` to high and is terse by default. QUASAR files deleted 12-18. Was: **New 2026-12-18:** Nail-Qwen4-35B-A3B (unsloth UD quants with a "Sharp" agentic chat template; same weights, so try the
     template alone on the lane's Claude Code selftest first) and LoyalAI loyal-6gb (ternary Qwen3.8-27B, 5.7 GB; vs Bonsai-2.5-27B Q2_0
     for the 8 GB tier).
 18. **SelfForge done (t137): IQ2_XS spot 3/10, gamedev 0.08 (0/32): rejected, file deleted 12-17.** ISTA K-quants still open. Was: SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M

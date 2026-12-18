@@ -71,3 +71,4 @@ nemotron-3.5-bolt:e4b  NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf  ngl=999,no_
 # t135 (2026-12-11, a 3090): default set 34/37 eligible at 52 tok/s (fails python_hashmap, node_paratrooper, multihop_chain_5) = gemma4:12b-qat's
 # score at 7.7 GB: an 8 GB-tier co-pick. Gamedev/fastengine not run yet.
 bonsai-2.5:27b-q2  Ternary-Bonsai-2.5-27B-Q2_0.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+loyal-6gb:27b-tq1  loyal/loyal-6gb.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=65536  hf:LoyalAI/loyal-6gb  # t139: ternary (TQ1_0) Qwen3.8-27B, 6.16 GB; needs llama.cpp 1f1e6cb26 + LoyalAI's patch (~/GIT/llama.cpp-loyal); vs bonsai-2.5:27b-q2
