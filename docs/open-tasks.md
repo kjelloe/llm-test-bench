@@ -76,7 +76,13 @@ the user's call.
   12-14). Since 12-17 22:18: `aw-portwatch.service` (root, Restart=always; `/usr/local/sbin/aw-portwatch.sh`, source in
   `~/GIT/batteryrunner/bin/`) checks the SSH banner on both addresses every 30 s and after 2 misses logs the state and restarts
   ssh.socket + ssh.service (`journalctl -u aw-portwatch`); ssh.service has `Restart=always` (drop-in `restart-always.conf`).
-  Waiting on the dev's outage times.
+  **Cause found 2026-12-18:** the PC's LAN link is WiFi (Realtek 8922AE WiFi 7); its driver logged "adapter is not functioning
+  properly" (rtwlane711 5002) on 12-14 01:03 and 04:18 and 12-18 06:31 and 07:23 — four, likely the dev's four outages. Each time
+  Windows resets the adapter, WSL's mirrored networking rebuilds its virtual NICs (Hyper-V VmSwitch delete/create) and
+  192.168.0.183 is gone from eth2 for ~30-60 s; sshd and its listener stay up, and an sshd restart does not help (06:32 test). Other
+  single misses (03:47 both addresses, 04:13, 09:00) recovered within 30 s by themselves (slow banner under load). Watcher changed
+  to skip the restart while the address is missing (reinstall with sudo). Fix options: a network cable (best), or the Realtek
+  driver update / power saving off for the WiFi adapter.
 
 - **t136 (2026-12-14):** Strata v0.2.30 built (`~/GIT/Strata-0230`, engine 0.1.79; v0.2.31 of 12-14 keeps that NVIDIA engine,
   so no separate build). **Swift-Qwen4 Q4_K_XL, reasoning 32k: gamedev 0.70, fastengine 0.52 vs unsloth UD-Q4_K_XL (t131)
@@ -125,8 +131,13 @@ the user's call.
     check how the main engine is built from source and whether it takes our UD-Q4_K_XL pack and trunk unchanged). Its notes: main
     engine 2-8% behind q4-lite in prompt time with 3-4 chats on 24 GB, writing about equal. Lane setup test **with the lane down**
     (256k beside the lane hangs the PC), on GPU0 if possible. kv-resident A/B done (t136: no answer change).
-17. **t138 queued 2026-12-17 (starts after 30 quiet minutes, GPU1):** QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
+17. **t138 done 2026-12-18: QUASAR-QAT Q4_K_M rejected** — reasoning 32k gamedev 0.74 / fastengine 0.41 vs unsloth UD-Q4_K_XL
+    0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
+    the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+19. **New 2026-12-18:** Nail-Qwen4-35B-A3B (unsloth UD quants with a "Sharp" agentic chat template; same weights, so try the
+    template alone on the lane's Claude Code selftest first) and LoyalAI loyal-6gb (ternary Qwen3.8-27B, 5.7 GB; vs Bonsai-2.5-27B Q2_0
+    for the 8 GB tier).
 18. **SelfForge done (t137): IQ2_XS spot 3/10, gamedev 0.08 (0/32): rejected, file deleted 12-17.** ISTA K-quants still open. Was: SelfForge-35B (joshuaswarren, Qwen4-35B-A3B coding LoRA trained on compile-and-verify loops; Q4_K_M
     36.1 GB, IQ2_XS 23.1 GB) and ISTA-DASLab's K-quant GSQ-RCO Qwen4 builds (Q4_K_S: same top answer 97.1%, KL 0.021 vs unsloth
     UD-Q4_K_XL 97.7% / 0.015; Strata v0.2.32 4090: Q4_K_S 8,094 tok/s reading 16k, 406 writing with MTP) — spot + gamedev on GPU1
