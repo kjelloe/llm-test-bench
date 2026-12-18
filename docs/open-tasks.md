@@ -7,7 +7,8 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 - **Porting ally: one real porting session on the Qwen4 lane.** The last check of the lane switch: scope, turns, tool-call loops and
   wall time on real C#/Unity work, which `selftest` cannot show. Start it when the porting ally is ready; reasoning on for that work
   (`reasoning_effort: "high"`, 32k output tokens).
-- **vLLM ally (2× RTX 5060 Ti): ctxcode 64k/128k on their NVFP4-KV lane.** They said they will send the score; ours to compare:
+- **vLLM ally (2× RTX 5060 Ti): ctxcode 64k 8/8 (windows E and F, reasoning off, 2026-12-18); 128k/200k come with window G**
+  (main past `e4ea001a6`, the QSA null-block fix; one start at a 262,144 window; `how-to-vllm.md` §6d). Ours to compare:
   llama.cpp f16 15/16, q4_0 15/16, q8_0 14/16, Strata fp16 16/16 and q4_0 16/16 on that subset. Their KV numbers are in
   `how-to-vllm.md` §6d.
 - **vLLM ally rebuild: done 2026-12-12** (main fde35c463 kept; small consistent gains, host RAM 39 → 26 GiB; `how-to-vllm.md` §6d).
@@ -135,6 +136,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+20. **New 2026-12-18 evening:** ManniX-ITA Qwen4-27B-A3B-Coder (Qwen4-35B-A3B with 64 of 256 experts per layer pruned for coding /
+    tool use, rebuilt 12-17; IQ3_M 24.9 GB / IQ4_XS 27.2 GB incl. an 11.5 GB 4-bit n-gram table; the tiel-coder author) — spot +
+    gamedev on GPU1 vs qwen4:35b-a3b-q2k. vLLM `d49ef3b98`: DSpark/DFlash speculative decoding for Qwen4Exp (serving speed for the
+    ally; changes greedy outputs, keep out of benchmarks).
 19. **t139 queued for the night 2026-12-18/19 (GPU1, 00:10-07:30):** loyal-6gb on the default set (patched llama.cpp
     `~/GIT/llama.cpp-loyal` = 1f1e6cb26 + LoyalAI's TQ1_0/Hadamard patch), then the Sharp-template A/B on Qwen4 UD-Q4_K_XL via
     Claude Code selftest (`~/GIT/Strata-data/usability-t139/`, 4 arms: stock/sharp × reasoning off/high). Note: Sharp maps

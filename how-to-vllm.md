@@ -282,6 +282,14 @@ flags (NVFP4 KV, fp8 indexer KV, `--disable-extensible-kv-cache`, 0.90, max-num-
 1 stream 89.1 → 89.0 tok/s; 6 agents × 6 turns (22-32k prompts) 71 → 69 s; 3 agents at 42-65k 63 → 62 s, at 67-89k 78 → 76 s;
 8 agents 153/155 → 147 s; 120k cold prefill 24.8 → 24.3 s; recall, python_hashmap and ctxcode 64k 8/8 on both. Small but consistent
 gains; **kept**. The new build runs FlashInfer autotune at start and allocates the engram table outside /dev/shm (host RAM 39 → 26 GiB).
+**Window G (planned by the ally, 2026-12-18): main past `e4ea001a6`** — that commit patches `nvidia/ops/qsa.py` and
+`qsa_prepare.py`, the QSA kernels the SM120 lane runs for Qwen4's full-attention layers (state block 0 was accepted as valid), so it
+can change answers; G only has to equal F on speed. `b9fb4cef4` (FlashInfer tuning reused across launch settings) helps when the
+window changes. `ce92dca8a` is NOT on their path (it patches the Triton FLA GDN autotune; their log says "Using FlashInfer GDN
+prefill kernel"). Plan: same flags as F, against F re-measured the same day — pool over two cold starts, 1 stream, 6×6, 8 agents,
+host-3, 120k cold prefill + recall, python_hashmap, ctxcode 64k; then one start at a 262,144 window for ctxcode 128k/200k (one
+sequence fits the ~308k pool). **ctxcode 64k through their gateway, reasoning off: 8/8 on both earlier builds**; 128k cannot run at
+their served 131,072 window (~135k-token prompts).
 **Two builds side by side: set `FLASHINFER_WORKSPACE_BASE` per venv** — a shared `~/.cache/flashinfer` makes each first start
 invalidate the other's CuTe-DSL modules (~12 min recompile).
 
