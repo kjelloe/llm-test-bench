@@ -290,6 +290,14 @@ prefill kernel"). Plan: same flags as F, against F re-measured the same day — 
 host-3, 120k cold prefill + recall, python_hashmap, ctxcode 64k; then one start at a 262,144 window for ctxcode 128k/200k (one
 sequence fits the ~308k pool). **ctxcode 64k through their gateway, reasoning off: 8/8 on both earlier builds**; 128k cannot run at
 their served 131,072 window (~135k-token prompts).
+**Window G results (the ally, 2026-12-19; F re-measured the same night): G `d49ef3b98` (has `e4ea001a6`, `b9fb4cef4`, FlashInfer
+0.7.7) = F on speed** — 1 stream 89.4 → 89.1 tok/s, 6×6 69 → 70 s, 8×6 145 → 151 s, host-3 at 42-65k 62 → 62 s and 67-89k 76 → 77 s,
+cold TTFT at ~80k 32.8 → 33.0 s; recall at 120k (depths 0.1/0.5/0.9) and python_hashmap pass. **Kept G** for the QSA fix. The pool is
+not steadier: 257,348 tokens on the start that JIT-compiled FlashInfer 0.7.7 (847 s; non-torch memory +0.18 GiB of a ~1.1 GiB KV
+budget per card), then 294,112 / 310,097 / 310,097 on cached starts (64-92 s); F 310,097. **ctxcode (gateway, reasoning off,
+temperature 0): 64k 7/8, 128k 7/8, 200k 7/8** (200k: one sequence at a temporary 262,144 window, pool 311,296) — all three misses are
+`cs_coord_bam` (64k_end 26/29 tests, 128k_end, 200k_deep), flaky on both builds there (64k_end reruns G 3/3, F 2/3). 64k+128k subset
+14/16 (ours: llama.cpp f16 15/16, q8_0 14/16, Strata fp16 16/16); with 200k 21/24 (Qwen4 on llama.cpp f16 here: 23/24, t127).
 **Two builds side by side: set `FLASHINFER_WORKSPACE_BASE` per venv** — a shared `~/.cache/flashinfer` makes each first start
 invalidate the other's CuTe-DSL modules (~12 min recompile).
 

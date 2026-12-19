@@ -7,8 +7,9 @@ Kept short; the dated detail is in `docs/plan-2026-10-10.md`.
 - **Porting ally: one real porting session on the Qwen4 lane.** The last check of the lane switch: scope, turns, tool-call loops and
   wall time on real C#/Unity work, which `selftest` cannot show. Start it when the porting ally is ready; reasoning on for that work
   (`reasoning_effort: "high"`, 32k output tokens).
-- **vLLM ally (2× RTX 5060 Ti): ctxcode 64k 8/8 (windows E and F, reasoning off, 2026-12-18); 128k/200k come with window G**
-  (main past `e4ea001a6`, the QSA null-block fix; one start at a 262,144 window; `how-to-vllm.md` §6d). Ours to compare:
+- **DONE vLLM ally (2× RTX 5060 Ti), window G kept 2026-12-19** (= F on speed, has the QSA fix): ctxcode 64k 7/8, 128k 7/8,
+  200k 7/8 (all misses the flaky cs_coord_bam; 21/24 vs our 23/24 on llama.cpp f16); pool 294-310k on cached starts (`how-to-vllm.md`
+  §6d). Ours to compare:
   llama.cpp f16 15/16, q4_0 15/16, q8_0 14/16, Strata fp16 16/16 and q4_0 16/16 on that subset. Their KV numbers are in
   `how-to-vllm.md` §6d.
 - **vLLM ally rebuild: done 2026-12-12** (main fde35c463 kept; small consistent gains, host RAM 39 → 26 GiB; `how-to-vllm.md` §6d).
