@@ -100,6 +100,7 @@ class LlamaServerManager:
         self.debug = debug
         self.single_gpu_index = single_gpu_index
         self._proc: subprocess.Popen | None = None
+        self._stop_lock = threading.Lock()  # stop() runs from the stall-watch thread too
         self._current_model: str | None = None
         self._current_ctx: int = 0
         self._stderr_tail: deque[str] = deque(maxlen=200)
@@ -142,23 +143,25 @@ class LlamaServerManager:
         return head + (f"\n--- stderr ---\n{tail[-2000:]}" if tail else "")
 
     def stop(self) -> None:
-        """Terminate the running server. No-op if not running."""
-        if self._proc is None:
-            return
-        self._proc.terminate()
-        try:
-            self._proc.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            self._proc.kill()
-            self._proc.wait()
-        if not self.debug and self._proc.stderr:
+        """Terminate the running server. No-op if not running. Safe to call from two threads at once."""
+        with self._stop_lock:
+            proc = self._proc
+            if proc is None:
+                return
+            proc.terminate()
             try:
-                self._proc.stderr.close()
-            except Exception:
-                pass
-        self._proc = None
-        self._current_model = None
-        self._current_ctx = 0
+                proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+            if not self.debug and proc.stderr:
+                try:
+                    proc.stderr.close()
+                except Exception:
+                    pass
+            self._proc = None
+            self._current_model = None
+            self._current_ctx = 0
         _wait_port_free(_PORT)
 
     def _start(self, cfg: ModelConfig, ctx_size: int,

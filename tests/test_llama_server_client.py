@@ -307,3 +307,27 @@ def test_crash_report_on_a_dropped_connection_keeps_the_running_server_s_log(tmp
         assert report.startswith("llama-server still running") and "aborting" in report
     finally:
         mgr._proc.kill(); mgr._proc.wait()
+
+
+def test_concurrent_stop_does_not_raise(monkeypatch, tmp_path):
+    """t139 (2026-12-19): the stall watch's stop() and the main loop's stop() overlapped; the second saw _proc go None mid-call
+    and bench died with AttributeError, ending a 39-task run after 3 tasks."""
+    import subprocess
+    import time
+    monkeypatch.setattr(lsc, "_wait_port_free", lambda port: None)
+    mgr = lsc.LlamaServerManager(models_dir=str(tmp_path))
+    mgr._proc = subprocess.Popen(["bash", "-c", "trap 'sleep 0.5; exit 0' TERM; sleep 30 & wait"],
+                                 stderr=subprocess.PIPE)
+    time.sleep(0.2)
+    errors = []
+    def stop():
+        try:
+            mgr.stop()
+        except Exception as e:
+            errors.append(e)
+    threads = [threading.Thread(target=stop) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(10)
+    assert errors == [] and mgr._proc is None

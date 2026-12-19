@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -273,10 +274,28 @@ TRENDING = "<trending>"      # pseudo-query: HF's trending GGUF list, catches fa
 _TRENDING_LIMIT = 50
 
 
+def _rate_limited(e: Exception) -> bool:
+    return "429" in str(e) or "rate limit" in str(e).lower()
+
+
+def _list_models(api, retries: int = 2, wait_s: float = 60, **kw) -> list:
+    """HF answers 429 after ~1000 API calls in 5 min (a few scout runs in a row); wait out the window instead of dropping the
+    query — the 2026-12-19 trending miss hid NemoChonk-Nano and Muse-Glimmer."""
+    for attempt in range(retries + 1):
+        try:
+            return list(api.list_models(**kw))
+        except Exception as e:
+            if attempt == retries or not _rate_limited(e):
+                raise
+            print(f"  [hf] rate limited, waiting {wait_s:.0f} s", file=sys.stderr, flush=True)
+            time.sleep(wait_s)
+    return []
+
+
 def _search_repos(api, query: str, limit: int) -> list:
     if query == TRENDING:
-        return list(api.list_models(sort="trendingScore", filter="gguf", limit=_TRENDING_LIMIT))
-    results = list(api.list_models(search=query, filter="gguf", limit=max(limit * 4, 20)))
+        return _list_models(api, sort="trendingScore", filter="gguf", limit=_TRENDING_LIMIT)
+    results = _list_models(api, search=query, filter="gguf", limit=max(limit * 4, 20))
     results.sort(key=lambda m: getattr(m, "downloads", 0) or 0, reverse=True)
     return results[:limit]
 

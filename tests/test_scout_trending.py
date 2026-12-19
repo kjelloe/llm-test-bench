@@ -33,3 +33,29 @@ def test_leaving_trending_is_not_gone_and_does_not_return_as_new():
     assert list(new) == ["t/only"]
     new_e, _, _ = _compute_diff(old, {"t/only": _rec(TRENDING)})
     assert new_e == []
+
+
+def test_rate_limited_search_waits_and_retries(monkeypatch):
+    """2026-12-19: a 429 on the trending query dropped it, hiding two new model families."""
+    from lib import scout_hf
+    monkeypatch.setattr(scout_hf.time, "sleep", lambda s: None)
+    calls = []
+
+    class Api:
+        def list_models(self, **kw):
+            calls.append(kw)
+            if len(calls) == 1:
+                raise RuntimeError("429 Too Many Requests: you have reached your 'api' rate limit.")
+            return ["repo"]
+    assert scout_hf._search_repos(Api(), scout_hf.TRENDING, 10) == ["repo"] and len(calls) == 2
+
+
+def test_other_errors_are_not_retried():
+    from lib import scout_hf
+
+    class Api:
+        def list_models(self, **kw):
+            raise RuntimeError("404 not found")
+    import pytest
+    with pytest.raises(RuntimeError):
+        scout_hf._search_repos(Api(), "x", 10)

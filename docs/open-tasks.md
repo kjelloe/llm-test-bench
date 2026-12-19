@@ -137,6 +137,18 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+22. **New, missed by the scouts until 2026-12-20 (the trending query hit HF's 429 and my reading filtered too hard):**
+    **Muse-Glimmer-1.5-30B** (meta-models, 12-10, Apache-2.0; dense 30B with a vision encoder, built for agentic coding, 1M
+    context; INT4 QAT as Q4_K **15.7 GB** + a 1.9 GB DFlash-2 drafter; claims DeepSWE 74.1, Terminal-Bench 34.9) — a 16/24 GB-tier
+    candidate: spot + default set + gamedev on GPU1. **NemoChonk-Nano-95B-A7B-Preview** (Mistral 5, 12-17; 512 experts, 6.7B active,
+    MTP; llama.cpp master since #35028/#35052 of 12-17/18; ggml-org Q2_K 44.2 GB, MXFP4 53.4 GB; Strata v0.2.35 runs it, Compact
+    35.5 GiB) — a 2× 3090 (Q2_K) or Strata one-GPU candidate. Both need a llama.cpp master past 12-18 (new worktree).
+21. **t139 (night 2026-12-18/19): inconclusive, re-run.** loyal-6gb (31 tok/s on a 3090): csv_nordic 13/14, node_slugify a
+    repetition loop at temperature 0 (NO_BLOCKS at 8,000 tokens), then the server was gone and bench died after 3 of 39 tasks on a
+    race between the stall watch's `stop()` and the main loop's (fixed 2026-12-20: `stop()` under a lock,
+    `test_concurrent_stop_does_not_raise`). Sharp template A/B: only the two reasoning-off arms ran, and slowly (`-ngl 999` made
+    `--fit` abort, so the layout was not the planned one; seq bench 1,292 s): **same pass rates (add, seq 6/6, par 6/6) but Sharp
+    used 68% more output tokens on seq (7,260 vs 4,327) and 41% more on par** — no sign of its claimed savings; not adopted.
 20. **New 2026-12-18 evening:** ManniX-ITA Qwen4-27B-A3B-Coder (Qwen4-35B-A3B with 64 of 256 experts per layer pruned for coding /
     tool use, rebuilt 12-17; IQ3_M 24.9 GB / IQ4_XS 27.2 GB incl. an 11.5 GB 4-bit n-gram table; the tiel-coder author) — spot +
     gamedev on GPU1 vs qwen4:35b-a3b-q2k. vLLM `d49ef3b98`: DSpark/DFlash speculative decoding for Qwen4Exp (serving speed for the
