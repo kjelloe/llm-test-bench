@@ -137,7 +137,18 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
-23. **t140 running (night 2026-12-19/20, from ~01:10):** llama.cpp master4 `f81a5a79b0` (`~/GIT/llama.cpp-master4`, built with
+24. **Lane outage 2026-12-20 04:47-07:30 (first on v0.2.32), during t140's NemoChonk run on GPU1+GPU2:** Strata SIGABRT at
+    04:47 (a request with 0 tokens in 397 s); lanewatch's `llmctl restart backend` hung 600 s (systemd SIGKILLed a stuck
+    `nvidia-smi`), the unit came back at 05:19-05:28, died again ~06:07 and ~06:44, and the one-restart-an-hour limit kept it dead
+    until 07:28 (lane ok 07:30). The gateway itself timed out twice (04:41, 06:34). **Windows' NVIDIA driver log: 31 FECS
+    exceptions (nvlddmkm 13) and 8 GPU resets (153 = TDR) since 12-17, every one on \Device\Video12 = GPUID 0x100 = bus 01:00 =
+    the 4090** (the lane's and the desktop's card), and all while a 3090 was busy (SelfForge 12-17, Muse-Glimmer and NemoChonk
+    12-20 from 02:19). So the fault chain is: work on a 3090 → driver resets the 4090 → lane engine aborts. Open: TdrDelay
+    (Windows registry, admin + reboot), whether 3090 work beside the lane stays allowed, lanewatch's restart limit.
+23. **t140 done (night 2026-12-19/20):** **Muse-Glimmer-1.5-30B INT4, effort low, one 3090: spot 8/10, gamedev 0.77 (24/32
+    passes)** at ~28 tok/s — above Qwen4 with reasoning off (0.64-0.72) on one card; fails para_core/paratrooper. NemoChonk-Nano
+    Q2_K on two 3090s: spot 8/10 (same two misses, 1 out of budget) at ~61 tok/s (clocks not locked); gamedev cut at 17/32 by the
+    07:30 end (partial 0.47). Was: **t140 running (night 2026-12-19/20, from ~01:10):** llama.cpp master4 `f81a5a79b0` (`~/GIT/llama.cpp-master4`, built with
     the AMX header workaround). Muse-Glimmer-1.5-30B INT4 on GPU1 and NemoChonk-Nano Q2_K on GPU1+GPU2, both `reasoning_effort` low
     (neither template has an off: Muse low/medium/high/xhigh default xhigh, NemoChonk low/high/max default high), 16k budget:
     spot, then gamedev. Files `allmodels/muse-glimmer/`, `allmodels/nemochonk/` (SHA256 checked).
