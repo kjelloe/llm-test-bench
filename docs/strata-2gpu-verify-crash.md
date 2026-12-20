@@ -86,3 +86,9 @@ faults with a 3090 in use, none in ~17 h with the 3090s idle.
 Title idea: "Qwen4 native pack, 2-GPU layer split: `verify: unspecified launch failure` after a long conversation is parked".
 Include: the environment block, the counts table, the log lines with the preceding `conversation cache: parked ...` line, the `--spec 1`
 refusal, and the one-GPU control. Leave out our private task content (the prompts hold game source).
+
+## 2026-12-20: the single-GPU lane faults are driver resets
+
+Windows' NVIDIA log puts every error since 12-17 (31 × nvlddmkm 13, 8 × 153 TDR) on the 4090 that runs the lane, each while a 3090
+was busy; the engine aborts after the reset. So the lane faults listed above are not Strata's to fix; this draft's two-GPU verify
+crash (a different setup) is untouched by that finding.
