@@ -421,3 +421,4 @@ qwen3.8-flash-next-coder  Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf  
 
 # ---- Qwen4-35B-A3B (2026-12-08): fits ONE 24 GB card; a split adds nothing (3 GPUs: 65 vs 111-130 tok/s, t121). Use the 24gb.txt
 # entries (unsloth UD-Q4_K_XL for reasoning work). On this rig it is the helper lane (Strata, GPU0) since 2026-12-08.
+nemochonk-nano:95b-a7b-q2k  nemochonk/NemoChonk-Nano-95B-A7B-Preview-Q2_K.gguf  fit=on,fit_target=512,no_repack,flash_attn,batch_size=2048,ubatch_size=2048,chat_template_kwargs={"reasoning_effort":"low"},max_ctx=65536  hf:ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF  # t140: Mistral 5 MoE 95B/6.7B active, Q2_K 44.2 GB on the two 3090s; template low/high/max (default high) -> low; llama.cpp master4 (#35028/#35052)

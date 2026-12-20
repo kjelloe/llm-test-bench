@@ -137,6 +137,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+23. **t140 running (night 2026-12-19/20, from ~01:10):** llama.cpp master4 `f81a5a79b0` (`~/GIT/llama.cpp-master4`, built with
+    the AMX header workaround). Muse-Glimmer-1.5-30B INT4 on GPU1 and NemoChonk-Nano Q2_K on GPU1+GPU2, both `reasoning_effort` low
+    (neither template has an off: Muse low/medium/high/xhigh default xhigh, NemoChonk low/high/max default high), 16k budget:
+    spot, then gamedev. Files `allmodels/muse-glimmer/`, `allmodels/nemochonk/` (SHA256 checked).
 22. **New, missed by the scouts until 2026-12-20 (the trending query hit HF's 429 and my reading filtered too hard):**
     **Muse-Glimmer-1.5-30B** (meta-models, 12-10, Apache-2.0; dense 30B with a vision encoder, built for agentic coding, 1M
     context; INT4 QAT as Q4_K **15.7 GB** + a 1.9 GB DFlash-2 drafter; claims DeepSWE 74.1, Terminal-Bench 34.9) — a 16/24 GB-tier
