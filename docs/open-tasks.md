@@ -143,8 +143,10 @@ the user's call.
     until 07:28 (lane ok 07:30). The gateway itself timed out twice (04:41, 06:34). **Windows' NVIDIA driver log: 31 FECS
     exceptions (nvlddmkm 13) and 8 GPU resets (153 = TDR) since 12-17, every one on \Device\Video12 = GPUID 0x100 = bus 01:00 =
     the 4090** (the lane's and the desktop's card), and all while a 3090 was busy (SelfForge 12-17, Muse-Glimmer and NemoChonk
-    12-20 from 02:19). So the fault chain is: work on a 3090 → driver resets the 4090 → lane engine aborts. Open: TdrDelay
-    (Windows registry, admin + reboot), whether 3090 work beside the lane stays allowed, lanewatch's restart limit.
+    12-20 from 02:19). So the fault chain is: work on a 3090 → driver resets the 4090 → lane engine aborts. **Done 12-20:**
+    TdrDelay/TdrDdiDelay = 60 set by the user (active after the next Windows reboot — the host has run since 11-30); lanewatch
+    restarts again within the hour after the lane served (max 3/h, llm-service-provider 6bfd270); 3090 work beside the lane only on
+    GPU2 under `./gpu0-guard.sh <pid>` as a trial (user: "the other 3090"; GPU2 sits on its own x4 link, bus 06:00).
 23. **t140 done (night 2026-12-19/20):** **Muse-Glimmer-1.5-30B INT4, effort low, one 3090: spot 8/10, gamedev 0.77 (24/32
     passes)** at ~28 tok/s — above Qwen4 with reasoning off (0.64-0.72) on one card; fails para_core/paratrooper. NemoChonk-Nano
     Q2_K on two 3090s: spot 8/10 (same two misses, 1 out of budget) at ~61 tok/s (clocks not locked); gamedev cut at 17/32 by the
