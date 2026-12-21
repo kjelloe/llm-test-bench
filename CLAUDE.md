@@ -48,7 +48,7 @@ Current picks (December 2026):
 | 8 GB | gemma4:12b-qat (6.5 GB), bonsai-2.5:27b-q2 (7.7 GB) | default set 34/37 each |
 | 16 GB | qwen3.8-27b-gsqrco (11 GB); qwen4:35b-a3b-q2k (n-gram table in RAM) | default 35/36; 38/39 |
 | 24 GB, llama.cpp | **qwen4:35b-a3b** (Q4_K_M or unsloth UD-Q4_K_XL) | default 38/39 incl. node_paratrooper and 256k on one 4090, ~130 tok/s; gamedev 0.72 off, 0.92 with reasoning (UD file) |
-| 24 GB, others | qwen3.8:27b (38/38, f16 KV), gemma4:31b-qat (gamedev 0.73), inkling-2-mini on Strata effort low (best image-to-3D code) | |
+| 24 GB, others | **muse-glimmer:30b-int4** (dense, 15.7 GB, effort low: spot 8/10, gamedev 0.77 — t140, more sets pending), qwen3.8:27b (38/38, f16 KV), gemma4:31b-qat (gamedev 0.73), inkling-2-mini on Strata effort low (best image-to-3D code) | |
 | 3 × 24 GB | gpt-oss:120b (gamedev 0.86, fastengine 0.75; the former lane), hy4-flash-q2 (38/39, Rust 0.86) | |
 | Hosted reference | DeepSeek-V4-Pro (gamedev 0.77), GLM-5.1 (fastengine 0.87) | OpenRouter, see below |
 
