@@ -137,6 +137,12 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+25. **t141 done 2026-12-21 (user go-ahead): Mistral 5 Nano on OpenRouter** (host Mistral, reasoning on, 48k budget; $0.21 in
+    all): **spot 9/10, gamedev 0.93 (29/32; older 28: 0.92, 25 passes; new four 1.00), fastengine 0.89 (15/17; older 16: 0.94),
+    Rust 0.90 (9/10)**, one answer out of budget per set — the best scores on every one of these sets, hosted or local, from one
+    run (hosted answers vary ±0.06). It is NemoChonk-Nano-95B-A7B: our local Q2_K at effort low gave spot 8/10 and 0.47 on 17
+    gamedev tasks (t140), so the quant and the effort level cost a lot. Next: Strata v0.2.36's own engine (Compact 35.5 GiB / Ultra
+    47 GiB, ~100-140 tok/s on a 4090 per its notes) with reasoning on, lane stopped.
 24. **Lane outage 2026-12-20 04:47-07:30 (first on v0.2.32), during t140's NemoChonk run on GPU1+GPU2:** Strata SIGABRT at
     04:47 (a request with 0 tokens in 397 s); lanewatch's `llmctl restart backend` hung 600 s (systemd SIGKILLed a stuck
     `nvidia-smi`), the unit came back at 05:19-05:28, died again ~06:07 and ~06:44, and the one-restart-an-hour limit kept it dead
