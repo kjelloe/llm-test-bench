@@ -137,6 +137,13 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+27. **Strata v0.2.37 (2026-12-21) — the next lane candidate:** a Qwen4-only engine release ("performance, long-context,
+    concurrency, stability"; other engines unchanged): on an RTX 4090 Compact-v3 prompt reading 2.24× (4K) / 1.92× (16K),
+    UD-Q4_K_XL writing +17-24% elsewhere, DFlash 2 drafting on by default (claimed bit-exact), auto KV spill for 128K-512K, an 11.8M-
+    token soak. Test like t137: build `--target strata` (q4_lite), lane setup on GPU0 with the lane stopped (lanes-window), then
+    switch with v0.2.32 as rollback. Check whether DFlash 2 needs a draft file for our UD-Q4 pack and whether it changes answers.
+26. **Battery lane 2026-12-22 00:06-00:27:** the dev PC's neighbour entry cycled INCOMPLETE/FAILED again; a manual longer ping
+    fixed it; aw-portwatch now flushes an unresolved entry and pings 3 × 2 s (installed 09:07, batteryrunner PLAN.md §14).
 25. **t141 done 2026-12-21 (user go-ahead): Mistral 5 Nano on OpenRouter** (host Mistral, reasoning on, 48k budget; $0.21 in
     all): **spot 9/10, gamedev 0.93 (29/32; older 28: 0.92, 25 passes; new four 1.00), fastengine 0.89 (15/17; older 16: 0.94),
     Rust 0.90 (9/10)**, one answer out of budget per set — the best scores on every one of these sets, hosted or local, from one
