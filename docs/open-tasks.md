@@ -137,6 +137,12 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+28. **2026-12-22/23: both runs failed to happen.** t143 (Muse-Glimmer on GPU2 beside the lane): the 4090 reset (nvlddmkm 153 at
+    12:08:27, 40 s after the model began loading on GPU2; another at 12:09:26) and `gpu0-guard.sh` stopped it after 61 s, as designed
+    — **GPU2 is no safer than GPU1: no 3090 work while the lane serves.** The lane survived both resets (no restart). t142 (v0.2.37
+    lane setup) skipped at 05:00: its gate `pgrep -f q-t143.sh` matched a leftover shell of my own launch command — gate on PIDs.
+    **t142 re-queued for 2026-12-24 00:10-05:00** (build ok: `~/GIT/Strata-0237`, strata 0.1.89). Muse's remaining sets need lane-down
+    windows (1-2 h chunks).
 27. **Strata v0.2.37 (2026-12-21) — the next lane candidate:** a Qwen4-only engine release ("performance, long-context,
     concurrency, stability"; other engines unchanged): on an RTX 4090 Compact-v3 prompt reading 2.24× (4K) / 1.92× (16K),
     UD-Q4_K_XL writing +17-24% elsewhere, DFlash 2 drafting on by default (claimed bit-exact), auto KV spill for 128K-512K, an 11.8M-

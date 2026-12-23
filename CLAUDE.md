@@ -317,9 +317,9 @@ unilaterally — check with whoever/whatever depends on it first).
 its gitignored `config/profile`; 4 slots × 256k since 2026-12-13 (was 64k; KV past 32k per slot in ~10 GB pinned RAM), `--vram-reserve-mib 2048` since 12-17 (the
 Windows desktop runs on the 4090 and stuttered at 512), int8 KV, reasoning off unless asked; `qwen4-lane-plan.md`, `qwen4-capabilities.md`).
 **Since 2026-12-20 (outage 04:47-07:30): every NVIDIA driver error since 12-17 (31 × nvlddmkm 13, 8 × 153 TDR) is on the 4090
-(\Device\Video12, bus 01:00) and came while a 3090 worked; the lane's engine died after them. 3090 work beside the lane only on
-GPU2, wrapped in `./gpu0-guard.sh <pid>` (stops the job at the first 4090 error; a trial, user 2026-12-20); otherwise with the
-lane stopped (`./lanes-window.sh`). TdrDelay/TdrDdiDelay = 60 set 12-20, active after the next Windows reboot.** Before that:
+(\Device\Video12, bus 01:00) and came while a 3090 worked; the lane's engine died after them. The GPU2 trial failed 2026-12-22 (a 4090
+reset 40 s after Muse-Glimmer began loading on GPU2; `gpu0-guard.sh` stopped it): **no 3090 work while the lane serves** — model
+tests run with the lane stopped (`./lanes-window.sh`, steps of 1-2 h); keep `./gpu0-guard.sh <pid>` around any 3090 job. TdrDelay/TdrDdiDelay = 60 set 12-20, active after the next Windows reboot.** Before that:
 **GPU1 and GPU2 (the 3090s) are free while it serves:** a single-GPU benchmark there (`--single-gpu 1` / `2`, or a Strata config with
 `gpu: [1]`) needs no lane window; anything on GPU0 or across GPUs still goes through `./lanes-window.sh`. **The lane must stay up
 for the allies' work (user, 2026-12-08).** "Quiet" for a 3090-only queue means nothing besides the lane: the lane's Strata alone keeps
