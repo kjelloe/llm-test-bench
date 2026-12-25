@@ -325,7 +325,11 @@ tests run with the lane stopped (`./lanes-window.sh`, steps of 1-2 h); keep `./g
 for the allies' work (user, 2026-12-08).** "Quiet" for a 3090-only queue means nothing besides the lane: the lane's Strata alone keeps
 the 1-min load ~5.5 (~3.5 cores while serving), so gate on load < 8 and GPU1+GPU2 free, not load < 4. **RAM is the real limit (outage 2026-12-11): at most one
 model server loading at a time beside the lane, ~25 GB RAM kept free** (the lane 40-50 GB at 256k; a Strata reload needs headroom). **No second 256k Strata server beside the lane, even with one
-slot (2026-12-14): the WSL VM fills its 80 GB with the page cache and the Windows host, and with it the whole PC, hangs**. Rollback to gpt-oss:120b on all three GPUs: empty `config/profile`, `bin/llmctl restart all`.
+slot (2026-12-14): the WSL VM fills its 80 GB with the page cache and the Windows host, and with it the whole PC, hangs**.
+**`/tmp` is a RAM disk, capped at 20 GB since 2026-12-25** (`/etc/fstab`; was half the VM, 41 GB): on 12-25 renders in other
+sessions' scratchpads (`/tmp/claude-1000/...`, 15 GB in one) plus the lane filled RAM and swap, the kernel thrashed (load 116) and the
+user killed the lane's engine (Strata restarted it). Big output goes to `~/.cache/<project>`; queues keep `TMPDIR=~/.cache/bench-tmp`.
+The lane's units carry `OOMScoreAdjust` -800/-900 so an OOM kill picks other processes. Rollback to gpt-oss:120b on all three GPUs: empty `config/profile`, `bin/llmctl restart all`.
 Before that (2026-10-25 → 12-08) the lane was ONE gpt-oss:120b on all three GPUs (`local-strong`, 128k; `local-coder` **Keep each `lanes-window.sh` step short (lesson of 2026-11-26):** the lane stays down for the whole wrapped command, so one
 16-hour step (Inkling-2-Mini's gamedev+fastengine at ~8 tok/s on a 2-GPU split) locked the porting out (two 503s). Wrap chunks
 of ~1-2 h (e.g. a task group split into `--tasks` lists), so the lane comes back between them.

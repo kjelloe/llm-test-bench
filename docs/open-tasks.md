@@ -137,6 +137,13 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+29. **Memory runaway 2026-12-25 ~12:15-14:17:** RAM + 24 GB swap full, load 116, 98% system time; the user killed the lane's
+    `strata-host` (35 GB, the biggest process, so the one the kernel kept reclaiming from), Strata restarted the engine 14:21, lane
+    ok 14:22. Cause: the RAM-disk `/tmp` at ~33 GB (one session's renders 15 GB in its scratchpad, morrowind-skred 4.8 GB, two older
+    sessions 4.5 GB each) on top of the lane and other sessions. Done: 41 old scratch folders (21 GB, untouched > 12 h) deleted;
+    `/tmp` capped at 20 GB in `/etc/fstab` (8.3 GB used after); allies told to write big output to `~/.cache/<project>`; lane units
+    `OOMScoreAdjust` -800/-900 (llm-service-provider, needs `./install.sh`). Open: earlyoom (none installed; with swap the box
+    thrashes rather than kills).
 28. **2026-12-22/23: both runs failed to happen.** t143 (Muse-Glimmer on GPU2 beside the lane): the 4090 reset (nvlddmkm 153 at
     12:08:27, 40 s after the model began loading on GPU2; another at 12:09:26) and `gpu0-guard.sh` stopped it after 61 s, as designed
     — **GPU2 is no safer than GPU1: no 3090 work while the lane serves.** The lane survived both resets (no restart). t142 (v0.2.37
