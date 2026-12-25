@@ -150,7 +150,10 @@ the user's call.
     lane setup) skipped at 05:00: its gate `pgrep -f q-t143.sh` matched a leftover shell of my own launch command — gate on PIDs.
     **t142 re-queued for 2026-12-24 00:10-05:00** (build ok: `~/GIT/Strata-0237`, strata 0.1.89). Muse's remaining sets need lane-down
     windows (1-2 h chunks).
-27. **Strata v0.2.37 (2026-12-21) — the next lane candidate:** a Qwen4-only engine release ("performance, long-context,
+27. **t142 done 2026-12-24 (lane stopped 00:10-00:34): Strata v0.2.37 lane setup on GPU0 passed everything** — smoke 12/12,
+    bench 6/6 seq 82 s / par 84 s (v0.2.32 t137: 90 / 64 s), **game-dev 4/4** (v0.2.32 3/4), structured 10/10, alias 200, soak
+    10/10 at 81-91 s (v0.2.32 60-80 s). Not switched: v0.2.41/0.2.42 (engine 0.1.93/0.1.94) followed with more Qwen4 speed work,
+    so the next lane test should use v0.2.42. Was: **Strata v0.2.37 (2026-12-21) — the next lane candidate:** a Qwen4-only engine release ("performance, long-context,
     concurrency, stability"; other engines unchanged): on an RTX 4090 Compact-v3 prompt reading 2.24× (4K) / 1.92× (16K),
     UD-Q4_K_XL writing +17-24% elsewhere, DFlash 2 drafting on by default (claimed bit-exact), auto KV spill for 128K-512K, an 11.8M-
     token soak. Test like t137: build `--target strata` (q4_lite), lane setup on GPU0 with the lane stopped (lanes-window), then
