@@ -137,6 +137,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+32. **The music worker (GameWorks §1012) is live for the dev PC (2026-12-25 21:17):** ACE-Step 1.5 as `aw-music` on GPU2
+    (worker-service-provider `music/`), acceptance 1-7 + the ally side of 8 passed (the dev PC through the `aw-music` ssh door,
+    from 10.8.0.6); the host tunnel (2227) was refused (the host's `PermitListen`) and is off by the user's choice until the dev PC
+    has tested. A 30 s render takes 3.3 s, a restart 14.7 s. It counts as 3090 work beside the lane for the TDR question.
 31. **Headless Chrome on GPU1 (trial, 2026-12-25 17:30):** another session's three Playwright pages (`dbg_feel.mjs`) held ~10
     cores in SwiftShader (CPU WebGL), load 40. Tested: `DISPLAY=:0 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=3090` +
     `--use-gl=angle --use-angle=gl --enable-gpu --ignore-gpu-blocklist` → WebGL renderer "D3D12 (NVIDIA GeForce RTX 3090)", memory
