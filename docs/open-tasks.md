@@ -137,6 +137,15 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+30. **2026-12-25 16:24 crash and the TDR finding.** `aw-music-try.sh`'s first render on GPU2 (ACE-Step, PyTorch) was reset by
+    Windows (nvlddmkm 153 "GpuRcReset TDR occurred on GPUID:600"); the PC hung ~4 min and bugchecked **0x133 DPC_WATCHDOG_VIOLATION**
+    (Param1 1), minidump `C:\Windows\Minidump\122526-10890-01.dmp` (not analysed: cdb is refused from WSL; WinDbg as admin,
+    `!analyze -v`). The month's 80 resets by GPUID: 12-05..07 43 × 4090 + 6 × GPU1 under gpt-oss/llama.cpp on all three cards (before
+    the Strata lane), 12-10..22 31 × 4090 (Strata lane, mostly with a 3090 busy), 12-25 1 × GPU2 (PyTorch alone) → **Windows' 2 s TDR
+    limit, not llama.cpp, Strata or our polling.** TdrDelay 60 became live with that reboot; the same render then ran clean (3.3 s for
+    30 s of audio, no event; music acceptance 1-7 passed). The guards matched `\Device\Video12`, which is every NVIDIA GPU (stricter
+    than meant, safe); the music guard now also never looks back past the boot and names the GPU. Next: a few clean days, then retry
+    3090 work beside the lane under the guard. Reset watch logs: `output/reset-watch-20261225/`.
 29. **Memory runaway 2026-12-25 ~12:15-14:17:** RAM + 24 GB swap full, load 116, 98% system time; the user killed the lane's
     `strata-host` (35 GB, the biggest process, so the one the kernel kept reclaiming from), Strata restarted the engine 14:21, lane
     ok 14:22. Cause: the RAM-disk `/tmp` at ~33 GB (one session's renders 15 GB in its scratchpad, morrowind-skred 4.8 GB, two older
@@ -170,7 +179,7 @@ the user's call.
     04:47 (a request with 0 tokens in 397 s); lanewatch's `llmctl restart backend` hung 600 s (systemd SIGKILLed a stuck
     `nvidia-smi`), the unit came back at 05:19-05:28, died again ~06:07 and ~06:44, and the one-restart-an-hour limit kept it dead
     until 07:28 (lane ok 07:30). The gateway itself timed out twice (04:41, 06:34). **Windows' NVIDIA driver log: 31 FECS
-    exceptions (nvlddmkm 13) and 8 GPU resets (153 = TDR) since 12-17, every one on \Device\Video12 = GPUID 0x100 = bus 01:00 =
+    exceptions (nvlddmkm 13) and 8 GPU resets (153 = TDR) since 12-17, every one GPUID 100 (\Device\Video12 is every NVIDIA GPU, see item 30) = GPUID 0x100 = bus 01:00 =
     the 4090** (the lane's and the desktop's card), and all while a 3090 was busy (SelfForge 12-17, Muse-Glimmer and NemoChonk
     12-20 from 02:19). So the fault chain is: work on a 3090 → driver resets the 4090 → lane engine aborts. **Done 12-20:**
     TdrDelay/TdrDdiDelay = 60 set by the user (active after the next Windows reboot — the host has run since 11-30); lanewatch

@@ -316,10 +316,14 @@ unilaterally — check with whoever/whatever depends on it first).
 **Since 2026-12-08 the rig's lane is Qwen4-35B-A3B on Strata (v0.2.29 since 2026-12-10, t133; **v0.2.32 since 2026-12-17, t137**), GPU0 only** (llm-service-provider profile `rig-qwen4`, selected by
 its gitignored `config/profile`; 4 slots × 256k since 2026-12-13 (was 64k; KV past 32k per slot in ~10 GB pinned RAM), `--vram-reserve-mib 2048` since 12-17 (the
 Windows desktop runs on the 4090 and stuttered at 512), int8 KV, reasoning off unless asked; `qwen4-lane-plan.md`, `qwen4-capabilities.md`).
-**Since 2026-12-20 (outage 04:47-07:30): every NVIDIA driver error since 12-17 (31 × nvlddmkm 13, 8 × 153 TDR) is on the 4090
-(\Device\Video12, bus 01:00) and came while a 3090 worked; the lane's engine died after them. The GPU2 trial failed 2026-12-22 (a 4090
-reset 40 s after Muse-Glimmer began loading on GPU2; `gpu0-guard.sh` stopped it): **no 3090 work while the lane serves** — model
-tests run with the lane stopped (`./lanes-window.sh`, steps of 1-2 h); keep `./gpu0-guard.sh <pid>` around any 3090 job. TdrDelay/TdrDdiDelay = 60 set 12-20, active after the next Windows reboot.** Before that:
+**GPU resets are Windows' 2-second GPU timeout (TDR) (understood 2026-12-25):** since 12-05 Windows' NVIDIA log has 80 resets
+(nvlddmkm 153) on all three cards under llama.cpp, Strata and PyTorch alike — the lane's 4090 (GPUID 100) most, mostly while a 3090
+worked; `\Device\Video12` is the driver's name for every NVIDIA GPU here, the GPU is the event's GPUID (100 4090, 300 GPU1, 600 GPU2).
+On 12-25 16:24 a reset on GPU2 (an ACE-Step render) hung the PC and it bugchecked (0x133 DPC_WATCHDOG_VIOLATION, the 8th crash).
+**TdrDelay/TdrDdiDelay = 60 is live since that reboot (16:28)**; the same render then ran clean (3.3 s, no driver event). Until a
+few clean days confirm it: **no model tests on the 3090s while the lane serves** (`./lanes-window.sh`, steps of 1-2 h) and
+`./gpu0-guard.sh <pid>` around any 3090 job (it stops at any NVIDIA error); the music worker on GPU2 (worker-service-provider
+`music/`) runs with its own guard** Before that:
 **GPU1 and GPU2 (the 3090s) are free while it serves:** a single-GPU benchmark there (`--single-gpu 1` / `2`, or a Strata config with
 `gpu: [1]`) needs no lane window; anything on GPU0 or across GPUs still goes through `./lanes-window.sh`. **The lane must stay up
 for the allies' work (user, 2026-12-08).** "Quiet" for a 3090-only queue means nothing besides the lane: the lane's Strata alone keeps

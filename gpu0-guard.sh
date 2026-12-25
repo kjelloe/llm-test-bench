@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # gpu0-guard.sh PID — while PID (a benchmark on a 3090) runs, check Windows' NVIDIA driver log every 60 s; on a new error on the
-# 4090 (\Device\Video12, bus 01:00: the lane's card) stop PID's process group and say so. Since 2026-12-17 every 4090 error
+# NVIDIA GPU (\Device\Video12 is the driver's name for all of them; the event's GPUID tells which: 100 = the lane's 4090) stop PID's
+# process group and say so. Since 2026-12-17 every 4090 error
 # (nvlddmkm 13 FECS / 153 TDR) came while a 3090 worked, and the lane's engine aborted after them (2026-12-20 outage).
 set -uo pipefail
 P=$1; START=$(date '+%Y-%m-%dT%H:%M:%S'); DEV=${GPU0_DEVICE:-'\Device\Video12'}
