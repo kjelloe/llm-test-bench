@@ -137,6 +137,12 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+31. **Headless Chrome on GPU1 (trial, 2026-12-25 17:30):** another session's three Playwright pages (`dbg_feel.mjs`) held ~10
+    cores in SwiftShader (CPU WebGL), load 40. Tested: `DISPLAY=:0 GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=3090` +
+    `--use-gl=angle --use-angle=gl --enable-gpu --ignore-gpu-blocklist` → WebGL renderer "D3D12 (NVIDIA GeForce RTX 3090)", memory
+    on GPU1 (the first 3090 by name), no driver event, lane unaffected; `--use-angle=vulkan` stays llvmpipe. Message sent to the
+    allies (one session at a time, report times); setup in llm-service-provider `local-helper-guide.md`. Also a TDR-fix check: match
+    the sessions' times against the reset watch (`output/reset-watch-20261225/`, running since 17:18).
 30. **2026-12-25 16:24 crash and the TDR finding.** `aw-music-try.sh`'s first render on GPU2 (ACE-Step, PyTorch) was reset by
     Windows (nvlddmkm 153 "GpuRcReset TDR occurred on GPUID:600"); the PC hung ~4 min and bugchecked **0x133 DPC_WATCHDOG_VIOLATION**
     (Param1 1), minidump `C:\Windows\Minidump\122526-10890-01.dmp` (not analysed: cdb is refused from WSL; WinDbg as admin,
