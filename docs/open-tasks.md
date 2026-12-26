@@ -137,6 +137,15 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+33. **t144 done (night 2026-12-25/26, started 05:10 once quiet):** **Muse-Glimmer-1.5-30B INT4, effort low, one 3090 beside
+    the lane: default set 37/39 (0.974; only node_paratrooper and context_256k fail), fastengine 0.635 (9/17), Rust 0.764 (6/10)**
+    at ~30 tok/s — with gamedev 0.77 (t140) a full profile: the best single-card all-rounder after Qwen4 with reasoning.
+    **Mistral 5 Nano locally (ISTA IQ3_S, effort high, GPU0+GPU1, lane down 06:03-07:52): spot 9/10 (= hosted), gamedev 0.458 —
+    but 17 of 32 answers were cut by the CONTEXT (the tasks' 24,576/32,768), not the 48k budget: no --num-ctx was passed. Of the 15
+    that fit, 14 passed.** ~93-95 tok/s on the unlocked 2-GPU split. Re-run gamedev with `--num-ctx 65536`. bench now flags such
+    answers (`ctx_full`) and warns at start when --num-predict cannot fit (`cac30bc`, tests/test_answer_room.py). **TDR record: Muse
+    loaded and ran on GPU1 beside the lane 05:10-06:02 (the first model load on a 3090 beside the lane since TdrDelay 60), then two
+    GPUs for 1 h 50 min: no NVIDIA driver event, no guard stop, no lane fault.**
 32. **The music worker (GameWorks §1012) is live for the dev PC (2026-12-25 21:17):** ACE-Step 1.5 as `aw-music` on GPU2
     (worker-service-provider `music/`), acceptance 1-7 + the ally side of 8 passed (the dev PC through the `aw-music` ssh door,
     from 10.8.0.6); the host tunnel (2227) was refused (the host's `PermitListen`) and is off by the user's choice until the dev PC
