@@ -32,6 +32,22 @@ def _write_model_checkpoint(checkpoint_dir: Path, model: str, records: list[dict
         print(f"  [checkpoint] WARNING: could not save {model!r}: {exc}")
 
 
+def _ctx_full(finish_reason: str | None, eval_count: int, num_predict: int) -> bool:
+    """The answer stopped at the context's end, not at the answer budget (t144: --num-predict 48000 with a task's 24,576
+    context cut 17 of 32 answers at 14-29k tokens; they read as budget overruns)."""
+    return finish_reason == "length" and eval_count < num_predict - 5
+
+
+def _answer_room_warnings(tasks, num_ctx: int, num_predict: int) -> list[str]:
+    """Tasks whose context leaves the answer budget no room beside a small prompt (4,096 tokens)."""
+    out = []
+    for t in tasks:
+        ctx = max(num_ctx, t.num_ctx) if t.num_ctx else num_ctx
+        if num_predict + 4096 > ctx:
+            out.append(f"{t.id} (ctx {ctx})")
+    return out
+
+
 def _no_blocks_detail(resp, num_predict: int) -> str:
     """Build a diagnostic string for NO_BLOCKS failures."""
     truncated = resp.metrics.eval_count >= num_predict - 5
@@ -108,6 +124,7 @@ def run_one(
         "build_errors": None,   # C# compile errors: {errors, codes, unity}; see lib/test_results.py
         "response_truncated": False,
         "ctx_truncated": False,
+        "ctx_full": False,
         "finish_reason": "",
         "response_snippet": None,
         "response_tail": None,
@@ -251,6 +268,7 @@ def run_one(
         }
         record["response_truncated"] = m.eval_count >= effective_num_predict - 5
         record["finish_reason"] = resp.finish_reason
+        record["ctx_full"] = _ctx_full(resp.finish_reason, m.eval_count, effective_num_predict)
         # Save a snippet of the raw model output for post-hoc debugging
         raw = resp.content
         record["response_snippet"] = (raw[:300] if len(raw) <= 300 else raw[:150] + "\n…\n" + raw[-150:])
@@ -729,6 +747,14 @@ def main() -> None:
         total_vram_gb = 0   # the local GPUs do not run the model; unified memory is not VRAM, max_ctx gates instead
 
     pairs = [(m, tk) for m in args.models for tk in tasks_to_run]
+    # A big answer budget (a reasoning run) only helps if the context has room for it (t144); --num-ctx gives it.
+    if args.num_predict >= 16000:
+        tight = _answer_room_warnings(tasks_to_run, args.num_ctx, args.num_predict)
+        if tight:
+            print(f"WARNING: --num-predict {args.num_predict} does not fit beside a prompt in the context of "
+                  f"{len(tight)} task(s): {', '.join(tight[:6])}{' ...' if len(tight) > 6 else ''}. "
+                  f"Answers there stop at the context's end (ctx_full); pass --num-ctx {args.num_predict + 16384} "
+                  f"or more.", flush=True)
     results: list[dict] = []
     completed_models: set[str] = set()
     partial_model_records: dict[str, list[dict]] = {}   # model → already-done records
