@@ -321,10 +321,11 @@ Windows desktop runs on the 4090 and stuttered at 512), int8 KV, reasoning off u
 (nvlddmkm 153) on all three cards under llama.cpp, Strata and PyTorch alike — the lane's 4090 (GPUID 100) most, mostly while a 3090
 worked; `\Device\Video12` is the driver's name for every NVIDIA GPU here, the GPU is the event's GPUID (100 4090, 300 GPU1, 600 GPU2).
 On 12-25 16:24 a reset on GPU2 (an ACE-Step render) hung the PC and it bugchecked (0x133 DPC_WATCHDOG_VIOLATION, the 8th crash).
-**TdrDelay/TdrDdiDelay = 60 is live since that reboot (16:28)**; the same render then ran clean (3.3 s, no driver event). Until a
-few clean days confirm it: **no model tests on the 3090s while the lane serves** (`./lanes-window.sh`, steps of 1-2 h) and
-`./gpu0-guard.sh <pid>` around any 3090 job (it stops at any NVIDIA error); the music worker on GPU2 (worker-service-provider
-`music/`) runs with its own guard** Before that:
+**TdrDelay/TdrDdiDelay = 60 is live since that reboot (16:28)**; the same render then ran clean (3.3 s, no driver event). **The
+no-3090-work rule was LIFTED 2026-12-27 (user)** after ~44 h without a driver event through a 3090 model load beside the lane,
+two nights of two-GPU runs, music renders and an ally session: single-GPU tests on GPU1/GPU2 beside the lane again (RAM rules below
+still hold), always wrapped in `./gpu0-guard.sh <pid>` (it stops the job at any NVIDIA error); GPU0 or splits still via
+`./lanes-window.sh`. The music worker sits on GPU2 (~7.6-12 GB, worker-service-provider `music/`) with its own guard** Before that:
 **GPU1 and GPU2 (the 3090s) are free while it serves:** a single-GPU benchmark there (`--single-gpu 1` / `2`, or a Strata config with
 `gpu: [1]`) needs no lane window; anything on GPU0 or across GPUs still goes through `./lanes-window.sh`. **The lane must stay up
 for the allies' work (user, 2026-12-08).** "Quiet" for a 3090-only queue means nothing besides the lane: the lane's Strata alone keeps
