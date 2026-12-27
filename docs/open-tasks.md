@@ -137,6 +137,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+34. **t145 done (night 2026-12-26/27, 00:53-03:38, lane down): local Mistral 5 Nano (ISTA IQ3_S, effort high, 48k, --num-ctx
+    65536) gamedev 0.927, 29/32 — identical to hosted (t141) and the best local gamedev score of any model** (Qwen4/Strata with
+    reasoning 0.88), at ~82 tok/s on the 4090 + a 3090. 0 answers context-capped (t144 had 17), 2 budget-capped. No NVIDIA driver
+    event. It needs both cards (40 GB), so it is not a one-card lane; next: fastengine and Rust, and Strata v0.2.44's Nano engine.
 33. **t144 done (night 2026-12-25/26, started 05:10 once quiet):** **Muse-Glimmer-1.5-30B INT4, effort low, one 3090 beside
     the lane: default set 37/39 (0.974; only node_paratrooper and context_256k fail), fastengine 0.635 (9/17), Rust 0.764 (6/10)**
     at ~30 tok/s — with gamedev 0.77 (t140) a full profile: the best single-card all-rounder after Qwen4 with reasoning.
