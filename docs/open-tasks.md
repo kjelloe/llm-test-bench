@@ -137,6 +137,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+36. **Open 2026-12-30:** (a) t146 Mistral 5 Nano fastengine + Rust queued nightly 02:00-07:00 (12-31..01-02; night 1 not quiet,
+    Skred renders). (b) **Strata v0.2.47 lane test** on GPU1 beside the lane (Qwen4 +49% gen / +77% at 128K on 4090 per notes).
+    (c) **Mistral 5 Nano IQ2_XXS (28 GB) on Strata, one 24 GB card** (notes: ~200 tok/s on a 4090): a possible one-card lane with
+    gamedev ~0.9; test on GPU1 first. (d) vLLM ally: stay on window G (v0.36.0 lacks the QSA fix); window H only on a later main.
 35. **No-3090-work rule LIFTED 2026-12-27 (user):** ~44 h without an NVIDIA driver event since TdrDelay 60 went live. Tests on
     GPU1/GPU2 beside the lane again under `gpu0-guard.sh`; the reset watch keeps running; the helper guide tells the allies. Next:
     the Strata v0.2.44 lane test (on GPU1 beside the lane now possible), Mistral 5 Nano fastengine/Rust (two GPUs: still a lane window).
