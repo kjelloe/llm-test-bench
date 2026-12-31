@@ -46,3 +46,41 @@ def test_leaves_a_stopped_backend_alone(tmp_path):
     rc, calls = _run(tmp_path, active=False, idle_after=0, cmd=["true"])
     assert rc == 0
     assert calls == []
+
+
+def _run_signalled(tmp_path: Path, cmd: str, outer: list[str], grace: str = "5") -> tuple[int, list[str]]:
+    """Like _run, but the wrapped command and llmctl share one log, so the order of 'command ended' and 'start' shows."""
+    log = tmp_path / "log"
+    _exe(tmp_path / "llmctl", f"""echo "$@" >> {log}
+case "$1" in units) echo llm-backend ;; esac
+""")
+    _exe(tmp_path / "systemctl", "exit 0\n")
+    env = {**os.environ, "LLMCTL": str(tmp_path / "llmctl"), "PATH": f"{tmp_path}:{os.environ['PATH']}",
+           "LANES_GRACE": grace, "LOG": str(log)}
+    rc = subprocess.run([*outer, str(SCRIPT), "--idle", "0", "--poll", "0", "--", "sh", "-c", cmd], env=env,
+                        capture_output=True, text=True, timeout=60).returncode
+    lines = log.read_text().splitlines() if log.exists() else []
+    return rc, [c for c in lines if c != "units"]
+
+
+# The wrapped command takes a second to clean up on SIGTERM, like run.sh stopping its llama-server.
+_SLOW_EXIT = 'trap "sleep 1; echo command-ended >> $LOG; exit 143" TERM; echo command-started >> $LOG; sleep 30 & wait'
+
+
+def test_timeout_on_the_whole_group_still_restarts_after_the_command(tmp_path):
+    # `timeout` signals its whole process group; on 2026-12-31 that killed the restart and the lane stayed down 5 h.
+    rc, calls = _run_signalled(tmp_path, _SLOW_EXIT, ["timeout", "2"])
+    assert rc == 124
+    assert calls == ["idle 0", "stop", "command-started", "command-ended", "start"]
+
+
+def test_sigterm_to_the_script_ends_the_command_then_restarts(tmp_path):
+    rc, calls = _run_signalled(tmp_path, _SLOW_EXIT, ["timeout", "--foreground", "2"])
+    assert calls == ["idle 0", "stop", "command-started", "command-ended", "start"]
+
+
+def test_a_command_that_ignores_sigterm_is_killed_after_the_grace(tmp_path):
+    cmd = 'trap "" TERM; echo command-started >> $LOG; sleep 30'
+    rc, calls = _run_signalled(tmp_path, cmd, ["timeout", "2"], grace="1")
+    assert calls[-1] == "start"
+    assert calls.count("start") == 1
