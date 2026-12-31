@@ -137,6 +137,14 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+37. **2026-12-31:** (a) **t147: Strata v0.2.47 passed the lane setup on GPU1** (smoke 12/12, bench 6/6 seq 155 s / par 151 s,
+    game-dev 4/4 505 s, structured 10/10, soak 10/10 at 100-183 s; 4 x 64k beside the lane): ≈ or better than v0.2.29 on a 3090,
+    not the claimed +49% (a 4090 claim). **Next: the lane switch on the 4090** (`~/GIT/Strata-0247`, build with gcc-13; profile
+    rig-qwen4 strata.json/host.env), a short lane-down window, user's go-ahead. (b) t146 Mistral 5 Nano fastengine 11/13 (0.85) so
+    far; fe-b's last 4 + Rust on 01-01 02:00. (c) Fixed: lanes-window under `timeout` (the 5 h outage), lanewatch's 3 h net
+    (`config/lane-hold`), the music guard's blind stop. (d) The aw-music door also forwards to the lane (8080) for LAN/VPN allies;
+    the dev PC is at 192.168.0.102 now (allowed beside .103; a DHCP reservation is the network admin's). (e) earlyoom by RSS +
+    snapshots: read `/var/log/earlyoom-snapshots.log` ~01-07, then the battery slice cap 48 -> ~24 GB.
 36. **Open 2026-12-30:** (a) t146 Mistral 5 Nano fastengine + Rust queued nightly 02:00-07:00 (12-31..01-02; night 1 not quiet,
     Skred renders). (b) **Strata v0.2.47 lane test** on GPU1 beside the lane (Qwen4 +49% gen / +77% at 128K on 4090 per notes).
     (c) **Mistral 5 Nano IQ2_XXS (28 GB) on Strata, one 24 GB card** (notes: ~200 tok/s on a 4090): a possible one-card lane with
