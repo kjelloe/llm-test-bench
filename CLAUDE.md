@@ -335,7 +335,13 @@ slot (2026-12-14): the WSL VM fills its 80 GB with the page cache and the Window
 **`/tmp` is a RAM disk, capped at 20 GB since 2026-12-25** (`/etc/fstab`; was half the VM, 41 GB): on 12-25 renders in other
 sessions' scratchpads (`/tmp/claude-1000/...`, 15 GB in one) plus the lane filled RAM and swap, the kernel thrashed (load 116) and the
 user killed the lane's engine (Strata restarted it). Big output goes to `~/.cache/<project>`; queues keep `TMPDIR=~/.cache/bench-tmp`.
-The lane's units carry `OOMScoreAdjust` -800/-900 so an OOM kill picks other processes. Rollback to gpt-oss:120b on all three GPUs: empty `config/profile`, `bin/llmctl restart all`.
+The lane's units carry `OOMScoreAdjust` -800/-900 so an OOM kill picks other processes. **earlyoom** (since 12-25) sends SIGTERM at
+4% RAM available (~3 GB), SIGKILL at 2%; `--avoid` protects `strata`/`strata-host`/sshd/systemd. **Since 2026-12-31 it kills the largest
+process (`--sort-by-rss`), not node/chrome first:** with `--prefer node|chrome` it ended 43 small processes (the dev PC's battery runs,
+the music worker) in four events 12-28..12-31 while the real hog (a Skred session's 35 GB `node --test`) went 4th or never. Each kill
+appends the top RSS processes to `/var/log/earlyoom-snapshots.log`. Interactive sessions (Claude Code, its renders and tests) run in
+WSL's `/init.scope` with no memory cap; a heavy session can be started as `systemd-run --user --scope -p MemoryHigh=20G -p MemoryMax=26G -- claude ...`.
+A Strata test server is also named `strata-host`, so earlyoom spares it: queues keep their own RAM guards. Rollback to gpt-oss:120b on all three GPUs: empty `config/profile`, `bin/llmctl restart all`.
 Before that (2026-10-25 → 12-08) the lane was ONE gpt-oss:120b on all three GPUs (`local-strong`, 128k; `local-coder` **Keep each `lanes-window.sh` step short (lesson of 2026-11-26):** the lane stays down for the whole wrapped command, so one
 16-hour step (Inkling-2-Mini's gamedev+fastengine at ~8 tok/s on a 2-GPU split) locked the porting out (two 503s). Wrap chunks
 of ~1-2 h (e.g. a task group split into `--tasks` lists), so the lane comes back between them.
