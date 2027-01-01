@@ -137,7 +137,7 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
-38. **2027-01-01:** (a) Z-Image trial for Nornloom running (LoRA at 750/1500 steps, then the "same hand" count and the reply).
+38. **2027-01-01:** (a) Z-Image trial DONE: LoRA 7/8 same hand (6/8 at 16 px), baseline 0/8; ~80 s / 1024 picture, 23.3 GB peak on a 3090; reply sent via Kjell.
     (b) Agnes 3.1 Flash downloaded, not run: spot first, lane-down window (36 GB, spills to RAM). (c) t146 remainder (fe_solo_server
     + 3 fastengine, Rust) waits: the 4090 faulted on that split. (d) NAS: compare checksums, then delete the 4 local archive files
     and mark their model lines. (e) January 2027 report not started. (f) earlyoom snapshot review ~01-07.
