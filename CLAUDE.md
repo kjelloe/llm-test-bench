@@ -327,7 +327,8 @@ On 12-25 16:24 a reset on GPU2 (an ACE-Step render) hung the PC and it bugchecke
 no-3090-work rule was LIFTED 2026-12-27 (user)** after ~44 h without a driver event through a 3090 model load beside the lane,
 two nights of two-GPU runs, music renders and an ally session: single-GPU tests on GPU1/GPU2 beside the lane again (RAM rules below
 still hold), always wrapped in `./gpu0-guard.sh <pid>` (it stops the job at any NVIDIA error); GPU0 or splits still via
-`./lanes-window.sh`. The music worker sits on GPU2 (~7.6-12 GB, worker-service-provider `music/`) with its own guard** Before that:
+`./lanes-window.sh`. **After ANY NVIDIA driver error (nvlddmkm), no new GPU work until the PC has rebooted** (9th crash, 2027-01-01:
+a 4090 FECS fault at 02:44, then a Z-Image load on GPU1 at 03:43 stalled WSL's GPU channel and froze the PC ~04:00). The music worker sits on GPU2 (~7.6-12 GB, worker-service-provider `music/`) with its own guard** Before that:
 **GPU1 and GPU2 (the 3090s) are free while it serves:** a single-GPU benchmark there (`--single-gpu 1` / `2`, or a Strata config with
 `gpu: [1]`) needs no lane window; anything on GPU0 or across GPUs still goes through `./lanes-window.sh`. **The lane must stay up
 for the allies' work (user, 2026-12-08).** "Quiet" for a 3090-only queue means nothing besides the lane: the lane's Strata alone keeps
@@ -500,7 +501,8 @@ trusting as-is.
 - **After every reboot (a forced Windows Update reboot on 2026-10-14 cost a queue):** (1) reapply the power limits
   (`./powerlimit.sh --per-gpu` in an admin Windows shell; `run.sh` refuses 3-GPU runs until then, and so does
   llm-service-provider's `llmctl start` for its 3-GPU lane since 2026-10-25, `POWER_GUARD=1` on this rig only); (2) `./gpuclock.sh lock`
-  for multi-GPU runs; (3) set `BENCH_BACKEND=llama-server` — Ollama now starts with Windows and otherwise answers the
+  for multi-GPU runs; (2b) the lane does not start by itself: `~/GIT/llm-service-provider/bin/llmctl start backend`, then `start gateway` and
+  `start lanewatch` (plain `start` is the backend only; 2027-01-01 the gateway stayed down until started); (3) set `BENCH_BACKEND=llama-server` — Ollama now starts with Windows and otherwise answers the
   requests (TOOL_ERROR "model 'gpt-oss:120b' not found" in 4 s); (4) scratchpad queue scripts under `/tmp` are gone.
   Windows Update auto-restart is blocked by policy since 2026-10-14 (`NoAutoRebootWithLoggedOnUsers=1`, `AUOptions=3`
   under `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU`; works only while signed in).
