@@ -137,6 +137,7 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+40. **Network (2027-01-01):** ssh drops coincide with the dev PC vanishing from ARP for a moment; this PC's WiFi is clean (5 GHz ch 100 = DFS, 100%, 1201 Mbit/s, no errors). Ask the network admin to move 5 GHz to a non-DFS channel (36-48) and check the router log for radar/DFS events. (t149 Agnes full profile queued 01-02..01-04.)
 39. **Image-model follow-ups for Nornloom (2027-01-01): DONE 18:56** (512 ~4/8, Turbo ~3/8 with base LoRA, painted 6/8 + 2 borderline; reply 3). Were: 512x512 with the pixel LoRA, Z-Image-Turbo
     (base LoRA, no LoRA, a Turbo-trained LoRA), then the **painted test on drummyfish's "Fantasy RPG Icons" 1-3** (OpenGameArt, CC0,
     one painter, 128 px, painted backgrounds). **Later candidates:** (1) **Flare weapon icons 2** (Clint Bellanger, CC0,
