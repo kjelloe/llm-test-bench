@@ -145,7 +145,7 @@ the user's call.
     opengameart.org/content/glitch-sprite-assets-huge-collection, 2 x 185 MB 7z): soft, no outlines, transparent, a studio style;
     mostly small sprites and animation strips, props not buildings; archive 1 is in ~/.cache/zimage-trial/style/glitch. Best of all
     would be the ally's designer's own painted building icons, if they agree.
-38. **2027-01-01:** (a) Z-Image trial DONE: LoRA 7/8 same hand (6/8 at 16 px), baseline 0/8; ~80 s / 1024 picture, 23.3 GB peak on a 3090; reply sent via Kjell.
+38. **2027-01-01:** (b2) **Agnes spot 10/10 (t148, 91 tok/s, node_paratrooper PASS): full profile next.** (a) Z-Image trial DONE: LoRA 7/8 same hand (6/8 at 16 px), baseline 0/8; ~80 s / 1024 picture, 23.3 GB peak on a 3090; reply sent via Kjell.
     (b) Agnes 3.1 Flash downloaded, not run: spot first, lane-down window (36 GB, spills to RAM). (c) t146 remainder (fe_solo_server
     + 3 fastengine, Rust) waits: the 4090 faulted on that split. (d) NAS: compare checksums, then delete the 4 local archive files
     and mark their model lines. (e) January 2027 report not started. (f) earlyoom snapshot review ~01-07.

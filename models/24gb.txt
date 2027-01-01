@@ -343,6 +343,10 @@ ornith:1.0-35b  ornith-1.0-35b-Q4_K_M.gguf  ngl=999,no_mmap,cache_type_k=f16,cac
 # t114 --think (20k): fastengine 0.62, gamedev 0.69 (17/28), Rust 0.66. t115 as a helper lane: bench 6/6 (169 s), game-dev 3/4.
 # ctxcode (t127/t128): coding inside 64k-200k of real repo source 23/24 with f16 and q4_0 KV (q8_0 19/24: 5 deterministic misses).
 qwen4:35b-a3b  qwen4-new/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF
+# agnes:3.1-flash-iq4xs (added 2027-01-01): Agnes-AI Agnes 3.1 Flash 42B-A4B (Apache-2.0, released 2026-12-31; qwen4exp, 49 layers,
+#   256 experts / 8 active), Preyazz imatrix IQ4_XS 35.8 GB (rev 3997511d). Template: enable_thinking false -> effort off (harness
+#   default), like Qwen4. Vendor claims DeepSWE 73.5 vs Qwen4-35B-A3B 61.8. Needs llama.cpp master4; --fit spills to RAM on one card.
+agnes:3.1-flash-iq4xs  agnes/Agnes-3.1-Flash-IQ4_XS.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:Preyazz/Agnes-3.1-Flash-GGUF
 # Qwen4-35B-A3B Q8_0 (ggml-org, 3-file split, 49 GB): t118 gamedev 0.74, fastengine 0.48 at 41 tok/s vs Q4 0.72/0.40 at 130; off the disk 2026-12-05 (space).
 qwen4:35b-a3b-q8  Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf  fit=on,fit_target=512,no_repack,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=2048,ubatch_size=2048,thinking,max_ctx=262144  hf:ggml-org/Qwen4-35B-A3B-GGUF  # off the disk 2026-12-05 (scores kept)
 # KV-cache check (t118): the same Q4_K_M with q8_0 KV instead of f16 (halves the lane's KV per slot if precision holds).
