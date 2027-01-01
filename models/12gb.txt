@@ -43,7 +43,7 @@ qwen2.5-coder:14b  Qwen2.5-Coder-14B-Instruct-Q4_K_M.gguf  ngl=999,no_mmap,cache
 # a tighter 16384 for the real 12 GB budget) — see models/16gb.txt for the full breakdown: web
 # 3/4 (FAILS fastapi_endpoint), L6-stepped 3/4 (FAILS node_para_entities — Qwen3.5-A3B lineage
 # signature), context 3/3 within cap, multihop 3/5 (FAILS chain_5 + cross_5).
-ornith:1.5-9b  Ornith-1.5-9B-MXFP4_Q8_0-Imatrix.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=16384  hf:jashepp/Ornith-1.5-9B-MXFP4_Hybrid-Imatrix-GGUF
+# on the NAS 2027-01-01 (/mnt/nas, scores and picks stand): ornith:1.5-9b  Ornith-1.5-9B-MXFP4_Q8_0-Imatrix.gguf  ngl=999,no_mmap,cache_type_k=f16,cache_type_v=f16,flash_attn,batch_size=512,ubatch_size=128,max_ctx=16384  hf:jashepp/Ornith-1.5-9B-MXFP4_Hybrid-Imatrix-GGUF
 
 # ── ISTA-DASLab GSQ-RCO IQ3_XXS — smallest tier matching the IQ3_S profile ──────
 # CONFIRMED 2026-09-25, single RTX 3090 (24 GB, quality data portable — speed is not).
