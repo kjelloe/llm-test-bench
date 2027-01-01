@@ -137,6 +137,10 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+38. **2027-01-01:** (a) Z-Image trial for Nornloom running (LoRA at 750/1500 steps, then the "same hand" count and the reply).
+    (b) Agnes 3.1 Flash downloaded, not run: spot first, lane-down window (36 GB, spills to RAM). (c) t146 remainder (fe_solo_server
+    + 3 fastengine, Rust) waits: the 4090 faulted on that split. (d) NAS: compare checksums, then delete the 4 local archive files
+    and mark their model lines. (e) January 2027 report not started. (f) earlyoom snapshot review ~01-07.
 37. **2026-12-31:** (a) **t147: Strata v0.2.47 passed the lane setup on GPU1** (smoke 12/12, bench 6/6 seq 155 s / par 151 s,
     game-dev 4/4 505 s, structured 10/10, soak 10/10 at 100-183 s; 4 x 64k beside the lane): ≈ or better than v0.2.29 on a 3090,
     not the claimed +49% (a 4090 claim). **Next: the lane switch on the 4090** (`~/GIT/Strata-0247`, build with gcc-13; profile
