@@ -137,6 +137,14 @@ the user's call.
     0.84 / 0.62 (t131, same 49 tasks); off: spot 9/10, gamedev 0.64 vs ggml-org Q4_K_M 0.68 (t113); no NVIDIA driver events during
     the run. Was: QUASAR-QAT Qwen4 Q4_K_M (21.5 GB vs unsloth UD-Q4_K_XL on llama.cpp (spot + gamedev, reasoning off and high) — a smaller file
     for 24 GB cards and the Strix Halo. Swift-Qwen4 done (t136, rejected).
+39. **Image-model follow-ups for Nornloom (2027-01-01):** queued on GPU1, gated on CPU/RAM: 512x512 with the pixel LoRA, Z-Image-Turbo
+    (base LoRA, no LoRA, a Turbo-trained LoRA), then the **painted test on drummyfish's "Fantasy RPG Icons" 1-3** (OpenGameArt, CC0,
+    one painter, 128 px, painted backgrounds). **Later candidates:** (1) **Flare weapon icons 2** (Clint Bellanger, CC0,
+    opengameart.org/content/flare-weapon-icons-2): 10 painted-over-render weapons, 256 px, one light and angle, flat black background;
+    all weapons, so pair it with the other Flare icon sets or judge on non-weapon subjects; (2) **Glitch sprites** (Tiny Speck, CC0,
+    opengameart.org/content/glitch-sprite-assets-huge-collection, 2 x 185 MB 7z): soft, no outlines, transparent, a studio style;
+    mostly small sprites and animation strips, props not buildings; archive 1 is in ~/.cache/zimage-trial/style/glitch. Best of all
+    would be the ally's designer's own painted building icons, if they agree.
 38. **2027-01-01:** (a) Z-Image trial DONE: LoRA 7/8 same hand (6/8 at 16 px), baseline 0/8; ~80 s / 1024 picture, 23.3 GB peak on a 3090; reply sent via Kjell.
     (b) Agnes 3.1 Flash downloaded, not run: spot first, lane-down window (36 GB, spills to RAM). (c) t146 remainder (fe_solo_server
     + 3 fastengine, Rust) waits: the 4090 faulted on that split. (d) NAS: compare checksums, then delete the 4 local archive files
